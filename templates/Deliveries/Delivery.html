@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>我的</title>
+    <style>
+        :root {
+            --primary: #00b894;
+            --primary-dark: #00997f;
+            --green-soft: #e8f7f2;
+            --orange: #ff8a00;
+            --orange-soft: #fff3e6;
+            --red: #e4393c;
+            --blue: #4a8cff;
+            --purple: #7b5cff;
+            --gray-bg: #f4f6f7;
+            --text-main: #222;
+            --text-sub: #888;
+            --text-light: #bbb;
+            --card-shadow: 0 4px 16px rgba(18, 45, 38, .06);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: var(--gray-bg);
+            padding-bottom: 82px;
+            color: var(--text-main);
+        }
+
+        .page-header {
+            background: linear-gradient(135deg, #00b894, #00a383);
+            color: #fff;
+            padding: 14px 16px;
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .page-header a {
+            color: #fff;
+            text-decoration: none;
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        .page-header .title {
+            font-size: 17px;
+            font-weight: 700;
+        }
+
+        .page {
+            padding: 0 14px;
+            margin-top: -2px;
+        }
+
+        /* ===== 配送员信息 ===== */
+        .profile-card {
+            background: linear-gradient(135deg, #00b894, #00a383);
+            border-radius: 0 0 22px 22px;
+            color: #fff;
+            padding: 8px 16px 18px;
+            margin: 0 -14px;
+        }
+
+        .profile-top {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 10px 0 18px;
+        }
+
+        .avatar {
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, .25);
+            border: 2px solid rgba(255, 255, 255, .5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 34px;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: none;
+        }
+
+        .profile-meta .name {
+            font-size: 21px;
+            font-weight: 800;
+            margin-bottom: 5px;
+        }
+
+        .profile-meta .status {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 12px;
+            background: rgba(255, 255, 255, .18);
+            padding: 4px 10px;
+            border-radius: 10px;
+        }
+
+        .profile-meta .status::before {
+            content: "";
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #b8ffe9;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px 4px;
+            background: rgba(255, 255, 255, .14);
+            border-radius: 14px;
+            padding: 12px 6px;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat b {
+            display: block;
+            font-size: 15px;
+            margin-bottom: 2px;
+        }
+
+        .stat span {
+            font-size: 10px;
+            opacity: .85;
+        }
+
+        /* ===== 菜单卡片 ===== */
+        .menu-group {
+            background: #fff;
+            border-radius: 16px;
+            margin-top: 12px;
+            overflow: hidden;
+            box-shadow: var(--card-shadow);
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            padding: 15px 16px;
+            border-bottom: 1px solid #f5f6f6;
+            cursor: pointer;
+        }
+
+        .menu-item:last-child {
+            border-bottom: none;
+        }
+
+        .menu-item:active {
+            background: #fafbfb;
+        }
+
+        .menu-item .icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            margin-right: 12px;
+            flex-shrink: 0;
+        }
+
+        .menu-item .txt {
+            flex: 1;
+            font-size: 15px;
+        }
+
+        .menu-item .txt.danger {
+            color: var(--red);
+        }
+
+        .menu-item .val {
+            font-size: 12px;
+            color: var(--text-sub);
+            margin-right: 6px;
+        }
+
+        .menu-item .arrow {
+            color: var(--text-light);
+            font-size: 18px;
+        }
+
+        .bg-green {
+            background: var(--green-soft);
+        }
+
+        .bg-orange {
+            background: var(--orange-soft);
+        }
+
+        .bg-blue {
+            background: #eaf1ff;
+        }
+
+        .bg-purple {
+            background: #f0ecff;
+        }
+
+        /* ===== 底部导航 ===== */
+        .bottom-nav {
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: #fff;
+            display: flex;
+            border-top: 1px solid #eef1f1;
+            z-index: 30;
+            padding-bottom: env(safe-area-inset-bottom);
+            box-shadow: 0 -4px 18px rgba(0, 0, 0, .04);
+        }
+
+        .nav-item {
+            flex: 1;
+            border: none;
+            background: transparent;
+            text-align: center;
+            padding: 8px 0 7px;
+            color: var(--text-sub);
+            font-size: 11px;
+            cursor: pointer;
+        }
+
+        .nav-item .nicon {
+            display: block;
+            font-size: 21px;
+            margin-bottom: 2px;
+        }
+
+        .nav-item.active {
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        /* ===== 修改弹窗 ===== */
+        .sheet-mask {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, .42);
+            display: none;
+            align-items: flex-end;
+            z-index: 60;
+        }
+
+        .sheet-mask.show {
+            display: flex;
+        }
+
+        .sheet {
+            width: 100%;
+            background: #fff;
+            border-radius: 20px 20px 0 0;
+            padding: 10px 18px calc(18px + env(safe-area-inset-bottom));
+            animation: sheetUp .22s ease;
+        }
+
+        @keyframes sheetUp {
+            from {
+                transform: translateY(100%);
+            }
+
+            to {
+                transform: translateY(0);
+            }
+        }
+
+        .sheet-handle {
+            width: 38px;
+            height: 4px;
+            border-radius: 2px;
+            background: #e5e8e8;
+            margin: 0 auto 14px;
+        }
+
+        .sheet-title {
+            font-size: 16px;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 12px;
+        }
+
+        .option {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 13px 14px;
+            border: 1px solid #eef1f1;
+            border-radius: 12px;
+            margin-bottom: 9px;
+            font-size: 15px;
+            cursor: pointer;
+            color: #444;
+        }
+
+        .option .check {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            border: 1.5px solid #d7dddb;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: transparent;
+            font-size: 11px;
+        }
+
+        .option.selected {
+            border-color: var(--primary);
+            background: var(--green-soft);
+            color: var(--primary-dark);
+            font-weight: 700;
+        }
+
+        .option.selected .check {
+            border-color: var(--primary);
+            background: var(--primary);
+            color: #fff;
+        }
+
+        .primary-btn {
+            width: 100%;
+            border: none;
+            border-radius: 12px;
+            padding: 13px;
+            background: var(--primary);
+            color: #fff;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 6px;
+        }
+
+        .plain-btn {
+            width: 100%;
+            border: none;
+            border-radius: 12px;
+            padding: 12px;
+            background: #f3f5f5;
+            color: #555;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 8px;
+        }
+
+        .toast {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, .76);
+            color: #fff;
+            padding: 10px 18px;
+            border-radius: 9px;
+            font-size: 14px;
+            z-index: 100;
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="page-header">
+        <a href="/deliveryIndex">←</a>
+        <span class="title">我的</span>
+    </div>
+
+    <div class="page">
+        <!-- 配送员资料 -->
+        <section class="profile-card">
+            <div class="profile-top">
+                <div class="avatar" id="avatarBox">
+                    <span id="avatarEmoji">🛵</span>
+                    <img id="avatarImg" alt="" />
+                </div>
+                <div class="profile-meta">
+                    <div class="name" id="riderName">{{ deliveryname or '配送员' }}</div>
+                    <div class="status" id="riderStatus">空闲</div>
+                </div>
+            </div>
+            <div class="stats-grid">
+                <div class="stat">
+                    <b id="vehicleStat">电动车</b>
+                    <span>配送方式</span>
+                </div>
+                <div class="stat">
+                    <b id="areaStat">信息学部</b>
+                    <span>配送区域</span>
+                </div>
+                <div class="stat">
+                    <b id="onlineStat">0.0h</b>
+                    <span>在线时长</span>
+                </div>
+                <div class="stat">
+                    <b id="onTimeStat">100.0%</b>
+                    <span>准时率</span>
+                </div>
+                <div class="stat">
+                    <b id="ratingStat">5.0</b>
+                    <span>服务评分</span>
+                </div>
+                <div class="stat">
+                    <b id="deliveredStat">0</b>
+                    <span>完成单量</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- 账户相关 -->
+        <div class="menu-group">
+            <div class="menu-item" onclick="location.href='/Changes'">
+                <div class="icon bg-green">🖼️</div>
+                <div class="txt">修改头像</div>
+                <div class="arrow">›</div>
+            </div>
+            <div class="menu-item" onclick="openPicker('vehicle')">
+                <div class="icon bg-orange">🛵</div>
+                <div class="txt">更改配送方式</div>
+                <div class="val" id="vehicleVal">电动车</div>
+                <div class="arrow">›</div>
+            </div>
+            <div class="menu-item" onclick="openPicker('area')">
+                <div class="icon bg-blue">📍</div>
+                <div class="txt">更改配送区域</div>
+                <div class="val" id="areaVal">信息学部</div>
+                <div class="arrow">›</div>
+            </div>
+            <div class="menu-item" onclick="openPicker('maxOrders')">
+                <div class="icon bg-green">🔢</div>
+                <div class="txt">最大接单量</div>
+                <div class="val" id="maxOrdersVal">5 单</div>
+                <div class="arrow">›</div>
+            </div>
+            <div class="menu-item" onclick="location.href='/DeliveryMessage'">
+                <div class="icon bg-blue">💬</div>
+                <div class="txt">消息</div>
+                <div class="arrow">›</div>
+            </div>
+            <div class="menu-item" onclick="location.href='/Revenue'">
+                <div class="icon bg-orange">💰</div>
+                <div class="txt">我的收益</div>
+                <div class="arrow">›</div>
+            </div>
+            <div class="menu-item" onclick="location.href='/MyAppeals'">
+                <div class="icon bg-green">📮</div>
+                <div class="txt">我的申诉</div>
+                <div class="arrow">›</div>
+            </div>
+        </div>
+
+        <!-- 其它身份入口 -->
+        {% if 'student' in (canteen_roles or []) or 'merchant' in (canteen_roles or []) or 'admin' in (canteen_roles or []) %}
+        <div class="menu-group">
+            {% if 'student' in (canteen_roles or []) %}
+            <div class="menu-item" onclick="switchRole('student')">
+                <div class="icon bg-purple">🎓</div>
+                <div class="txt">返回学生端</div>
+                <div class="arrow">›</div>
+            </div>
+            {% endif %}
+            {% if 'merchant' in (canteen_roles or []) %}
+            <div class="menu-item" onclick="switchRole('merchant', '/MerchantIndex2')">
+                <div class="icon bg-green">♻️</div>
+                <div class="txt">返回闲置物品商家端</div>
+                <div class="arrow">›</div>
+            </div>
+            {% endif %}
+            {% if 'admin' in (canteen_roles or []) %}
+            <div class="menu-item" onclick="switchRole('admin', '/adminIndex')">
+                <div class="icon bg-purple">⚙️</div>
+                <div class="txt">进入管理员端</div>
+                <div class="arrow">›</div>
+            </div>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        <!-- 退出 -->
+        <div class="menu-group">
+            <div class="menu-item" onclick="logout()">
+                <div class="icon bg-orange">🚪</div>
+                <div class="txt danger">退出登录</div>
+                <div class="arrow">›</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 底部导航 -->
+    <nav class="bottom-nav">
+        <button class="nav-item" onclick="location.href='/deliveryIndex'">
+            <span class="nicon">🏠</span>首页
+        </button>
+        <button class="nav-item active" onclick="location.href='/Delivery'">
+            <span class="nicon">👤</span>我的
+        </button>
+    </nav>
+
+    <!-- 修改配送方式 / 区域 -->
+    <div class="sheet-mask" id="pickerMask" onclick="closePicker(event)">
+        <div class="sheet" onclick="event.stopPropagation()">
+            <div class="sheet-handle"></div>
+            <div class="sheet-title" id="pickerTitle">更改配送方式</div>
+            <div id="optionList"></div>
+            <button class="primary-btn" onclick="savePicker()">保存</button>
+            <button class="plain-btn" onclick="closePicker()">取消</button>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        (function () {
+            try {
+                var serverRoles = {{ canteen_roles | tojson | safe }} || [];
+                if (Array.isArray(serverRoles)) {
+                    localStorage.setItem('canteen_roles', JSON.stringify(serverRoles));
+                }
+            } catch (e) { }
+        })();
+
+        var profile = {
+            name: {{ (deliveryname or '配送员') | tojson | safe }},
+            avatar: '',
+            vehicle: '电动车',
+            area: '',
+            status: '空闲',
+            online: true,
+            online_hours: 0,
+            on_time_rate: 100,
+            rating: 5,
+            max_orders: 5,
+            delivered_count: 0,
+            active_orders: 0
+        };
+
+        var VEHICLES = ['步行', '自行车', '电动车', '摩托车'];
+        var AREAS = ['文理学部', '工学部', '信息学部', '医学部', '口腔医学院'];
+        var MAX_ORDERS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10'];
+
+        var picker = { key: '', value: '' };
+
+        function $(id) {
+            return document.getElementById(id);
+        }
+
+        function showToast(msg) {
+            var t = $('toast');
+            t.textContent = msg;
+            t.style.display = 'block';
+            clearTimeout(showToast._timer);
+            showToast._timer = setTimeout(function () { t.style.display = 'none'; }, 1800);
+        }
+
+        function setAvatar(url) {
+            var img = $('avatarImg');
+            var emoji = $('avatarEmoji');
+            if (!url) return;
+            if (url.startsWith('http') || url.startsWith('data:image') || url.startsWith('/')) {
+                img.src = url;
+                img.style.display = 'block';
+                emoji.style.display = 'none';
+            } else {
+                img.style.display = 'none';
+                emoji.style.display = '';
+                emoji.textContent = url;
+            }
+        }
+
+        function renderProfile() {
+            $('riderName').textContent = profile.name || '配送员';
+            $('riderStatus').textContent = profile.status || '空闲';
+            $('vehicleStat').textContent = profile.vehicle || '—';
+            $('areaStat').textContent = profile.area || '—';
+            $('onlineStat').textContent = Number(profile.online_hours || 0).toFixed(1) + 'h';
+            $('onTimeStat').textContent = Number(profile.on_time_rate || 0).toFixed(1) + '%';
+            $('ratingStat').textContent = Number(profile.rating || 0).toFixed(1);
+            $('maxOrdersVal').textContent = Number(profile.max_orders || 5) + ' 单';
+            $('deliveredStat').textContent = Number(profile.delivered_count || 0);
+            $('vehicleVal').textContent = profile.vehicle || '—';
+            $('areaVal').textContent = profile.area || '—';
+            setAvatar(profile.avatar);
+        }
+
+        function loadProfile() {
+            fetch('/api/delivery/profile', { credentials: 'same-origin' })
+                .then(function (r) { return r.json(); })
+                .then(function (res) {
+                    if (!res || !res.success) {
+                        showToast((res && res.message) || '资料加载失败');
+                        return;
+                    }
+                    profile.name = res.name || profile.name;
+                    profile.avatar = res.avatar || '';
+                    profile.vehicle = res.vehicle || '电动车';
+                    profile.area = res.area || '信息学部';
+                    profile.status = res.status || '空闲';
+                    profile.online = !!res.online;
+                    profile.online_hours = res.online_hours != null ? res.online_hours : 0;
+                    profile.on_time_rate = res.on_time_rate != null ? res.on_time_rate : 100;
+                    profile.rating = res.rating != null ? res.rating : 5;
+                    profile.max_orders = res.max_orders != null ? res.max_orders : 5;
+                    profile.delivered_count = Number(res.delivered_count || 0);
+                    profile.active_orders = Number(res.active_orders || 0);
+                    renderProfile();
+                })
+                .catch(function () { showToast('网络错误，资料加载失败'); });
+        }
+
+        // ===== 修改配送方式 / 区域 / 最大接单量 =====
+        function openPicker(key) {
+            var active = Number(profile.active_orders || 0);
+            try {
+                active = Math.max(active, parseInt(sessionStorage.getItem('deliveryActiveOrders') || '0', 10) || 0);
+            } catch (e) { }
+
+            if (active > 0) {
+                showToast('当前还有 ' + active + ' 个配送中的订单，完成所有订单后才能修改');
+                return;
+            }
+
+            picker.key = key;
+            if (key === 'vehicle') {
+                picker.value = profile.vehicle;
+                $('pickerTitle').textContent = '更改配送方式';
+            } else if (key === 'area') {
+                picker.value = profile.area;
+                $('pickerTitle').textContent = '更改配送区域';
+            } else {
+                picker.value = String(profile.max_orders || 5);
+                $('pickerTitle').textContent = '设置最大接单量';
+            }
+
+            var options = key === 'vehicle' ? VEHICLES : (key === 'area' ? AREAS : MAX_ORDERS);
+            $('optionList').innerHTML = options.map(function (opt) {
+                var label = key === 'maxOrders' ? opt + ' 单' : opt;
+                return '' +
+                    '<div class="option' + (opt === picker.value ? ' selected' : '') +
+                    '" data-value="' + opt + '" onclick="chooseOption(this)">' +
+                    '<span>' + label + '</span><span class="check">✓</span>' +
+                    '</div>';
+            }).join('');
+
+            $('pickerMask').classList.add('show');
+        }
+
+        function chooseOption(el) {
+            picker.value = el.getAttribute('data-value');
+            document.querySelectorAll('#optionList .option').forEach(function (o) {
+                o.classList.toggle('selected', o === el);
+            });
+        }
+
+        function closePicker(event) {
+            if (event && event.target !== $('pickerMask')) return;
+            $('pickerMask').classList.remove('show');
+        }
+
+        function savePicker() {
+            if (!picker.value) return;
+            var body = {};
+            body[picker.key] = picker.value;
+
+            fetch('/api/delivery/profile', {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(body)
+            })
+                .then(function (r) { return r.json(); })
+                .then(function (res) {
+                    if (!res || !res.success) {
+                        showToast((res && res.message) || '保存失败');
+                        return;
+                    }
+                    profile.vehicle = res.vehicle;
+                    profile.area = res.area;
+                    profile.max_orders = res.max_orders != null ? res.max_orders : profile.max_orders;
+                    renderProfile();
+                    closePicker();
+                    showToast(picker.key === 'vehicle' ? '配送方式已更新'
+                        : (picker.key === 'area' ? '配送区域已更新' : '最大接单量已更新'));
+                })
+                .catch(function () { showToast('网络错误，保存失败'); });
+        }
+
+        // ===== 身份切换 =====
+        async function switchRole(role, target) {
+            try {
+                var r = await fetch('/api/switch_role', {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ role: role })
+                });
+                var data = await r.json();
+                if (!data || !data.success) {
+                    alert((data && data.message) || '切换身份失败');
+                    return;
+                }
+                localStorage.setItem('canteen_roles', JSON.stringify(data.roles));
+                location.href = target || data.redirect || '/deliveryIndex';
+            } catch (e) {
+                alert('网络错误，切换身份失败');
+            }
+        }
+
+        async function logout() {
+            if (!confirm('确定要退出登录吗？')) return;
+            try {
+                await fetch('/logout', { method: 'POST', credentials: 'same-origin' });
+            } catch (e) { }
+            localStorage.removeItem('wuhanId');
+            sessionStorage.removeItem('wuhanId');
+            localStorage.removeItem('canteen_roles');
+            location.href = '/login';
+        }
+
+        renderProfile();
+        loadProfile();
+    </script>
+    <script src="/static/js/auth.js"></script>
+</body>
+
+</html>

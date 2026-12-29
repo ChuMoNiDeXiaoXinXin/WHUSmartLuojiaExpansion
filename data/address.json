@@ -1,0 +1,70 @@
+[
+  {
+    "userId": "2020312119038",
+    "selectedId": "ADDRA24D2D72CA",
+    "addresses": [
+      {
+        "id": "ADDRA24D2D72CA",
+        "label": "默认地址",
+        "address": "文理学部3舍",
+        "isDefault": true,
+        "createTime": "2026-12-26 14:14:05",
+        "updateTime": "2026-12-26 14:14:05",
+        "name": "芙宁娜",
+        "phone": "12345675910"
+      }
+    ]
+  },
+  {
+    "userId": "2026315119138",
+    "selectedId": "ADDREE8F56E776",
+    "addresses": [
+      {
+        "id": "ADDREE8F56E776",
+        "label": "默认地址",
+        "address": "信息学部15舍",
+        "isDefault": true,
+        "createTime": "2026-12-26 16:02:56",
+        "updateTime": "2026-12-26 16:02:56"
+      },
+      {
+        "id": "ADDR49419DDB13",
+        "label": "A",
+        "address": "信息学部体育场",
+        "isDefault": false,
+        "createTime": "2026-12-26 16:14:30",
+        "updateTime": "2026-12-26 16:14:30"
+      }
+    ]
+  },
+  {
+    "userId": "2025301631525",
+    "selectedId": "ADDRF96901CA09",
+    "addresses": [
+      {
+        "id": "ADDRF96901CA09",
+        "label": "默认地址",
+        "address": "工学部3舍",
+        "isDefault": true,
+        "createTime": "2026-12-26 16:27:12",
+        "updateTime": "2026-12-26 16:27:12"
+      }
+    ]
+  },
+  {
+    "userId": "2019602112506",
+    "selectedId": "ADDRF97388C1CB",
+    "addresses": [
+      {
+        "id": "ADDRF97388C1CB",
+        "label": "默认地址",
+        "address": "医学部13舍",
+        "isDefault": true,
+        "createTime": "2026-12-26 16:28:12",
+        "updateTime": "2026-12-26 16:28:12",
+        "name": "admin",
+        "phone": "12345678910"
+      }
+    ]
+  }
+]

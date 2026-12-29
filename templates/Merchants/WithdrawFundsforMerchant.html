@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>查看余额并提现</title>
+    <style>
+        :root {
+            --primary: #07c160;
+            --primary-dark: #06ad56;
+            --primary-light: #e6f8ee;
+            --orange: #ff9430;
+            --red: #fa5151;
+            --gray-bg: #f6f7f9;
+            --text-main: #222;
+            --text-sub: #999;
+            --text-light: #bbb;
+            --card-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            min-height: 100%;
+            font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+            background: var(--gray-bg);
+            color: var(--text-main);
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .header {
+            background: var(--primary);
+            padding: 14px 16px;
+            padding-top: calc(14px + env(safe-area-inset-top));
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .header .back {
+            color: #fff;
+            text-decoration: none;
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        .header .title {
+            font-size: 17px;
+            font-weight: 700;
+        }
+
+        .page-wrap {
+            padding: 16px 16px 30px;
+        }
+
+        .balance-card {
+            background: linear-gradient(135deg, var(--primary), #34d399);
+            color: #fff;
+            border-radius: 16px;
+            padding: 22px 18px;
+            box-shadow: 0 6px 18px rgba(7, 193, 96, .28);
+            margin-bottom: 14px;
+        }
+
+        .balance-card .lb {
+            font-size: 13px;
+            opacity: .9;
+        }
+
+        .balance-card .val {
+            font-size: 38px;
+            font-weight: 800;
+            margin: 6px 0 4px;
+            letter-spacing: .5px;
+        }
+
+        .balance-card .val small {
+            font-size: 18px;
+            font-weight: 600;
+            margin-right: 2px;
+        }
+
+        .balance-card .tip {
+            font-size: 12px;
+            opacity: .85;
+        }
+
+        .card {
+            background: #fff;
+            border-radius: 14px;
+            box-shadow: var(--card-shadow);
+            padding: 16px;
+            margin-bottom: 14px;
+        }
+
+        .card .label {
+            font-size: 13px;
+            color: var(--text-sub);
+            margin-bottom: 8px;
+        }
+
+        .amount-input {
+            display: flex;
+            align-items: center;
+            border: 1px solid #e8e8e8;
+            border-radius: 12px;
+            padding: 10px 12px;
+            background: #fafafa;
+        }
+
+        .amount-input span {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--text-main);
+            margin-right: 6px;
+        }
+
+        .amount-input input {
+            flex: 1;
+            border: none;
+            outline: none;
+            background: transparent;
+            font-size: 22px;
+            font-weight: 700;
+            font-family: inherit;
+            min-width: 0;
+        }
+
+        .all-btn {
+            border: none;
+            background: var(--primary-light);
+            color: var(--primary-dark);
+            font-size: 12px;
+            font-weight: 700;
+            padding: 6px 10px;
+            border-radius: 12px;
+            cursor: pointer;
+            margin-left: 8px;
+            white-space: nowrap;
+        }
+
+        .withdraw-btn {
+            width: 100%;
+            margin-top: 16px;
+            padding: 13px;
+            border: none;
+            border-radius: 12px;
+            background: var(--primary);
+            color: #fff;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .withdraw-btn:active {
+            background: var(--primary-dark);
+        }
+
+        .note {
+            font-size: 12px;
+            color: var(--text-sub);
+            line-height: 1.7;
+        }
+
+        .bill-link {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #fff;
+            border-radius: 14px;
+            padding: 15px 16px;
+            box-shadow: var(--card-shadow);
+            cursor: pointer;
+        }
+
+        .bill-link .txt {
+            font-size: 15px;
+        }
+
+        .bill-link .arrow {
+            color: var(--text-light);
+            font-size: 18px;
+        }
+
+        .toast {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.75);
+            color: #fff;
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-size: 14px;
+            z-index: 1000;
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header">
+        <a class="back" href="/Merchant">←</a>
+        <span class="title">查看余额并提现</span>
+    </div>
+
+    <div class="page-wrap">
+        <div class="balance-card">
+            <div class="lb">当前可提现余额</div>
+            <div class="val"><small>¥</small><span id="balanceNum">0.00</span></div>
+            <div class="tip">订单收入到账后可随时提现</div>
+        </div>
+
+        <div class="card">
+            <div class="label">提现金额</div>
+            <div class="amount-input">
+                <span>¥</span>
+                <input type="number" id="amountInput" min="0.01" step="0.01" placeholder="请输入提现金额" />
+                <button class="all-btn" onclick="fillAll()">全部提现</button>
+            </div>
+            <button class="withdraw-btn" onclick="doWithdraw()">确认提现</button>
+        </div>
+
+        <div class="card">
+            <p class="note">
+                · 提现金额将从商家账户余额中扣除<br />
+                · 提现记录会保存到商家账单中<br />
+                · 若余额不足，将无法提交提现
+            </p>
+        </div>
+
+        <div class="bill-link" onclick="location.href='/MerchantBill'">
+            <span class="txt">📄 查看账单明细</span>
+            <span class="arrow">›</span>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        (function () {
+            try {
+                var serverRoles = {{ canteen_roles | tojson | safe }} || [];
+                if (Array.isArray(serverRoles)) {
+                    localStorage.setItem('canteen_roles', JSON.stringify(serverRoles));
+                }
+            } catch (e) { }
+            try {
+                var uid = {{ user_id | tojson | safe }};
+                if (uid) localStorage.setItem('merchant_id', uid);
+            } catch (e) { }
+        })();
+
+        var currentBalance = 0;
+
+        function showToast(msg) {
+            var t = document.getElementById('toast');
+            t.textContent = msg;
+            t.style.display = 'block';
+            clearTimeout(showToast._timer);
+            showToast._timer = setTimeout(function () { t.style.display = 'none'; }, 1600);
+        }
+
+        function renderBalance(value) {
+            currentBalance = Number(value || 0);
+            document.getElementById('balanceNum').textContent = currentBalance.toFixed(2);
+        }
+
+        function loadBalance() {
+            fetch('/api/merchant/money', { credentials: 'same-origin' })
+                .then(function (r) { return r.json(); })
+                .then(function (res) {
+                    if (!res || res.code !== 200) {
+                        showToast((res && res.msg) || '余额加载失败');
+                        return;
+                    }
+                    renderBalance(res.money);
+                })
+                .catch(function () { showToast('网络错误，余额加载失败'); });
+        }
+
+        function fillAll() {
+            var input = document.getElementById('amountInput');
+            input.value = currentBalance > 0 ? currentBalance.toFixed(2) : '';
+        }
+
+        function doWithdraw() {
+            var amount = parseFloat(document.getElementById('amountInput').value);
+            if (!amount || isNaN(amount) || amount <= 0) {
+                showToast('请输入有效的提现金额');
+                return;
+            }
+            if (amount > currentBalance) {
+                showToast('余额不足，当前余额 ¥' + currentBalance.toFixed(2));
+                return;
+            }
+            if (!confirm('确认提现 ¥' + amount.toFixed(2) + ' 吗？')) return;
+
+            fetch('/api/merchant/withdraw', {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ amount: amount })
+            })
+                .then(function (r) { return r.json(); })
+                .then(function (res) {
+                    if (!res || res.code !== 200) {
+                        showToast((res && res.msg) || '提现失败');
+                        if (res && res.money != null) renderBalance(res.money);
+                        return;
+                    }
+                    renderBalance(res.money);
+                    document.getElementById('amountInput').value = '';
+                    showToast('提现成功，已到账 ¥' + Number(res.amount || 0).toFixed(2));
+                })
+                .catch(function () { showToast('网络错误，提现失败'); });
+        }
+
+        loadBalance();
+    </script>
+    <script src="/static/js/auth.js"></script>
+</body>
+
+</html>

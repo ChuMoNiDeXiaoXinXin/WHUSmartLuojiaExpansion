@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的评价</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+        }
+
+        body {
+            background: #f5f5f5;
+            color: #333;
+            padding-bottom: 30px;
+        }
+
+        .page-header {
+            background: #00b894;
+            color: #fff;
+            padding: 14px 16px;
+            position: sticky;
+            top: 0;
+            z-index: 5;
+            display: flex;
+            align-items: center;
+        }
+
+        .page-header a {
+            color: #fff;
+            text-decoration: none;
+            font-size: 22px;
+            margin-right: 12px;
+            font-weight: 700;
+        }
+
+        .page-header span {
+            font-size: 17px;
+            font-weight: 600;
+        }
+
+        .summary {
+            background: #fff;
+            margin: 12px;
+            border-radius: 12px;
+            padding: 16px;
+            display: flex;
+            gap: 18px;
+            align-items: center;
+        }
+
+        .summary .avg {
+            text-align: center;
+            min-width: 86px;
+        }
+
+        .summary .avg b {
+            display: block;
+            font-size: 34px;
+            color: #f6a623;
+            line-height: 1.1;
+        }
+
+        .summary .avg .stars {
+            color: #f6a623;
+            font-size: 13px;
+            letter-spacing: 1px;
+            margin: 2px 0;
+        }
+
+        .summary .avg small {
+            color: #999;
+            font-size: 12px;
+        }
+
+        .summary .bars {
+            flex: 1;
+        }
+
+        .bar-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            color: #888;
+            margin: 4px 0;
+        }
+
+        .bar-row .bar {
+            flex: 1;
+            height: 6px;
+            border-radius: 3px;
+            background: #f0f0f0;
+            overflow: hidden;
+        }
+
+        .bar-row .bar i {
+            display: block;
+            height: 100%;
+            background: #f6a623;
+            border-radius: 3px;
+        }
+
+        .review {
+            background: #fff;
+            margin: 10px 12px;
+            border-radius: 12px;
+            padding: 14px;
+        }
+
+        .review-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+
+        .review-user {
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .review-stars {
+            color: #f6a623;
+            font-size: 13px;
+            letter-spacing: 1px;
+        }
+
+        .review-meta {
+            font-size: 12px;
+            color: #999;
+            margin-bottom: 8px;
+        }
+
+        .review-content {
+            font-size: 14px;
+            color: #444;
+            line-height: 1.6;
+            word-break: break-all;
+        }
+
+        .review-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 8px;
+        }
+
+        .review-tags span {
+            font-size: 11px;
+            color: #00a383;
+            background: #e9f9f2;
+            border-radius: 9px;
+            padding: 2px 8px;
+        }
+
+        .review-rider {
+            margin-top: 8px;
+            font-size: 12px;
+            color: #888;
+            background: #fafafa;
+            border-radius: 8px;
+            padding: 6px 9px;
+        }
+
+        .empty,
+        .loading {
+            text-align: center;
+            color: #999;
+            padding: 60px 0;
+            font-size: 14px;
+        }
+
+        .empty .em {
+            font-size: 44px;
+            margin-bottom: 8px;
+        }
+
+        .toast {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, .75);
+            color: #fff;
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-size: 14px;
+            z-index: 1000;
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="page-header">
+        <a href="/Merchant">←</a>
+        <span>我的评价</span>
+    </div>
+
+    <div class="summary" id="summary" style="display:none;">
+        <div class="avg">
+            <b id="avgScore">0.0</b>
+            <div class="stars" id="avgStars">☆☆☆☆☆</div>
+            <small id="reviewCount">0 条评价</small>
+        </div>
+        <div class="bars" id="bars"></div>
+    </div>
+
+    <div id="reviewList">
+        <div class="loading">正在加载评价…</div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        const SHOP_ID = {{ shop_id | tojson }};
+        const SHOP_NAME = {{ shop_name | tojson }};
+
+        function esc(v) {
+            return String(v == null ? '' : v)
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+
+        function stars(value) {
+            const n = Math.max(0, Math.min(5, Math.round(Number(value || 0))));
+            return '★★★★★'.slice(0, n) + '☆☆☆☆☆'.slice(0, 5 - n);
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.style.display = 'block';
+            clearTimeout(showToast.timer);
+            showToast.timer = setTimeout(() => { t.style.display = 'none'; }, 1600);
+        }
+
+        async function loadReviews() {
+            const list = document.getElementById('reviewList');
+            try {
+                const r = await fetch('/api/reviews/merchant/' + encodeURIComponent(SHOP_ID),
+                    { credentials: 'same-origin' });
+                const res = await r.json();
+                if (res.code !== 200) throw new Error(res.msg || '评价加载失败');
+
+                const summary = res.summary || {};
+                const count = Number(summary.count || 0);
+                if (count <= 0) {
+                    list.innerHTML = `<div class="empty">
+                        <div class="em">⭐</div>
+                        <p>还没有收到评价</p>
+                        <p style="margin-top:6px;">顾客确认收货后就可以评价啦</p>
+                    </div>`;
+                    return;
+                }
+
+                document.getElementById('summary').style.display = 'flex';
+                document.getElementById('avgScore').textContent = Number(summary.average || 0).toFixed(1);
+                document.getElementById('avgStars').textContent = stars(summary.average);
+                document.getElementById('reviewCount').textContent = count + ' 条评价';
+
+                const dist = summary.distribution || {};
+                document.getElementById('bars').innerHTML = [5, 4, 3, 2, 1].map(star => {
+                    const num = Number(dist[String(star)] || 0);
+                    const pct = count ? Math.round(num / count * 100) : 0;
+                    return `<div class="bar-row">
+                        <span>${star} 星</span>
+                        <span class="bar"><i style="width:${pct}%"></i></span>
+                        <span>${num}</span>
+                    </div>`;
+                }).join('');
+
+                list.innerHTML = (res.reviews || []).map(rv => `
+                    <div class="review">
+                        <div class="review-top">
+                            <span class="review-user">${esc(rv.user)}</span>
+                            <span class="review-stars">${stars(rv.merchantRating)}</span>
+                        </div>
+                        <div class="review-meta">
+                            订单尾号 ${esc(rv.orderNo)} · ${esc(rv.updateTime || rv.createTime)}
+                        </div>
+                        ${rv.content ? `<div class="review-content">${esc(rv.content)}</div>` : ''}
+                        ${(rv.tags || []).length
+                            ? `<div class="review-tags">${rv.tags.map(t => `<span>${esc(t)}</span>`).join('')}</div>`
+                            : ''}
+                        ${rv.riderRating
+                            ? `<div class="review-rider">配送评分：${stars(rv.riderRating)}</div>`
+                            : ''}
+                    </div>
+                `).join('');
+            } catch (e) {
+                list.innerHTML = `<div class="empty"><div class="em">⚠️</div><p>${esc(e.message || '评价加载失败')}</p></div>`;
+            }
+        }
+
+        loadReviews();
+    </script>
+    <script src="/static/js/auth.js"></script>
+    <script src="/static/js/message-badge.js"></script>
+</body>
+
+</html>

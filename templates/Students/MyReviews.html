@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的评价</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+        }
+
+        body {
+            background: #f5f5f5;
+            color: #333;
+            padding-bottom: 40px;
+        }
+
+        .page-header {
+            background: #00b894;
+            color: #fff;
+            padding: 14px 16px;
+            position: sticky;
+            top: 0;
+            z-index: 5;
+            display: flex;
+            align-items: center;
+        }
+
+        .page-header a {
+            color: #fff;
+            text-decoration: none;
+            font-size: 22px;
+            margin-right: 12px;
+            font-weight: 700;
+        }
+
+        .page-header span {
+            font-size: 17px;
+            font-weight: 600;
+        }
+
+        .summary {
+            background: #fff;
+            margin: 12px;
+            border-radius: 12px;
+            padding: 14px 16px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .summary .score {
+            color: #f6a623;
+            font-size: 28px;
+            font-weight: 700;
+        }
+
+        .summary .stars {
+            color: #f6a623;
+            font-size: 14px;
+            letter-spacing: 1px;
+        }
+
+        .summary .meta {
+            font-size: 12px;
+            color: #999;
+            margin-top: 2px;
+        }
+
+        .section-title {
+            margin: 16px 16px 8px;
+            font-size: 13px;
+            font-weight: 700;
+            color: #666;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .section-title span {
+            font-size: 11px;
+            font-weight: 600;
+            color: #00a383;
+            background: #e9f9f2;
+            border-radius: 9px;
+            padding: 1px 8px;
+        }
+
+        .pending-card {
+            background: #fff;
+            margin: 10px 12px;
+            border-radius: 12px;
+            padding: 14px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .pending-card .p-info {
+            flex: 1;
+        }
+
+        .pending-card .p-shop {
+            font-size: 15px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .pending-card .p-order {
+            font-size: 12px;
+            color: #999;
+            margin-top: 3px;
+        }
+
+        .pending-card .p-btn {
+            background: #00b894;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            padding: 7px 13px;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .review-card {
+            background: #fff;
+            margin: 10px 12px;
+            border-radius: 12px;
+            padding: 14px;
+        }
+
+        .review-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .review-top .shop {
+            font-size: 15px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .review-top .order {
+            font-size: 12px;
+            color: #999;
+            margin-top: 2px;
+        }
+
+        .rating-line {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 10px;
+            font-size: 13px;
+            color: #666;
+        }
+
+        .rating-line .stars {
+            color: #f6a623;
+            letter-spacing: 1px;
+        }
+
+        .rating-line .rider {
+            color: #888;
+            font-size: 12px;
+        }
+
+        .review-content {
+            margin-top: 10px;
+            font-size: 14px;
+            color: #444;
+            line-height: 1.6;
+            word-break: break-all;
+        }
+
+        .review-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 8px;
+        }
+
+        .review-tags span {
+            font-size: 11px;
+            color: #00a383;
+            background: #e9f9f2;
+            border-radius: 9px;
+            padding: 2px 8px;
+        }
+
+        .review-foot {
+            border-top: 1px solid #f5f5f5;
+            margin-top: 12px;
+            padding-top: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .review-foot .time {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .edit-btn {
+            background: #fff;
+            color: #00a383;
+            border: 1px solid #00b894;
+            border-radius: 7px;
+            padding: 5px 12px;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .locked {
+            font-size: 12px;
+            color: #aaa;
+        }
+
+        .empty,
+        .loading {
+            text-align: center;
+            color: #999;
+            padding: 70px 0;
+            font-size: 14px;
+        }
+
+        .empty .em {
+            font-size: 46px;
+            margin-bottom: 8px;
+        }
+
+        .empty a {
+            color: #00b894;
+            text-decoration: none;
+        }
+
+        .toast {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, .75);
+            color: #fff;
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-size: 14px;
+            z-index: 1000;
+            display: none;
+        }
+
+        /* ===== 修改评价弹层 ===== */
+        .review-mask {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, .45);
+            z-index: 90;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 18px;
+        }
+
+        .review-mask.show {
+            display: flex;
+        }
+
+        .review-card-modal {
+            width: 100%;
+            max-width: 420px;
+            max-height: 88vh;
+            overflow-y: auto;
+            background: #fff;
+            border-radius: 16px;
+            padding: 18px;
+        }
+
+        .review-card-modal h3 {
+            font-size: 17px;
+            color: #222;
+            margin-bottom: 4px;
+        }
+
+        .review-card-modal .sub {
+            font-size: 12px;
+            color: #999;
+            margin-bottom: 14px;
+        }
+
+        .rate-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 0;
+        }
+
+        .rate-row .label {
+            width: 72px;
+            font-size: 14px;
+            color: #444;
+        }
+
+        .rate-row .stars {
+            display: flex;
+            gap: 4px;
+        }
+
+        .rate-row .star {
+            border: none;
+            background: transparent;
+            font-size: 26px;
+            line-height: 1;
+            color: #ddd;
+            cursor: pointer;
+            padding: 0;
+        }
+
+        .rate-row .star.on {
+            color: #f6a623;
+        }
+
+        .rate-row .rate-text {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .review-tags-select {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 6px 0 12px;
+        }
+
+        .review-tag {
+            border: 1px solid #e6e6e6;
+            background: #fafafa;
+            color: #666;
+            border-radius: 14px;
+            padding: 5px 11px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        .review-tag.on {
+            border-color: #00b894;
+            background: #e9f9f2;
+            color: #00a383;
+        }
+
+        .review-card-modal textarea {
+            width: 100%;
+            min-height: 88px;
+            border: 1px solid #eee;
+            background: #fafafa;
+            border-radius: 10px;
+            padding: 10px;
+            font-size: 13px;
+            resize: vertical;
+            outline: none;
+        }
+
+        .review-card-modal textarea:focus {
+            border-color: #00b894;
+            background: #fff;
+        }
+
+        .char-count {
+            text-align: right;
+            font-size: 11px;
+            color: #aaa;
+            margin-top: 4px;
+        }
+
+        .review-anon {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            color: #777;
+            margin-top: 10px;
+        }
+
+        .review-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 16px;
+        }
+
+        .review-actions button {
+            flex: 1;
+            border-radius: 9px;
+            padding: 10px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .review-actions .cancel {
+            background: #f5f5f5;
+            color: #666;
+            border: none;
+        }
+
+        .review-actions .submit {
+            background: #00b894;
+            color: #fff;
+            border: none;
+            font-weight: 600;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="page-header">
+        <a href="/MyMenu">←</a>
+        <span>我的评价</span>
+    </div>
+
+    <div class="summary" id="summary" style="display:none;">
+        <div class="score" id="avgScore">0.0</div>
+        <div>
+            <div class="stars" id="avgStars">☆☆☆☆☆</div>
+            <div class="meta" id="summaryMeta">共 0 条评价</div>
+        </div>
+    </div>
+
+    <div id="reviewList">
+        <div class="loading">正在加载评价…</div>
+    </div>
+
+    <!-- 修改评价弹层 -->
+    <div class="review-mask" id="reviewMask">
+        <div class="review-card-modal">
+            <h3 id="editTitle">评价</h3>
+            <div class="sub" id="editSub"></div>
+
+            <div class="rate-row">
+                <span class="label">商家评分</span>
+                <div class="stars" id="merchantStars"></div>
+                <span class="rate-text" id="merchantRateText">请选择</span>
+            </div>
+
+            <div class="rate-row" id="riderRateRow" style="display:none;">
+                <span class="label">配送评分</span>
+                <div class="stars" id="riderStars"></div>
+                <span class="rate-text" id="riderRateText">请选择</span>
+            </div>
+
+            <div class="review-tags-select" id="editTags"></div>
+
+            <textarea id="editContent" maxlength="200" placeholder="说说这次点餐/配送体验吧（选填，最多 200 字）"></textarea>
+            <div class="char-count"><span id="charCount">0</span>/200</div>
+
+            <label class="review-anon">
+                <input type="checkbox" id="editAnonymous"> 匿名评价
+            </label>
+
+            <div class="review-actions">
+                <button type="button" class="cancel" onclick="closeEdit()">取消</button>
+                <button type="button" class="submit" id="submitBtn" onclick="submitEdit()">提交评价</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        const RATING_TAGS = ['味道好', '分量足', '包装好', '出餐快', '配送快',
+            '服务热情', '性价比高', '会回购', '温度合适', '送餐礼貌'];
+
+        let reviews = [];
+        let pending = [];
+        let editState = { orderId: '', merchantId: '', riderId: '', merchantRating: 0, riderRating: 0, editing: false };
+
+        function esc(v) {
+            return String(v == null ? '' : v)
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+
+        function stars(value) {
+            const n = Math.max(0, Math.min(5, Math.round(Number(value || 0))));
+            return '★★★★★'.slice(0, n) + '☆☆☆☆☆'.slice(0, 5 - n);
+        }
+
+        function timeText(seconds) {
+            const s = Math.max(0, Number(seconds || 0));
+            const minutes = Math.max(1, Math.floor(s / 60));
+            if (minutes >= 60) {
+                return Math.floor(minutes / 60) + ' 小时 ' + (minutes % 60) + ' 分钟';
+            }
+            return minutes + ' 分钟';
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.style.display = 'block';
+            clearTimeout(showToast.timer);
+            showToast.timer = setTimeout(() => { t.style.display = 'none'; }, 1800);
+        }
+
+        function renderSummary() {
+            if (!reviews.length) {
+                document.getElementById('summary').style.display = 'none';
+                return;
+            }
+            const total = reviews.reduce((sum, rv) => sum + Number(rv.merchantRating || 0), 0);
+            const avg = total / reviews.length;
+            document.getElementById('summary').style.display = 'flex';
+            document.getElementById('avgScore').textContent = avg.toFixed(1);
+            document.getElementById('avgStars').textContent = stars(avg);
+            document.getElementById('summaryMeta').textContent =
+                '共 ' + reviews.length + ' 条评价 · 仅展示你自己的评价';
+        }
+
+        function pendingCardHtml(item) {
+            return `<div class="pending-card">
+                <div class="p-info">
+                    <div class="p-shop">🏪 ${esc(item.merchantName || '商家')}</div>
+                    <div class="p-order">订单尾号 ${esc(item.orderNo)} · 等待你的评价</div>
+                </div>
+                <button class="p-btn" onclick="openCreate('${esc(item.orderId)}','${esc(item.merchantId)}')">去评价</button>
+            </div>`;
+        }
+
+        function reviewCardHtml(rv) {
+            const lockText = Number(rv.editCount || 0) >= 1
+                ? '每条评价仅可修改 1 次，已修改过'
+                : '超过 2 小时，不可修改';
+            const editArea = rv.canEdit
+                ? `<span class="time">${esc(rv.createTime)} · 剩余 ${timeText(rv.remainingSeconds)}可修改 · 还可修改 ${Number(rv.remainingEdits || 0)} 次</span>
+                   <button class="edit-btn" onclick="openEdit('${esc(rv.orderId)}','${esc(rv.merchantId)}')">修改评价</button>`
+                : `<span class="time">${esc(rv.createTime)}</span>
+                   <span class="locked">${lockText}</span>`;
+            return `<div class="review-card">
+                <div class="review-top">
+                    <div>
+                        <div class="shop">🏪 ${esc(rv.merchantName || '商家')}</div>
+                        <div class="order">订单尾号 ${esc(rv.orderNo)}${rv.anonymous ? ' · 匿名评价' : ''}</div>
+                    </div>
+                </div>
+                <div class="rating-line">
+                    <span>商家评分</span>
+                    <span class="stars">${stars(rv.merchantRating)}</span>
+                    ${rv.riderRating
+                        ? `<span class="rider">配送评分 ${stars(rv.riderRating)}</span>`
+                        : ''}
+                </div>
+                ${rv.content ? `<div class="review-content">${esc(rv.content)}</div>` : ''}
+                ${(rv.tags || []).length
+                    ? `<div class="review-tags">${rv.tags.map(t => `<span>${esc(t)}</span>`).join('')}</div>`
+                    : ''}
+                <div class="review-foot">${editArea}</div>
+            </div>`;
+        }
+
+        function renderList() {
+            const box = document.getElementById('reviewList');
+            renderSummary();
+
+            let html = '';
+            if (pending.length) {
+                html += `<div class="section-title">待评价 <span>${pending.length}</span></div>`;
+                html += pending.map(pendingCardHtml).join('');
+            }
+            if (reviews.length) {
+                html += `<div class="section-title">已评价 <span>${reviews.length}</span></div>`;
+                html += reviews.map(reviewCardHtml).join('');
+            }
+            if (!html) {
+                html = `<div class="empty">
+                    <div class="em">⭐</div>
+                    <p>暂无可评价订单或评价</p>
+                    <p style="margin-top:8px;"><a href="/MyMenu">返回我的订单 →</a></p>
+                </div>`;
+            }
+            box.innerHTML = html;
+        }
+
+        async function loadReviews() {
+            try {
+                const [pendingRes, mineRes] = await Promise.all([
+                    fetch('/api/reviews/pending', { credentials: 'same-origin' }),
+                    fetch('/api/reviews/mine', { credentials: 'same-origin' }),
+                ]);
+                if (pendingRes.status === 401 || mineRes.status === 401) {
+                    location.href = '/login';
+                    return;
+                }
+                const pendingData = await pendingRes.json();
+                const mineData = await mineRes.json();
+                if (pendingData.code !== 200) throw new Error(pendingData.msg || '待评价加载失败');
+                if (mineData.code !== 200) throw new Error(mineData.msg || '评价加载失败');
+                pending = Array.isArray(pendingData.data) ? pendingData.data : [];
+                reviews = Array.isArray(mineData.data) ? mineData.data : [];
+                renderList();
+            } catch (e) {
+                document.getElementById('reviewList').innerHTML =
+                    `<div class="empty"><div class="em">⚠️</div><p>${esc(e.message || '评价加载失败')}</p></div>`;
+            }
+        }
+
+        /* ===== 修改评价 ===== */
+        function paintStars(boxId, value, onPick) {
+            const box = document.getElementById(boxId);
+            box.innerHTML = '';
+            for (let i = 1; i <= 5; i++) {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'star' + (i <= value ? ' on' : '');
+                btn.textContent = '★';
+                btn.title = i + ' 星';
+                btn.onclick = function () { onPick(i); };
+                box.appendChild(btn);
+            }
+        }
+
+        function setMerchantRating(value) {
+            editState.merchantRating = value;
+            paintStars('merchantStars', value, setMerchantRating);
+            document.getElementById('merchantRateText').textContent = value ? value + ' 星' : '请选择';
+        }
+
+        function setRiderRating(value) {
+            editState.riderRating = value;
+            paintStars('riderStars', value, setRiderRating);
+            document.getElementById('riderRateText').textContent = value ? value + ' 星' : '请选择';
+        }
+
+        function initEditTags() {
+            const box = document.getElementById('editTags');
+            if (box.dataset.ready) return;
+            box.dataset.ready = '1';
+            box.innerHTML = RATING_TAGS.map(tag =>
+                `<button type="button" class="review-tag" data-tag="${esc(tag)}" onclick="this.classList.toggle('on')">${esc(tag)}</button>`
+            ).join('');
+            document.getElementById('editContent').addEventListener('input', function () {
+                document.getElementById('charCount').textContent = this.value.length;
+            });
+            document.getElementById('reviewMask').addEventListener('click', function (e) {
+                if (e.target === this) closeEdit();
+            });
+        }
+
+        function openCreate(orderId, merchantId) {
+            const item = pending.find(x =>
+                String(x.orderId) === String(orderId) && String(x.merchantId) === String(merchantId));
+            if (!item) {
+                showToast('待评价订单已变化，请刷新后重试');
+                return;
+            }
+            editState = {
+                orderId: item.orderId,
+                merchantId: item.merchantId,
+                riderId: item.riderId || '',
+                merchantRating: 0,
+                riderRating: item.riderId ? 5 : 0,
+                editing: false,
+            };
+            document.getElementById('editTitle').textContent = '评价 · ' + (item.merchantName || '商家');
+            document.getElementById('editSub').textContent =
+                '订单尾号 ' + item.orderNo + ' · 请为本次订单评分';
+
+            setMerchantRating(0);
+            document.getElementById('riderRateRow').style.display = editState.riderId ? 'flex' : 'none';
+            if (editState.riderId) setRiderRating(5);
+
+            document.getElementById('editContent').value = '';
+            document.getElementById('charCount').textContent = '0';
+            document.getElementById('editAnonymous').checked = false;
+            document.querySelectorAll('#editTags .review-tag').forEach(function (btn) {
+                btn.classList.remove('on');
+            });
+            document.getElementById('submitBtn').textContent = '提交评价';
+
+            document.getElementById('reviewMask').classList.add('show');
+        }
+
+        function openEdit(orderId, merchantId) {
+            const rv = reviews.find(x =>
+                String(x.orderId) === String(orderId) && String(x.merchantId) === String(merchantId));
+            if (!rv) {
+                showToast('评价信息已变化，请刷新后重试');
+                return;
+            }
+            if (!rv.canEdit) {
+                showToast(Number(rv.editCount || 0) >= 1
+                    ? '每条评价只能修改 1 次，已经修改过'
+                    : '评价完成超过 2 小时，不能再修改');
+                return;
+            }
+            editState = {
+                orderId: rv.orderId,
+                merchantId: rv.merchantId,
+                riderId: rv.riderId || '',
+                merchantRating: Number(rv.merchantRating || 0),
+                riderRating: Number(rv.riderRating || 0),
+                editing: true,
+            };
+            document.getElementById('editTitle').textContent = '修改评价 · ' + (rv.merchantName || '商家');
+            document.getElementById('editSub').textContent =
+                '订单尾号 ' + rv.orderNo + ' · ' + rv.createTime;
+
+            setMerchantRating(editState.merchantRating);
+            document.getElementById('riderRateRow').style.display = editState.riderId ? 'flex' : 'none';
+            if (editState.riderId) setRiderRating(editState.riderRating || 5);
+
+            document.getElementById('editContent').value = rv.content || '';
+            document.getElementById('charCount').textContent = (rv.content || '').length;
+            document.getElementById('editAnonymous').checked = !!rv.anonymous;
+            document.getElementById('submitBtn').textContent = '保存修改';
+
+            const selected = rv.tags || [];
+            document.querySelectorAll('#editTags .review-tag').forEach(function (btn) {
+                btn.classList.toggle('on', selected.indexOf(btn.dataset.tag) >= 0);
+            });
+
+            document.getElementById('reviewMask').classList.add('show');
+        }
+
+        function closeEdit() {
+            document.getElementById('reviewMask').classList.remove('show');
+        }
+
+        async function submitEdit() {
+            if (!editState.merchantRating) {
+                showToast('请先选择商家评分');
+                return;
+            }
+            if (editState.riderId && !editState.riderRating) {
+                showToast('请选择配送评分');
+                return;
+            }
+            const tags = Array.from(document.querySelectorAll('#editTags .review-tag.on'))
+                .map(btn => btn.dataset.tag);
+            const body = {
+                merchantId: editState.merchantId,
+                merchantRating: editState.merchantRating,
+                riderRating: editState.riderId ? editState.riderRating : 0,
+                content: document.getElementById('editContent').value.trim(),
+                tags: tags,
+                anonymous: document.getElementById('editAnonymous').checked,
+            };
+            try {
+                const r = await fetch('/api/reviews/order/' + encodeURIComponent(editState.orderId), {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(body)
+                });
+                const res = await r.json();
+                if (res.code !== 200) throw new Error(res.msg || '保存失败');
+                closeEdit();
+                showToast(editState.editing ? '评价已修改' : '评价已提交');
+                await loadReviews();
+            } catch (e) {
+                showToast(e.message || '保存失败');
+            }
+        }
+
+        initEditTags();
+        loadReviews();
+    </script>
+    <script src="/static/js/auth.js"></script>
+    <script src="/static/js/message-badge.js"></script>
+</body>
+
+</html>

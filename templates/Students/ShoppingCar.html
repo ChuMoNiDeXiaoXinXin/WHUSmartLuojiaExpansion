@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的购物车</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+        }
+
+        body {
+            background: #f5f5f5;
+            padding-bottom: 80px;
+        }
+
+        .page-header {
+            background: #00b894;
+            color: #fff;
+            padding: 14px 16px;
+            position: sticky;
+            top: 0;
+            z-index: 5;
+            display: flex;
+            align-items: center;
+        }
+
+        .page-header a {
+            color: #fff;
+            text-decoration: none;
+            font-size: 22px;
+            margin-right: 12px;
+            font-weight: 700;
+        }
+
+        .page-header span:last-child {
+            font-size: 17px;
+            font-weight: 600;
+        }
+
+        /* ===== 新增样式：清空按钮 ===== */
+        .clear-cart-btn {
+            font-size: 14px;
+            cursor: pointer;
+            color: #fff;
+            opacity: .9;
+            padding: 4px 10px;
+            border: 1px solid rgba(255, 255, 255, .6);
+            border-radius: 14px;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+
+        .clear-cart-btn:hover {
+            opacity: 1;
+            background: rgba(255, 255, 255, .15);
+        }
+
+        /* ===== 用户备注 ===== */
+        .remark-bar {
+            background: #fff;
+            margin: 12px 12px 0;
+            border-radius: 12px;
+            padding: 10px 14px;
+            display: flex;
+            align-items: center;
+            font-size: 13px;
+            color: #555;
+        }
+
+        .remark-bar input {
+            flex: 1;
+            margin-left: 8px;
+            border: none;
+            outline: none;
+            font-size: 13px;
+            color: #333;
+            background: transparent;
+        }
+
+        .store-block {
+            background: #fff;
+            margin: 12px;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .store-title {
+            background: linear-gradient(90deg, #00b894, #00d2a0);
+            color: #fff;
+            padding: 10px 14px;
+            font-size: 14px;
+            font-weight: 600;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .store-title .back-to-store {
+            font-size: 12px;
+            color: #eafff7;
+            cursor: pointer;
+        }
+
+        .cart-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 14px;
+            border-bottom: 1px solid #f5f5f5;
+        }
+
+        .cart-item:last-child {
+            border-bottom: none;
+        }
+
+        .store-remark {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 14px;
+            border-top: 1px solid #f5f5f5;
+            background: #fcfdfd;
+            font-size: 13px;
+            color: #666;
+        }
+
+        .store-remark input {
+            flex: 1;
+            border: none;
+            outline: none;
+            font-size: 13px;
+            color: #333;
+            background: transparent;
+            min-width: 0;
+        }
+
+        .store-remark input::placeholder {
+            color: #bbb;
+        }
+
+        .ci-name {
+            flex: 1;
+            font-size: 14px;
+            color: #333;
+        }
+
+        .ci-price {
+            color: #e4393c;
+            font-size: 14px;
+            font-weight: 600;
+            margin-right: 12px;
+        }
+
+        .ci-sub {
+            color: #999;
+            font-size: 12px;
+        }
+
+        .add-btn {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            border: none;
+            background: #00b894;
+            color: #fff;
+            font-size: 18px;
+            cursor: pointer;
+            line-height: 28px;
+        }
+
+        .minus-btn {
+            background: #fff;
+            color: #00b894;
+            border: 1px solid #00b894;
+        }
+
+        .qty-num {
+            margin: 0 10px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+            min-width: 16px;
+            text-align: center;
+        }
+
+        .empty-box {
+            text-align: center;
+            color: #999;
+            padding: 80px 0;
+        }
+
+        .empty-box .em {
+            font-size: 50px;
+        }
+
+        .scroll-open {
+            color: #00b894;
+        }
+
+        /* 底部结算栏 */
+        .cart-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 56px;
+            background: #fff;
+            border-top: 1px solid #eee;
+            display: flex;
+            align-items: center;
+            padding: 0 16px;
+            z-index: 20;
+            box-shadow: 0 -2px 10px rgba(0, 0, 0, .08);
+        }
+
+        .cart-bar .total {
+            flex: 1;
+        }
+
+        .cart-bar .total .tp {
+            color: #e4393c;
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .cart-bar .total .tp small {
+            font-size: 12px;
+        }
+
+        .checkout-btn {
+            background: linear-gradient(135deg, #00b894, #00d2a0);
+            color: #fff;
+            border: none;
+            border-radius: 20px;
+            padding: 10px 28px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .checkout-btn:disabled {
+            opacity: .5;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="page-header">
+        <a class="back" href="javascript:history.back()">←</a>
+        <span style="flex:1;">我的购物车</span>
+        <span class="clear-cart-btn" id="clearCartBtn" onclick="clearCart()" style="display:none;">清空购物车 🗑</span>
+    </div>
+    <div id="cartList"></div>
+    <!-- 底部结算栏 -->
+    <div class="cart-bar">
+        <div class="total">
+            <span class="tp"><small>¥</small><span id="totalPrice">0</span></span>
+            <div id="feeTip" style="font-size:10px;color:#999;line-height:1.2;display:none;"></div>
+        </div>
+        <button class="checkout-btn" id="checkoutBtn" onclick="checkoutAll()">去结算</button>
+    </div>
+    <script>
+        // ========== 后端购物车 API（数据来自 /cart/api/*） ==========
+        async function apiGet() {
+            const r = await fetch('/cart/api/list', { credentials: 'same-origin' });
+            const res = await r.json();
+            return Array.isArray(res.data) ? res.data : [];
+        }
+
+        function activeCarts(carts) {
+            return carts.filter(c => c && c.items && Object.keys(c.items).length > 0);
+        }
+
+        let storeRemarks = {};
+
+        function esc(text) {
+            return String(text == null ? '' : text)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function updateStoreRemark(input) {
+            storeRemarks[input.getAttribute('data-mid')] = input.value;
+        }
+
+        // ========== 渲染购物车 ==========
+        async function renderCart() {
+            const carts = activeCarts(await apiGet());
+            const box = document.getElementById('cartList');
+            const clearBtn = document.getElementById('clearCartBtn');
+
+            if (carts.length === 0) {
+                clearBtn.style.display = 'none';
+                storeRemarks = {};
+                box.innerHTML = `
+      <div class="empty-box">
+        <div class="em">🛒</div>
+        <p>购物车还是空的</p>
+        <p style="margin-top:8px;"><a class="scroll-open" href="/smartcanteenIndex">去首页逛逛 →</a></p>
+      </div>`;
+                updateTotal(0);
+                return;
+            }
+
+            clearBtn.style.display = 'inline-block';
+            let total = 0;
+            let html = '';
+            carts.forEach(c => {
+                const store = c.merchantname || c.merchantid;
+                const merchantid = c.merchantid;
+                const items = c.items || {};
+                const names = Object.keys(items);
+                if (names.length === 0) return;
+                html += `<div class="store-block" data-mid="${esc(mid)}">
+                <div class="store-title">
+                    <span>🏪 ${store}</span>
+                    <span class="back-to-store" onclick="continueShopping('${merchantid}')">继续点单 ›</span>
+                </div>`;
+                names.forEach(nm => {
+                    const it = items[nm];
+                    const price = Number(it.price || 0);
+                    const qty = Number(it.qty || 0);
+                    total += price * qty;
+                    html += `
+                    <div class="cart-item">
+                    <div>
+                        <div class="ci-name">${nm}</div>
+                        <div class="ci-sub">单价 ¥${price.toFixed(1).replace('.0', '')}</div>
+                    </div>
+                    <div style="flex:1"></div>
+                    <span class="ci-price">¥${(price * qty).toFixed(1).replace('.0', '')}</span>
+                    <button class="add-btn minus-btn" onclick="changeQty('${merchantid}','${nm}',-1)">-</button>
+                    <span class="qty-num">${qty}</span>
+                    <button class="add-btn" onclick="changeQty('${merchantid}','${nm}',1)">+</button>
+                    </div>`;
+                });
+                const mid = String(merchantid);
+                html += `<div class="store-remark">📝 备注
+                    <input type="text" maxlength="100" data-mid="${esc(mid)}" value="${esc(storeRemarks[mid] || '')}"
+                        placeholder="口味、送达要求等（可选）" oninput="updateStoreRemark(this)">
+                </div>`;
+                html += `</div>`;
+            });
+            box.innerHTML = html;
+            updateTotal(total);
+        }
+
+        // ========== 数量变更（走后端） ==========
+        async function changeQty(merchantid, itemName, delta) {
+            const carts = await apiGet();
+            const c = carts.find(x => String(x.merchantid) === String(merchantid));
+            const item = c && c.items && c.items[itemName];
+            if (!item) return await renderCart();
+
+            if (delta > 0) {
+                await fetch('/cart/api/add', {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        merchantid: merchantid,
+                        merchantname: c.merchantname || '',
+                        item_name: itemName,
+                        qty: 1,
+                        price: item.price
+                    })
+                });
+            } else {
+                const newQty = Number(item.qty || 0) - 1;
+                await fetch('/cart/api/qty', {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        merchantid: merchantid,
+                        item_name: itemName,
+                        qty: newQty   // <= 0 时后端删除该项
+                    })
+                });
+            }
+            await renderCart();
+        }
+
+        // ========== 合计金额 ==========
+        let lastFeePreview = null;
+
+        function updateTotal(total) {
+            document.getElementById('totalPrice').textContent = total.toFixed(1).replace('.0', '');
+            document.getElementById('checkoutBtn').disabled = (total <= 0);
+            const tip = document.getElementById('feeTip');
+            if (tip) {
+                tip.style.display = 'none';
+                tip.textContent = '';
+            }
+            if (total <= 0) {
+                lastFeePreview = null;
+                return;
+            }
+            fetchFeePreview();
+        }
+
+        async function fetchFeePreview(goodsFallback) {
+            try {
+                const r = await fetch('/ShoppingCar/api/fee-preview', { credentials: 'same-origin' });
+                const res = await r.json();
+                if (!res || res.code !== 200) return null;
+                lastFeePreview = res;
+                const totalEl = document.getElementById('totalPrice');
+                if (totalEl) totalEl.textContent = Number(res.total || 0).toFixed(1).replace('.0', '');
+                const tip = document.getElementById('feeTip');
+                if (tip) {
+                    const parts = [];
+                    if (Number(res.crossAreaFee || 0) > 0) {
+                        parts.push('跨学部配送费 ¥' + Number(res.crossAreaFee).toFixed(2));
+                    }
+                    if (Number(res.weatherSubsidy || 0) > 0) {
+                        parts.push('天气补贴 ¥' + Number(res.weatherSubsidy).toFixed(2));
+                    }
+                    if (parts.length) {
+                        tip.textContent = '已含 ' + parts.join(' + ');
+                        tip.style.display = 'block';
+                    }
+                }
+                const btn = document.getElementById('checkoutBtn');
+                if (btn) {
+                    btn.disabled = Number(res.total || 0) <= 0 || !!res.blockOrders;
+                    if (res.blockOrders) {
+                        btn.textContent = '极端天气暂停下单';
+                        showToast('当前' + (res.extremeReason || '极端天气') + '，暂停下单');
+                    } else {
+                        btn.textContent = '去结算';
+                    }
+                }
+                renderReservations(res.details || []);
+                return res;
+            } catch (e) {
+                if (lastFeePreview && goodsFallback != null) {
+                    document.getElementById('totalPrice').textContent =
+                        Number(goodsFallback).toFixed(1).replace('.0', '');
+                }
+                return null;
+            }
+        }
+
+        // ========== 非营业时间：选择预约时间 ==========
+        function renderReservations(details) {
+            details.forEach(function (d) {
+                var mid = String(d.merchantid || '');
+                var block = document.querySelector('.store-block[data-mid="' + mid.replace(/"/g, '') + '"]');
+                if (!block) return;
+                var old = block.querySelector('.reservation-box');
+                if (old) old.remove();
+                if (d.isOpen) return;
+                var slots = Array.isArray(d.reservationSlots) ? d.reservationSlots : [];
+                var options = slots.map(function (s) {
+                    return '<option value="' + esc(s) + '">' + esc(s) + '</option>';
+                }).join('');
+                var box = document.createElement('div');
+                box.className = 'reservation-box';
+                box.style.cssText = 'margin:8px 0 4px;padding:8px 10px;border-radius:10px;background:#fff7e6;color:#a86a00;font-size:12px;';
+                box.innerHTML = '⏰ 当前不在营业时间（' + esc(d.businessHours || '') +
+                    '），请选择预约时间：' +
+                    '<select data-reservation="' + esc(mid) + '" style="margin-left:6px;padding:4px 6px;border:1px solid #f0c36b;border-radius:6px;">' +
+                    (options || '<option value="">暂无可预约时间</option>') +
+                    '</select>';
+                block.appendChild(box);
+            });
+        }
+
+        // ========== 继续在该商家点单 ==========
+        function continueShopping(merchantid) {
+            window.location.href = '/menu/' + encodeURIComponent(merchantid);
+        }
+
+        const BILL_KEY = 'myBillRecords';
+        function getRecords() {
+            const data = localStorage.getItem(BILL_KEY);
+            if (!data) return [];
+            try { const arr = JSON.parse(data); return Array.isArray(arr) ? arr : []; }
+            catch (e) { return []; }
+        }
+        function recordBill(type, title, amount) {
+            const records = getRecords();
+            function pad(n) { return n < 10 ? '0' + n : '' + n; }
+            const d = new Date();
+            const time = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) +
+                ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds());
+            records.unshift({ type: type, title: title, amount: Math.round(Number(amount) * 100) / 100, time: time });
+            localStorage.setItem(BILL_KEY, JSON.stringify(records));
+        }
+
+        // ========== 结算（生成订单，保存到后端 Menus.json） ==========
+        async function checkoutAll() {
+            const carts = activeCarts(await apiGet());
+            if (carts.length === 0) {
+                alert('购物车是空的');
+                return;
+            }
+            const preview = await fetchFeePreview();
+
+            let total = 0;
+            let detail = '【订单明细】\n';
+            // 按商家聚合，提取店铺列表供后端/商家派单
+            const storeList = [];       // [{merchant_id, store_name, subtotal, items:[...]}]
+
+            for (const c of carts) {
+                const store = c.merchantname || c.merchantid;
+                let storeSubtotal = 0;
+                const storeItems = [];
+                detail += `\n🏪 ${store}\n`;
+                for (const nm in c.items) {
+                    const it = c.items[nm];
+                    const sub = it.qty * it.price;
+                    detail += `  ${nm} × ${it.qty} = ¥${sub.toFixed(1)}\n`;
+                    total += sub;
+                    storeSubtotal += sub;
+                    storeItems.push({
+                        goods_name: nm,
+                        price: it.price,
+                        number: it.qty
+                    });
+                }
+                storeList.push({
+                    merchant_id: c.merchantid,
+                    store_name: store,
+                    subtotal: storeSubtotal,
+                    items: storeItems
+                });
+                const remark = (storeRemarks[String(c.merchantid)] || '').trim();
+                if (remark) detail += `  📝 备注：${remark}\n`;
+            }
+            if (preview) {
+                if (Number(preview.crossAreaFee || 0) > 0) {
+                    detail += `\n跨学部配送费：¥${Number(preview.crossAreaFee).toFixed(2)}`;
+                }
+                if (Number(preview.weatherSubsidy || 0) > 0) {
+                    detail += `\n天气补贴：¥${Number(preview.weatherSubsidy).toFixed(2)}`;
+                }
+                detail += `\n合计：¥${Number(preview.total || total).toFixed(1)}`;
+            } else {
+                detail += `\n合计：¥${total.toFixed(1)}`;
+            }
+            if (preview && Number(preview.deliveryFee || 0) > 0) {
+                detail += `\n配送费 ¥${Number(preview.deliveryFee).toFixed(2)} 由商家承担，不向学生收取`;
+            }
+
+            if (!confirm(detail + '\n\n确认提交订单？')) return;
+
+            // 每家店一条备注；非营业时间商家必须选择预约时间
+            const remarks = {};
+            const reservations = {};
+            for (const c of carts) {
+                const key = String(c.merchantid);
+                const remark = (storeRemarks[key] || '').trim();
+                if (remark) remarks[key] = remark;
+            }
+            document.querySelectorAll('select[data-reservation]').forEach(function (sel) {
+                reservations[sel.getAttribute('data-reservation')] = sel.value;
+            });
+            const missing = (preview && preview.details || []).filter(function (d) {
+                return d.reservationRequired && !reservations[String(d.merchantid)];
+            });
+            if (missing.length) {
+                alert('「' + missing.map(function (d) { return d.merchantname; }).join('、') +
+                    '」当前不在营业时间，请先选择预约时间');
+                return;
+            }
+            const addonsSummary = Object.values(remarks).join('；');
+
+            // 1. 提交到后端 CheckOrders.py：校验并扣减余额、订单落库 Menus.json、给商家入账并清空购物车
+            const r = await fetch('/ShoppingCar/api/checkout', {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ remarks: remarks, reservations: reservations, total: total })
+            });
+            const res = await r.json();
+            if (res.code !== 200) {
+                alert(res.msg || '结算失败，请稍后重试');
+                return;
+            }
+
+            // 2. 后端结算成功后同步余额、记账单、存本地订单副本
+            const balance = Number(res.balance || 0);
+            const paidTotal = Number(res.total || total);
+            localStorage.setItem('wuhanCardBalance', balance.toFixed(2));
+
+            const orderTime = new Date().toLocaleString('zh-CN');
+            const orders = JSON.parse(localStorage.getItem('orders') || '[]');
+            const order = {
+                id: res.orderid,
+                orderid: res.orderid,
+                time: orderTime,
+                total: paidTotal,
+                addons: addonsSummary,
+                status: '等待商家接单',
+                detail: detail,
+                stores: JSON.parse(JSON.stringify(carts))
+            };
+            orders.unshift(order);
+            localStorage.setItem('orders', JSON.stringify(orders));
+
+            const storeName = localStorage.getItem('currentStoreName') || '';
+            recordBill('consume', storeName || '购物车结算', paidTotal);
+
+            // 3. 传递到商家（订单转发已迁移到 DataProcess/Messages.py）
+            const orderPayload = {
+                order_id: res.orderid,
+                time: orderTime,
+                total_price: total,
+                paid_total: paidTotal,
+                cross_area_fee: preview ? Number(preview.crossAreaFee || 0) : 0,
+                weather_subsidy: preview ? Number(preview.weatherSubsidy || 0) : 0,
+                addons: addonsSummary,
+                address: res.address || localStorage.getItem('userAddress') || '',
+                phone: localStorage.getItem('userPhone') || '',
+                stores: storeList.map(s => ({
+                    merchant_id: s.merchant_id,
+                    store_name: s.store_name,
+                    subtotal: s.subtotal,
+                    items: s.items
+                }))
+            };
+            fetch('/api/send_order', {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(orderPayload)
+            })
+                .then(resp => resp.json())
+                .then(data => {
+                    if (data && data.code === 200) console.log('订单已转发给商家：', data);
+                    else console.warn('商家转发返回异常：', data);
+                })
+                .catch(err => console.error('订单转发商家失败（不影响本地下单）：', err));
+
+            // 4. 刷新页面（购物车已由后端清空）
+            storeRemarks = {};
+            await renderCart();
+            const secondhandIds = (res.secondhand_orders || [])
+                .map(function (o) { return o.orderId; })
+                .filter(Boolean);
+            alert(`下单成功！订单号：${res.orderid}` +
+                (secondhandIds.length ? `\n闲置物品订单号：${secondhandIds.join('、')}` : '') +
+                `\n已从校园卡扣除 ¥${paidTotal.toFixed(2)}，剩余 ¥${balance.toFixed(2)}。`);
+        }
+
+        // ===== 清空购物车（走后端） =====
+        async function clearCart() {
+            if (!confirm('确定要清空购物车中的所有商品吗？\n此操作不可恢复。')) return;
+            await fetch('/cart/api/clear', {
+                method: 'POST',
+                credentials: 'same-origin'
+            });
+            await renderCart();
+            alert('购物车已清空');
+        }
+
+        renderCart();
+    </script>
+</body>
+
+</html>

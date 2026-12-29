@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>发布闲置</title>
+    <style>
+        :root {
+            --primary: #00b894;
+            --primary-dark: #00997f;
+            --orange: #ff8a00;
+            --gray-bg: #f4f6f7;
+            --text-main: #222;
+            --text-sub: #888;
+            --card-shadow: 0 4px 16px rgba(18, 45, 38, .06);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: var(--gray-bg);
+            color: var(--text-main);
+            padding-bottom: 30px;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #00b894, #00a383);
+            color: #fff;
+            padding: 14px 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .header a {
+            color: #fff;
+            text-decoration: none;
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        .header .title {
+            font-size: 17px;
+            font-weight: 700;
+        }
+
+        .card {
+            background: #fff;
+            margin: 14px;
+            border-radius: 14px;
+            padding: 18px 16px;
+            box-shadow: var(--card-shadow);
+        }
+
+        .field {
+            margin-bottom: 14px;
+        }
+
+        .field label {
+            display: block;
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 6px;
+            font-weight: 600;
+        }
+
+        .field input[type="text"],
+        .field input[type="number"],
+        .field textarea {
+            width: 100%;
+            padding: 11px 12px;
+            border: 1px solid #e3e6e6;
+            border-radius: 10px;
+            font-size: 15px;
+            outline: none;
+            background: #fafafa;
+            font-family: inherit;
+        }
+
+        .field input:focus,
+        .field textarea:focus {
+            border-color: var(--primary);
+            background: #fff;
+        }
+
+        .upload-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .upload-btn {
+            display: inline-block;
+            padding: 8px 14px;
+            border: 1px dashed var(--primary);
+            border-radius: 18px;
+            color: var(--primary);
+            font-size: 13px;
+            cursor: pointer;
+            background: #fff;
+        }
+
+        .upload-name {
+            font-size: 12px;
+            color: var(--text-sub);
+            word-break: break-all;
+        }
+
+        .preview {
+            width: 100%;
+            height: 160px;
+            margin-top: 10px;
+            border-radius: 12px;
+            background: #f3f5f7;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #bbb;
+            font-size: 13px;
+            overflow: hidden;
+        }
+
+        .preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: none;
+            background: #fff;
+        }
+
+        .submit-btn {
+            width: 100%;
+            margin-top: 8px;
+            border: none;
+            border-radius: 24px;
+            padding: 13px;
+            background: var(--primary);
+            color: #fff;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .submit-btn:active {
+            background: var(--primary-dark);
+        }
+
+        .note {
+            font-size: 12px;
+            color: #999;
+            line-height: 1.7;
+            margin-top: 10px;
+        }
+
+        .toast {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, .76);
+            color: #fff;
+            padding: 10px 18px;
+            border-radius: 9px;
+            font-size: 14px;
+            z-index: 100;
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header">
+        <a href="/Merchant2">←</a>
+        <span class="title">发布闲置</span>
+    </div>
+
+    <div class="card">
+        <div class="field">
+            <label>商品名称 <span style="color:#e74c3c;">*</span></label>
+            <input type="text" id="name" maxlength="40" placeholder="例如：九成新台灯" />
+        </div>
+        <div class="field">
+            <label>价格（元） <span style="color:#e74c3c;">*</span></label>
+            <input type="number" id="price" min="0.01" step="0.01" placeholder="0.00" />
+        </div>
+        <div class="field">
+            <label>库存</label>
+            <input type="number" id="stock" min="0" step="1" value="1" />
+        </div>
+        <div class="field">
+            <label>商品描述</label>
+            <textarea id="description" rows="3" maxlength="200" placeholder="成色、使用情况、交易方式等"></textarea>
+        </div>
+        <div class="field">
+            <label>商品图片</label>
+            <div class="upload-row">
+                <label class="upload-btn" for="imageFile">选择图片</label>
+                <input type="file" id="imageFile" accept="image/*" hidden />
+                <span class="upload-name" id="imageName"></span>
+            </div>
+            <div class="preview" id="preview">
+                <span id="previewText">暂未选择图片</span>
+                <img id="previewImg" alt="" />
+            </div>
+        </div>
+        <button class="submit-btn" onclick="publish()">发布</button>
+        <div class="note">请勿发布平台禁限售物品。发布成功后可在「商品管理」中查看和修改。</div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        (function () {
+            try {
+                var roles = {{ canteen_roles | tojson | safe }} || [];
+                localStorage.setItem('canteen_roles', JSON.stringify(roles));
+            } catch (e) { }
+        })();
+
+        function showToast(msg) {
+            var t = document.getElementById('toast');
+            t.textContent = msg;
+            t.style.display = 'block';
+            clearTimeout(showToast._timer);
+            showToast._timer = setTimeout(function () { t.style.display = 'none'; }, 1800);
+        }
+
+        document.getElementById('imageFile').addEventListener('change', function () {
+            var file = this.files && this.files[0];
+            if (!file) return;
+            document.getElementById('imageName').textContent = '已选择：' + file.name;
+            var url = URL.createObjectURL(file);
+            var img = document.getElementById('previewImg');
+            img.src = url;
+            img.style.display = 'block';
+            document.getElementById('previewText').style.display = 'none';
+        });
+
+        async function publish() {
+            var name = document.getElementById('name').value.trim();
+            var price = parseFloat(document.getElementById('price').value);
+            var stock = parseInt(document.getElementById('stock').value || '0', 10);
+            var description = document.getElementById('description').value.trim();
+            var file = document.getElementById('imageFile').files[0];
+
+            if (!name) { showToast('请填写商品名称'); return; }
+            if (!price || price <= 0) { showToast('请输入正确的价格'); return; }
+            if (isNaN(stock) || stock < 0) { showToast('请输入正确的库存'); return; }
+
+            var form = new FormData();
+            form.append('name', name);
+            form.append('price', price);
+            form.append('stock', stock);
+            form.append('description', description);
+            if (file) form.append('imageFile', file);
+
+            try {
+                var res = await fetch('/api/secondhand/products', {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    body: form
+                });
+                var data = await res.json();
+                if (data.code !== 200) {
+                    showToast(data.msg || '发布失败');
+                    return;
+                }
+                showToast('发布成功');
+                document.getElementById('name').value = '';
+                document.getElementById('price').value = '';
+                document.getElementById('stock').value = '1';
+                document.getElementById('description').value = '';
+                document.getElementById('imageFile').value = '';
+                document.getElementById('imageName').textContent = '';
+                document.getElementById('previewImg').style.display = 'none';
+                document.getElementById('previewImg').removeAttribute('src');
+                document.getElementById('previewText').style.display = '';
+                setTimeout(function () { location.href = '/ProductManagement2'; }, 700);
+            } catch (e) {
+                showToast('网络错误，发布失败');
+            }
+        }
+    </script>
+    <script src="/static/js/auth.js"></script>
+</body>
+
+</html>

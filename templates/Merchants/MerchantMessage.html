@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>商家消息</title>
+    <style>
+        :root {
+            --primary: #07c160;
+            --primary-dark: #06ad56;
+            --primary-light: #e6f8ee;
+            --orange: #ff9430;
+            --red: #fa5151;
+            --gray-bg: #f6f7f9;
+            --text-main: #222;
+            --text-sub: #999;
+            --text-light: #bbb;
+            --card-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            min-height: 100%;
+            font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+            background: var(--gray-bg);
+            color: var(--text-main);
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .header {
+            background: var(--primary);
+            padding: 14px 16px;
+            padding-top: calc(14px + env(safe-area-inset-top));
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .header .back {
+            color: #fff;
+            text-decoration: none;
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        .header .title {
+            flex: 1;
+            font-size: 17px;
+            font-weight: 700;
+        }
+
+        .header .read-all {
+            border: 1px solid rgba(255, 255, 255, .65);
+            background: rgba(255, 255, 255, .15);
+            color: #fff;
+            font-size: 13px;
+            padding: 6px 12px;
+            border-radius: 16px;
+            cursor: pointer;
+        }
+
+        .page-wrap {
+            padding: 12px 16px 84px;
+        }
+
+        .msg-summary {
+            background: #fff;
+            border-radius: 12px;
+            padding: 12px 16px;
+            box-shadow: var(--card-shadow);
+            font-size: 13px;
+            color: var(--text-sub);
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .msg-summary b {
+            color: var(--orange);
+        }
+
+        .msg-card {
+            background: #fff;
+            border-radius: 14px;
+            padding: 14px;
+            margin-bottom: 10px;
+            box-shadow: var(--card-shadow);
+            display: flex;
+            gap: 12px;
+            cursor: pointer;
+        }
+
+        .msg-card.unread {
+            border-left: 3px solid var(--orange);
+        }
+
+        .msg-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--primary-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 19px;
+            flex-shrink: 0;
+        }
+
+        .msg-main {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .msg-title-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 4px;
+        }
+
+        .msg-title {
+            font-size: 15px;
+            font-weight: 700;
+            flex: 1;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .unread-dot {
+            min-width: 18px;
+            height: 18px;
+            line-height: 18px;
+            padding: 0 5px;
+            border-radius: 9px;
+            background: var(--red);
+            color: #fff;
+            font-size: 11px;
+            font-weight: 700;
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        .msg-content {
+            font-size: 13px;
+            color: #555;
+            line-height: 1.55;
+            margin-bottom: 6px;
+            word-break: break-all;
+        }
+
+        .msg-time {
+            font-size: 12px;
+            color: var(--text-light);
+        }
+
+        .empty-tip {
+            text-align: center;
+            color: var(--text-light);
+            padding: 70px 0;
+            font-size: 14px;
+        }
+
+        .empty-tip .icon {
+            font-size: 48px;
+            margin-bottom: 10px;
+        }
+
+        .bottom-nav {
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: #fff;
+            display: flex;
+            border-top: 1px solid #f0f0f0;
+            padding-bottom: env(safe-area-inset-bottom);
+        }
+
+        .bottom-nav .bn-item {
+            flex: 1;
+            text-align: center;
+            padding: 8px 0 6px;
+            color: var(--text-sub);
+            text-decoration: none;
+            font-size: 11px;
+        }
+
+        .bottom-nav .bn-item.active {
+            color: var(--primary);
+        }
+
+        .bottom-nav .bn-icon {
+            font-size: 22px;
+        }
+
+        .toast {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.75);
+            color: #fff;
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-size: 14px;
+            z-index: 1000;
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header">
+        <a class="back" href="/merchantIndex">←</a>
+        <span class="title">消息</span>
+        <a class="read-all" href="/SendMessageforMerchant" style="text-decoration:none;">订单消息</a>
+        <button class="read-all" onclick="markAllRead()">全部已读</button>
+    </div>
+
+    <div class="page-wrap">
+        <div class="msg-summary">
+            <span>商家消息</span>
+            <span>未读 <b id="unreadCount">0</b> 条</span>
+        </div>
+        <div id="messageList"></div>
+    </div>
+
+    <nav class="bottom-nav">
+        <a class="bn-item" href="/merchantIndex">
+            <div class="bn-icon">🏠</div>
+            <div class="bn-label">首页</div>
+        </a>
+        <a class="bn-item active" href="/MerchantMessage">
+            <div class="bn-icon">💬</div>
+            <div class="bn-label">消息</div>
+        </a>
+        <a class="bn-item" href="/Merchant">
+            <div class="bn-icon">👤</div>
+            <div class="bn-label">我的</div>
+        </a>
+    </nav>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        (function () {
+            try {
+                var serverRoles = {{ canteen_roles | tojson | safe }} || [];
+                if (Array.isArray(serverRoles)) {
+                    localStorage.setItem('canteen_roles', JSON.stringify(serverRoles));
+                }
+            } catch (e) { }
+            try {
+                var uid = {{ user_id | tojson | safe }};
+                if (uid) localStorage.setItem('merchant_id', uid);
+            } catch (e) { }
+        })();
+
+        var messages = [];
+
+        function showToast(msg) {
+            var t = document.getElementById('toast');
+            t.textContent = msg;
+            t.style.display = 'block';
+            clearTimeout(showToast._timer);
+            showToast._timer = setTimeout(function () { t.style.display = 'none'; }, 1600);
+        }
+
+        function escapeHtml(text) {
+            var div = document.createElement('div');
+            div.textContent = text == null ? '' : String(text);
+            return div.innerHTML;
+        }
+
+        function render() {
+            var list = document.getElementById('messageList');
+            var unread = messages.filter(function (m) { return !m.read; }).length;
+            document.getElementById('unreadCount').textContent = unread;
+
+            if (!messages.length) {
+                list.innerHTML = '<div class="empty-tip"><div class="icon">💬</div>暂无消息</div>';
+                return;
+            }
+
+            list.innerHTML = messages.map(function (m) {
+                var isUnread = !m.read;
+                return '' +
+                    '<div class="msg-card' + (isUnread ? ' unread' : '') + '" onclick="readOne(\'' + escapeHtml(m.id) + '\')">' +
+                    '<div class="msg-icon">🔔</div>' +
+                    '<div class="msg-main">' +
+                    '<div class="msg-title-row">' +
+                    '<div class="msg-title">' + escapeHtml(m.title || '消息') + '</div>' +
+                    (isUnread ? '<span class="unread-dot">1</span>' : '') +
+                    '</div>' +
+                    '<div class="msg-content">' + escapeHtml(m.content || '') + '</div>' +
+                    '<div class="msg-time">' + escapeHtml(m.time || '') + '</div>' +
+                    '</div>' +
+                    '</div>';
+            }).join('');
+        }
+
+        function loadMessages() {
+            fetch('/api/messages?role=merchant', { credentials: 'same-origin' })
+                .then(function (r) { return r.json(); })
+                .then(function (res) {
+                    if (!res || res.code !== 200) {
+                        showToast((res && res.msg) || '消息加载失败');
+                        return;
+                    }
+                    messages = Array.isArray(res.data) ? res.data : [];
+                    render();
+                    // 进入消息页：清除其它页面的角标，但保留当前列表未读红点
+                    markAllRead(true);
+                })
+                .catch(function () { showToast('网络错误，消息加载失败'); });
+        }
+
+        function markAllRead(silent) {
+            fetch('/api/messages/read', {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ role: 'merchant' })
+            })
+                .then(function (r) { return r.json(); })
+                .then(function (res) {
+                    if (!silent && res && res.code === 200) {
+                        messages.forEach(function (m) { m.read = true; });
+                        render();
+                        showToast('已全部标记为已读');
+                    }
+                })
+                .catch(function () { });
+        }
+
+        function readOne(id) {
+            var target = messages.find(function (m) { return String(m.id) === String(id); });
+            if (!target || target.read) return;
+
+            fetch('/api/messages/' + encodeURIComponent(id) + '/read', {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ role: 'merchant' })
+            })
+                .then(function (r) { return r.json(); })
+                .then(function (res) {
+                    if (!res || res.code !== 200) return;
+                    target.read = true;
+                    render();
+                })
+                .catch(function () { });
+        }
+
+        loadMessages();
+    </script>
+    <script src="/static/js/auth.js"></script>
+</body>
+
+</html>

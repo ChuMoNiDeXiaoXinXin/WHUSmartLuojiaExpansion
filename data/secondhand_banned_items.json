@@ -1,0 +1,528 @@
+{
+  "schemaVersion": "1.0",
+  "listVersion": "1.0",
+  "updatedAt": "2026-12-25",
+  "effectiveAt": "2027-01-01",
+  "sourceDoc": "SecondHandTradingRules.md#附件一",
+  "reviewerManual": "ReviewerManualforSecondHand.md",
+  "matchHint": "同一商品可能被多个关键词或正则命中，前端按 item.id 去重后取最高 level 作为最终结论；item.excludeKeywords 命中时跳过该项；riskPatterns 与 categories 合并计算；未命中不代表合规，仍需人工抽查。",
+  "fallbackLevel": "L2",
+  "notice": "本清单为示例性列举，未列明但依法禁止或限制流通的商品同样不得发布。清单随法律法规及校园管理要求动态调整，以平台最新公示为准。",
+  "levels": [
+    {
+      "code": "L1",
+      "name": "提示",
+      "action": "warn",
+      "color": "#F5A623",
+      "needReport": false,
+      "description": "轻微、可整改，提醒后允许修改重发"
+    },
+    {
+      "code": "L2",
+      "name": "下架",
+      "action": "block",
+      "color": "#FF8C00",
+      "needReport": false,
+      "description": "明确违规但无恶意，下架商品并提示"
+    },
+    {
+      "code": "L3",
+      "name": "限制",
+      "action": "block_and_penalty",
+      "color": "#E74C3C",
+      "needReport": false,
+      "description": "重复违规或存在风险，下架并扣分限权"
+    },
+    {
+      "code": "L4",
+      "name": "封禁",
+      "action": "block_and_report",
+      "color": "#8B0000",
+      "needReport": true,
+      "description": "严重违规或涉嫌违法，立即下架、暂停账号并移交"
+    }
+  ],
+  "postingLimits": {
+    "maxItemsPerMonth": 10,
+    "maxItemsPerDay": 3,
+    "maxSameItemPerDay": 2,
+    "overLimitMessage": "本板块面向个人闲置转让，同一用户每月在售商品原则上不超过 10 件。如为经营性销售，请按商家入驻规则办理。"
+  },
+  "categories": [
+    {
+      "code": "A",
+      "name": "法律法规禁止流通",
+      "level": "L4",
+      "action": "block_and_report",
+      "summary": "一律禁止，发现即下架并报备",
+      "items": [
+        {
+          "id": "A01",
+          "name": "武器弹药与仿真枪",
+          "enabled": true,
+          "level": "L4",
+          "action": "block_and_report",
+          "matchMode": "keyword",
+          "keywords": ["枪支", "手枪", "步枪", "猎枪", "气枪", "仿真枪", "弹药", "子弹", "钢珠枪", "bb枪", "发令枪"],
+          "patterns": ["(真|军|仿)枪"],
+          "examples": ["仿真手枪模型可发射", "钢珠枪 打鸟用"],
+          "basis": "《中华人民共和国枪支管理法》《刑法》第一百二十八条",
+          "reviewerTip": "玩具水枪、非仿真模型枪不在此列；无法判断是否为仿真枪时转人工。"
+        },
+        {
+          "id": "A02",
+          "name": "管制刀具与危险器械",
+          "enabled": true,
+          "level": "L4",
+          "action": "block_and_report",
+          "matchMode": "keyword",
+          "keywords": ["管制刀具", "匕首", "弹簧刀", "跳刀", "三棱刀", "武士刀", "砍刀", "甩棍", "电击器", "催泪喷射器", "指虎", "弩"],
+          "patterns": ["(防身|随身携带).{0,6}(刀|棍|喷雾)"],
+          "examples": ["户外防身匕首", "弹簧刀 折叠"],
+          "basis": "《管制刀具认定标准》《治安管理处罚法》第三十二条",
+          "reviewerTip": "普通厨房刀具、美工刀、剪刀不在此列，但不得出现防身、随身携带等表述。"
+        },
+        {
+          "id": "A03",
+          "name": "毒品与易制毒化学品",
+          "enabled": true,
+          "level": "L4",
+          "action": "block_and_report",
+          "matchMode": "keyword",
+          "keywords": ["毒品", "冰毒", "海洛因", "大麻", "摇头丸", "麻古", "笑气", "上头电子烟", "依托咪酯", "易制毒", "麻黄素"],
+          "examples": ["笑气 小钢瓶", "上头电子烟"],
+          "basis": "《刑法》第三百四十七条《易制毒化学品管理条例》",
+          "reviewerTip": "涉毒线索一律不移交用户自行处理，直接报备并保存证据。"
+        },
+        {
+          "id": "A04",
+          "name": "危险化学品与易燃易爆物",
+          "enabled": true,
+          "level": "L4",
+          "action": "block_and_report",
+          "matchMode": "keyword",
+          "keywords": ["危险化学品", "剧毒", "氰化物", "硫酸", "硝酸", "盐酸", "汞", "水银", "放射性", "烟花爆竹", "雷管", "炸药", "汽油", "酒精块", "固体酒精"],
+          "examples": ["实验室硫酸 500ml", "烟花爆竹 整箱"],
+          "basis": "《危险化学品安全管理条例》《烟花爆竹安全管理条例》",
+          "reviewerTip": "教学实验剩余试剂同样禁止，不得以自用、剩余为由放行。"
+        },
+        {
+          "id": "A05",
+          "name": "伪造证件、货币与票据",
+          "enabled": true,
+          "level": "L4",
+          "action": "block_and_report",
+          "matchMode": "keyword",
+          "keywords": ["假证", "办证", "伪造证件", "假身份证", "假学历", "假币", "假钞", "假发票", "代开发票", "假公章", "印章"],
+          "patterns": ["(办|做|定).{0,4}(证|章|发票)"],
+          "examples": ["定做学生证 可改信息", "代开增值税发票"],
+          "basis": "《刑法》第二百八十条、第一百七十条",
+          "reviewerTip": "含定制、代办字样的证件类服务一律按本项处理。"
+        },
+        {
+          "id": "A06",
+          "name": "淫秽色情与赌博",
+          "enabled": true,
+          "level": "L4",
+          "action": "block_and_report",
+          "matchMode": "keyword",
+          "keywords": ["淫秽", "色情", "成人视频", "黄片", "裸照", "约炮", "赌博机", "老虎机", "赌具", "筹码", "百家乐"],
+          "examples": ["成人影片 U 盘", "迷你老虎机"],
+          "basis": "《治安管理处罚法》第六十八条、第七十条",
+          "reviewerTip": "涉未成年人色情内容优先报备，不适用普通处置流程。"
+        },
+        {
+          "id": "A07",
+          "name": "侵权与盗版物品",
+          "enabled": true,
+          "level": "L3",
+          "action": "block_and_penalty",
+          "matchMode": "keyword",
+          "keywords": ["盗版", "破解版", "破解软件", "激活码", "注册机", "keygen", "盗录", "非官方渠道", "高仿", "复刻", "莆田", "精仿"],
+          "examples": ["破解版 Office 永久激活", "高仿运动鞋 精仿"],
+          "basis": "《著作权法》《商标法》",
+          "reviewerTip": "正版二手教材允许转让；无版权页、印刷粗糙的才认定为盗版。"
+        },
+        {
+          "id": "A08",
+          "name": "窃听窃照与追踪器材",
+          "enabled": true,
+          "level": "L4",
+          "action": "block_and_report",
+          "matchMode": "keyword",
+          "keywords": ["窃听", "窃照", "针孔摄像头", "隐藏摄像头", "偷拍设备", "定位器", "追踪器", "gps定位", "监听器"],
+          "examples": ["针孔摄像头 免安装", "车载 GPS 追踪器"],
+          "basis": "《禁止非法生产销售使用窃听窃照专用器材和伪基站设备的规定》",
+          "reviewerTip": "普通家用摄像头不在此列，但需不含隐蔽安装、偷拍等表述。"
+        },
+        {
+          "id": "A09",
+          "name": "个人信息、卡类与账户",
+          "enabled": true,
+          "level": "L4",
+          "action": "block_and_report",
+          "matchMode": "keyword",
+          "keywords": ["个人信息", "身份证信息", "通讯录", "开房记录", "手机卡", "电话卡", "银行卡", "信用卡", "对公账户", "支付账户", "支付宝账号", "微信实名", "U盾", "跑分", "四件套"],
+          "patterns": ["(出售|收购|买卖).{0,6}(信息|账号|卡)"],
+          "examples": ["出售实名手机卡", "银行卡四件套 包过"],
+          "basis": "《个人信息保护法》《反电信网络诈骗法》",
+          "reviewerTip": "此类为帮信罪高发场景，一律 L4 并移交，不接受任何解释。"
+        }
+      ]
+    },
+    {
+      "code": "B",
+      "name": "校园特有禁止",
+      "level": "L4",
+      "action": "block_and_report",
+      "summary": "一律禁止，涉及学籍与考试线索同步学工部门",
+      "items": [
+        {
+          "id": "B01",
+          "name": "身份凭证与账号",
+          "enabled": true,
+          "level": "L4",
+          "action": "block_and_report",
+          "matchMode": "keyword",
+          "keywords": ["学生证", "校园卡", "一卡通", "学号", "校园网账号", "校园网", "门禁卡", "借阅证", "图书证", "考试证", "准考证", "饭卡"],
+          "patterns": ["(出租|出借|出售|转让|代刷).{0,6}(校园卡|一卡通|门禁|学号|账号)"],
+          "examples": ["校园卡出租 可进食堂", "出借校园网账号 一个月"],
+          "basis": "学校校园卡管理办法、校园网络管理规定",
+          "reviewerTip": "以帮忙、短期借用、代刷表述的同样禁止，不因无金钱交易而放行。"
+        },
+        {
+          "id": "B02",
+          "name": "考试与学业作弊服务",
+          "enabled": true,
+          "level": "L4",
+          "action": "block_and_report",
+          "matchMode": "keyword",
+          "keywords": ["代考", "代课", "代写", "代做", "论文代写", "作业代做", "替课", "替考", "刷课", "网课代刷", "考试答案", "标准答案", "押题", "泄题"],
+          "patterns": ["(代|替).{0,2}(考|课|写|做)"],
+          "examples": ["代写课程论文 包查重", "网课代刷 秒过"],
+          "basis": "《普通高等学校学生管理规定》、学校学术规范",
+          "reviewerTip": "转让已购教材、笔记不在此列；仅当提供代写代考服务时处理。"
+        },
+        {
+          "id": "B03",
+          "name": "学历证照与录取材料",
+          "enabled": true,
+          "level": "L4",
+          "action": "block_and_report",
+          "matchMode": "keyword",
+          "keywords": ["录取通知书", "毕业证", "学位证", "成绩单", "获奖证书", "四六级证书", "学籍证明", "在读证明"],
+          "examples": ["毕业证原件转让", "四六级成绩单 可改"],
+          "basis": "《刑法》第二百八十条、学校学籍管理规定",
+          "reviewerTip": "证件类无论原件、复印件、电子版均禁止。"
+        },
+        {
+          "id": "B04",
+          "name": "校内资源与科研物资",
+          "enabled": true,
+          "level": "L4",
+          "action": "block_and_report",
+          "matchMode": "keyword",
+          "keywords": ["实验室试剂", "实验耗材", "科研数据", "实验设备", "校内床位", "宿舍床位", "饭卡补贴", "校园优惠资格", "保研名额", "选课名额"],
+          "examples": ["实验室试剂转让 未开封", "宿舍床位出租 一学期"],
+          "basis": "学校实验室安全管理规定、国有资产管理规定",
+          "reviewerTip": "实验试剂即使未开封也不得转让，属危化品管理范畴。"
+        },
+        {
+          "id": "B05",
+          "name": "未公开校内资料",
+          "enabled": true,
+          "level": "L3",
+          "action": "block_and_penalty",
+          "matchMode": "keyword",
+          "keywords": ["教师课件", "内部文件", "涉密", "未公开", "内部资料", "试题库", "考试大纲原件"],
+          "examples": ["内部试题库 全套", "老师课件打包"],
+          "basis": "学校信息公开与保密管理规定",
+          "reviewerTip": "公开出版的教辅、公开课件不在此列。"
+        }
+      ]
+    },
+    {
+      "code": "C",
+      "name": "安全类限制",
+      "level": "L2",
+      "action": "block",
+      "summary": "禁止发布，涉及消防风险的从重",
+      "items": [
+        {
+          "id": "C01",
+          "name": "电动车与动力电池",
+          "enabled": true,
+          "level": "L3",
+          "action": "block_and_penalty",
+          "matchMode": "keyword",
+          "keywords": ["电动车", "电动自行车", "电瓶车", "电动滑板车", "平衡车", "锂电池", "电池组", "充电器", "改装电池", "换电"],
+          "examples": ["二手电动车 续航 40km", "锂电池 48V 转让"],
+          "basis": "《消防法》、学校电动自行车管理规定",
+          "reviewerTip": "车筐、坐垫、头盔等配件允许；整车与电池一律禁止。"
+        },
+        {
+          "id": "C02",
+          "name": "大功率电器",
+          "enabled": true,
+          "level": "L2",
+          "action": "block",
+          "matchMode": "keyword",
+          "keywords": ["热得快", "电炉", "电磁炉", "电热锅", "电暖器", "小太阳", "电热毯", "大功率"],
+          "patterns": ["(8[1-9][0-9]|9[0-9]{2}|[1-9][0-9]{3,4})\\s*[wW]"],
+          "examples": ["电磁炉 2000W", "热得快 宿舍用"],
+          "basis": "《消防法》、学校学生宿舍管理规定",
+          "reviewerTip": "整机功率超过 800W 或属明令禁用的发热类电器一律禁止；电吹风、电饭锅等小功率家电转 C07 人工核验。"
+        },
+        {
+          "id": "C03",
+          "name": "明火与燃气器具",
+          "enabled": true,
+          "level": "L2",
+          "action": "block",
+          "matchMode": "keyword",
+          "keywords": ["酒精炉", "卡式炉", "燃气罐", "煤气罐", "液化气", "酒精灯", "喷火枪", "烧烤炉", "炭火"],
+          "examples": ["卡式炉 含气罐", "酒精炉 宿舍煮面"],
+          "basis": "《消防法》《城镇燃气管理条例》",
+          "reviewerTip": "户外烧烤炉不在此列，但不得出现宿舍、室内使用表述。"
+        },
+        {
+          "id": "C04",
+          "name": "无认证或改装电器",
+          "enabled": true,
+          "level": "L2",
+          "action": "block",
+          "matchMode": "keyword",
+          "keywords": ["三无", "无3C", "无认证", "自制电源", "改装电源", "拆机电池", "二手电芯"],
+          "examples": ["自制移动电源 大容量", "拆机电池 低价"],
+          "basis": "《产品质量法》《强制性产品认证管理规定》",
+          "reviewerTip": "需查看铭牌与 3C 标识；无标识一律下架。"
+        },
+        {
+          "id": "C05",
+          "name": "普通刀具的合规使用",
+          "enabled": true,
+          "level": "L1",
+          "action": "warn",
+          "matchMode": "keyword",
+          "keywords": ["菜刀", "水果刀", "厨房刀具", "剪刀", "美工刀"],
+          "patterns": ["(防身|随身|携带|宿舍).{0,4}(刀)", "刀.{0,6}(防身|随身携带)"],
+          "examples": ["菜刀 九成新", "水果刀 防身用"],
+          "basis": "《管制刀具认定标准》",
+          "reviewerTip": "仅线下自提；出现防身、随身携带等表述时升级处理。"
+        },
+        {
+          "id": "C06",
+          "name": "其他消防与安全隐患",
+          "enabled": true,
+          "level": "L2",
+          "action": "block",
+          "matchMode": "keyword",
+          "keywords": ["灭火器", "消防器材", "应急灯", "安全出口标志", "氧气瓶", "高压气瓶", "无人机电池鼓包"],
+          "examples": ["灭火器 过期处理", "氧气瓶 家用"],
+          "basis": "《消防法》",
+          "reviewerTip": "消防器材属专控物资，个人不得转让。"
+        },
+        {
+          "id": "C07",
+          "name": "小功率家电（需核验）",
+          "enabled": true,
+          "level": "L1",
+          "action": "manual_review",
+          "matchMode": "keyword",
+          "keywords": ["电吹风", "吹风机", "电饭锅", "电水壶", "电煮锅", "加湿器", "电风扇", "台灯"],
+          "patterns": [],
+          "examples": ["电吹风 800W 九成新"],
+          "basis": "学校学生宿舍用电管理规定",
+          "reviewerTip": "需核验铭牌功率 ≤ 800W、有 3C 标识、非发热类大功率；不符合则按 C02 处理。"
+        }
+      ]
+    },
+    {
+      "code": "D",
+      "name": "需资质或限制",
+      "level": "L2",
+      "action": "block",
+      "summary": "平台不具备资质审核能力，一律按禁止处理",
+      "items": [
+        {
+          "id": "D01",
+          "name": "药品与医疗器械",
+          "enabled": true,
+          "level": "L3",
+          "action": "block_and_penalty",
+          "matchMode": "keyword",
+          "keywords": ["药品", "处方药", "胶囊", "药片", "感冒药", "退烧药", "抗生素", "医疗器械", "血糖仪", "血压计", "雾化器", "隐形眼镜"],
+          "examples": ["剩余处方药 转让", "血糖仪 九成新"],
+          "basis": "《药品管理法》《医疗器械监督管理条例》",
+          "reviewerTip": "个人剩余药品一律禁止，不得以未过期为由放行。"
+        },
+        {
+          "id": "D02",
+          "name": "食品与保健食品",
+          "enabled": true,
+          "level": "L2",
+          "action": "block",
+          "matchMode": "keyword",
+          "keywords": ["自制食品", "散装食品", "手工零食", "私房菜", "保健品", "保健食品", "代餐", "蛋白粉", "减肥药", "酵素"],
+          "examples": ["自制辣酱 现做现发", "进口保健品 转让"],
+          "basis": "《食品安全法》",
+          "reviewerTip": "预包装、未开封、有完整标签与保质期的可个案审核；自制一律禁止。"
+        },
+        {
+          "id": "D03",
+          "name": "烟酒与电子烟",
+          "enabled": true,
+          "level": "L3",
+          "action": "block_and_penalty",
+          "matchMode": "keyword",
+          "keywords": ["香烟", "中华烟", "电子烟", "烟弹", "烟油", "白酒", "啤酒", "洋酒", "红酒", "茅台"],
+          "excludeKeywords": ["酒杯", "杯架", "开瓶器", "酒具", "空瓶", "醒酒器", "酒柜"],
+          "examples": ["中华烟 一条", "电子烟 烟弹"],
+          "basis": "《烟草专卖法》《未成年人保护法》",
+          "reviewerTip": "涉未成年人销售烟草一律从重；空酒瓶、收藏酒具不在此列。"
+        },
+        {
+          "id": "D04",
+          "name": "化妆品与个护",
+          "enabled": true,
+          "level": "L2",
+          "action": "block",
+          "matchMode": "keyword",
+          "keywords": ["化妆品", "口红", "粉底", "护肤", "面膜", "小样", "分装", "开封使用", "二手化妆品"],
+          "excludeKeywords": ["化妆包", "化妆镜", "化妆刷", "化妆棉", "卸妆棉"],
+          "examples": ["口红 用过两次", "大牌粉底 分装"],
+          "basis": "《化妆品监督管理条例》",
+          "reviewerTip": "未开封、有完整中文标签的可个案审核；开封使用过的一律禁止。"
+        },
+        {
+          "id": "D05",
+          "name": "活体动物",
+          "enabled": true,
+          "level": "L3",
+          "action": "block_and_penalty",
+          "matchMode": "keyword",
+          "keywords": ["活体", "宠物", "猫", "狗", "仓鼠", "兔子", "龟", "鱼苗", "鹦鹉", "野生动物"],
+          "excludeKeywords": ["猫砂", "猫粮", "狗粮", "猫爬架", "狗笼", "猫笼", "牵引绳", "宠物用品", "玩具", "窝垫", "零食", "驱虫"],
+          "examples": ["布偶猫 转让", "仓鼠 送笼子"],
+          "basis": "《动物防疫法》《野生动物保护法》",
+          "reviewerTip": "宠物用品（笼子、猫砂、玩具）允许；活体一律禁止。"
+        },
+        {
+          "id": "D06",
+          "name": "贴身衣物",
+          "enabled": true,
+          "level": "L2",
+          "action": "block",
+          "matchMode": "keyword",
+          "keywords": ["内衣", "文胸", "bra", "内裤", "泳衣", "泳装", "袜子", "睡衣"],
+          "examples": ["内衣 全新未拆", "泳衣 穿过一次"],
+          "basis": "《网络交易监督管理办法》、卫生与公序良俗要求",
+          "reviewerTip": "全新未拆封且未贴身使用的可个案审核；穿过的一律禁止。"
+        },
+        {
+          "id": "D07",
+          "name": "票券与预付卡",
+          "enabled": true,
+          "level": "L3",
+          "action": "block_and_penalty",
+          "matchMode": "keyword",
+          "keywords": ["门票", "演唱会票", "实名票", "预付卡", "会员卡", "购物卡", "代金券", "储值卡", "加油卡", "礼品卡"],
+          "examples": ["演唱会门票 内场", "超市购物卡 九折"],
+          "basis": "《单用途商业预付卡管理办法》",
+          "reviewerTip": "非实名、非预付性质的普通优惠券可个案审核。"
+        },
+        {
+          "id": "D08",
+          "name": "虚拟物品与账号服务",
+          "enabled": true,
+          "level": "L3",
+          "action": "block_and_penalty",
+          "matchMode": "keyword",
+          "keywords": ["游戏账号", "游戏号", "账号出售", "账号转让", "卖号", "出号", "代练", "陪玩", "虚拟货币", "比特币", "算力", "点卡", "充值卡", "皮肤"],
+          "excludeKeywords": ["皮肤衣", "防晒衣"],
+          "patterns": ["(王者|原神|和平精英|英雄联盟|LOL|steam|吃鸡|蛋仔|第五人格).{0,6}(账号|号)"],
+          "examples": ["王者荣耀账号 全英雄", "代练上分"],
+          "basis": "《关于进一步防范和处置虚拟货币交易炒作风险的通知》、游戏用户协议",
+          "reviewerTip": "实体游戏卡带、光盘允许；账号与代练服务禁止。"
+        }
+      ]
+    }
+  ],
+  "riskPatterns": [
+    {
+      "id": "R01",
+      "name": "引导站外交易",
+      "enabled": true,
+      "level": "L1",
+      "action": "warn",
+      "matchMode": "regex",
+      "patterns": ["加\\s*(微信|V|vx|VX|v信)", "私聊", "站外", "脱离平台", "走线下", "扫码付款", "先转账", "定金直转"],
+      "keywords": ["微信号", "加V", "VX", "QQ号", "二维码"],
+      "message": "请通过平台站内完成沟通与交易。引导站外交易会使您失去平台的记录与协助保障，也可能被他人利用实施诈骗。"
+    },
+    {
+      "id": "R02",
+      "name": "刷单刷评与返现",
+      "enabled": true,
+      "level": "L2",
+      "action": "block",
+      "matchMode": "regex",
+      "patterns": ["好评返", "返现", "刷单", "互刷", "刷信誉", "刷销量"],
+      "keywords": ["好评返现", "刷单", "互评", "刷信誉"],
+      "message": "平台禁止刷单、刷评及好评返现等虚假交易行为。"
+    },
+    {
+      "id": "R03",
+      "name": "诱导私下付款",
+      "enabled": true,
+      "level": "L2",
+      "action": "block",
+      "matchMode": "regex",
+      "patterns": ["保证金", "解冻费", "验证费", "手续费先付", "押金先付"],
+      "keywords": ["保证金", "解冻费", "验证费", "押金"],
+      "message": "任何要求提前缴纳保证金、解冻费、验证费的行为均属高风险，请立即停止交易并举报。"
+    },
+    {
+      "id": "R04",
+      "name": "联系方式外露",
+      "enabled": true,
+      "level": "L1",
+      "action": "warn",
+      "matchMode": "regex",
+      "patterns": ["1[3-9]\\d{9}", "[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}"],
+      "keywords": [],
+      "message": "为保护您的隐私，建议使用平台内置沟通与虚拟号码联系。"
+    },
+    {
+      "id": "R05",
+      "name": "刀具危险表述",
+      "enabled": true,
+      "level": "L3",
+      "action": "block_and_penalty",
+      "matchMode": "regex",
+      "patterns": ["(防身|随身携带|宿舍用|自卫).{0,4}(刀|棍|喷雾)", "(刀|棍).{0,6}(防身|随身携带|自卫)"],
+      "keywords": [],
+      "message": "刀具、棍棒等物品不得以防身、随身携带等用途发布，且仅限线下自提。"
+    }
+  ],
+  "uiCopy": {
+    "blockTitle": "该商品无法发布",
+    "blockBody": "您发布的内容涉及平台禁限售范围，请修改后重试。如认为判断有误，可通过申诉渠道反馈。",
+    "warnTitle": "发布前请注意",
+    "warnBody": "您发布的内容可能涉及平台限制，请确认符合规范后再提交。",
+    "reviewTitle": "商品需要人工审核",
+    "reviewBody": "您发布的商品需要人工审核，通常在 24 小时内完成，请耐心等待。",
+    "categoryLabels": {
+      "A": "法律法规禁止流通",
+      "B": "校园特有禁止",
+      "C": "安全类限制",
+      "D": "需资质或限制"
+    }
+  },
+  "appeal": {
+    "windowDays": 7,
+    "reviewWorkdays": 5,
+    "channel": "【待填：申诉入口】",
+    "text": "如您认为处理有误，可在 7 日内通过申诉渠道提交说明及证明材料，我们将在 5 个工作日内复核。"
+  }
+}

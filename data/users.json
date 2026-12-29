@@ -1,0 +1,382 @@
+[
+    {
+        "id": "2019602112506",
+        "username": "admin",
+        "merchantname": "闲置物品出售",
+        "deliveryname": "今夕",
+        "password": "123456",
+        "roles": [
+            "admin",
+            "student",
+            "delivery",
+            "merchant"
+        ],
+        "address": "医学部13舍",
+        "phone": "12345678910",
+        "image": "👤",
+        "merchantlogo": "",
+        "merchantimage": "",
+        "deliveryInfo": {
+            "vehicle": "步行",
+            "area": "医学部"
+        }
+    },
+    {
+        "id": "2019312118037",
+        "username": "梦见",
+        "deliveryname": "罗莎莉亚",
+        "password": "1@3456",
+        "roles": [
+            "student",
+            "delivery"
+        ],
+        "address": "医学部3舍",
+        "phone": "12345678610",
+        "image": "⚽",
+        "deliveryInfo": {
+            "vehicle": "电动车",
+            "area": "医学部"
+        }
+    },
+    {
+        "id": "2020312119038",
+        "username": "芙宁娜",
+        "password": "abcdef",
+        "roles": [
+            "student",
+            "admin"
+        ],
+        "address": "文理学部枫园3舍",
+        "phone": "12345675910",
+        "image": "🦁"
+    },
+    {
+        "id": "2025301631525",
+        "username": "那维莱特ABC",
+        "merchantname": "闲置物品出售",
+        "deliveryname": "王宝强",
+        "password": "12345^789",
+        "roles": [
+            "student",
+            "delivery",
+            "merchant"
+        ],
+        "address": "工学部3舍",
+        "phone": "12367678910",
+        "image": "⚡",
+        "merchantlogo": "Images\\063.png",
+        "merchantimage": "Images\\0au3.png",
+        "deliveryInfo": {
+            "vehicle": "步行",
+            "area": "工学部"
+        }
+    },
+    {
+        "id": "3201",
+        "merchantname": "珞珈山综合超市",
+        "password": "12345^&89",
+        "roles": [
+            "merchant"
+        ],
+        "address": "信息学部6舍",
+        "phone": "13367678910",
+        "merchantlogo": "Images\\03.png",
+        "merchantimage": "Images\\0545.jpg"
+    },
+    {
+        "id": "2201",
+        "merchantname": "珞珈自强超市",
+        "password": "1234^&89",
+        "roles": [
+            "merchant"
+        ],
+        "address": "工学部5舍",
+        "phone": "13367288910",
+        "image": "🥰",
+        "merchantlogo": "Images\\403.png",
+        "merchantimage": "Images\\703.png"
+    },
+    {
+        "id": "1201",
+        "merchantname": "珞珈自强超市",
+        "password": "12345^&89",
+        "roles": [
+            "merchant"
+        ],
+        "address": "文理学部枫园",
+        "phone": "13587678910",
+        "merchantlogo": "Images\\0593.png",
+        "merchantimage": "Images\\0aesuye3.jpg"
+    },
+    {
+        "id": "001263",
+        "deliveryname": "王宝强",
+        "password": "12345^&89",
+        "roles": [
+            "delivery"
+        ],
+        "phone": "15687678910",
+        "image": "🥰",
+        "deliveryInfo": {
+            "vehicle": "电动车",
+            "area": "文理学部"
+        }
+    },
+    {
+        "id": "2020312119038",
+        "username": "天空2",
+        "password": "abcdef",
+        "roles": [
+            "student"
+        ],
+        "address": "医学部23舍",
+        "phone": "12345675910",
+        "image": "Images\\2020312119038.jpg"
+    },
+    {
+        "id": "000001",
+        "deliveryname": "王伟",
+        "password": "123456",
+        "roles": [
+            "delivery"
+        ],
+        "phone": "13569856949",
+        "image": "🥰",
+        "deliveryInfo": {
+            "area": "文理学部",
+            "vehicle": "步行"
+        }
+    },
+    {
+        "id": "000002",
+        "deliveryname": "李强",
+        "password": "123456",
+        "roles": [
+            "delivery"
+        ],
+        "phone": "15264986894",
+        "image": "🐸",
+        "deliveryInfo": {
+            "area": "信息学部",
+            "vehicle": "步行"
+        }
+    },
+    {
+        "id": "1001",
+        "merchantname": "隆江猪脚饭",
+        "password": "123456",
+        "roles": [
+            "merchant"
+        ],
+        "address": "桂园食堂",
+        "phone": "13568968956",
+        "merchantlogo": "static\\Images\\图片1.png",
+        "merchantimage": "static\\Images\\图片2.png"
+    },
+    {
+        "id": "3003",
+        "merchantname": "回味湘菜馆",
+        "password": "123456",
+        "roles": [
+            "merchant"
+        ],
+        "address": "信息学部2舍",
+        "phone": "13296754968",
+        "merchantlogo": "static\\Images\\fnsf.png",
+        "merchantimage": "static\\Images\\湘菜馆2.png"
+    },
+    {
+        "id": "3004",
+        "merchantname": "鲍汁肥牛鸡",
+        "password": "123456",
+        "roles": [
+            "merchant"
+        ],
+        "address": "信息学部三食堂4号档口",
+        "phone": "13559548954",
+        "merchantlogo": "static\\Images\\bz1.png",
+        "merchantimage": "static\\Images\\bz2.png"
+    },
+    {
+        "id": "3005",
+        "merchantname": "寻味川菜",
+        "password": "123456",
+        "roles": [
+            "merchant"
+        ],
+        "address": "信息学部三食堂8号档口",
+        "phone": "13559548954",
+        "merchantlogo": "",
+        "merchantimage": ""
+    },
+    {
+        "id": "3006",
+        "merchantname": "星湖园家宴",
+        "password": "123456",
+        "roles": [
+            "merchant"
+        ],
+        "address": "信息学部星湖园食堂负一层",
+        "phone": "13252655298",
+        "merchantlogo": "",
+        "merchantimage": ""
+    },
+    {
+        "id": "3007",
+        "merchantname": "鲍师傅热干面",
+        "password": "123456",
+        "roles": [
+            "merchant"
+        ],
+        "address": "信息学部三食堂5号档口",
+        "phone": "13252655298",
+        "merchantlogo": "",
+        "merchantimage": ""
+    },
+    {
+        "id": "3008",
+        "merchantname": "美味面食",
+        "password": "123456",
+        "roles": [
+            "merchant"
+        ],
+        "address": "信息学部三食堂9号档口",
+        "phone": "13252655298",
+        "merchantlogo": "",
+        "merchantimage": ""
+    },
+    {
+        "id": "3009",
+        "merchantname": "山西风味面馆",
+        "password": "123456",
+        "roles": [
+            "merchant"
+        ],
+        "address": "信息学部三食堂12号档口",
+        "phone": "13252655298",
+        "merchantlogo": "",
+        "merchantimage": ""
+    },
+    {
+        "id": "3010",
+        "merchantname": "土耳其烤肉饭",
+        "password": "123456",
+        "roles": [
+            "merchant"
+        ],
+        "address": "信息学部三食堂15号档口",
+        "phone": "13565965959",
+        "merchantlogo": "",
+        "merchantimage": ""
+    },
+    {
+        "id": "000003",
+        "deliveryname": "丽莎",
+        "password": "123456",
+        "roles": [
+            "delivery"
+        ],
+        "phone": "13598498989",
+        "image": "🥰",
+        "deliveryInfo": {
+            "area": "文理学部",
+            "vehicle": "步行"
+        }
+    },
+    {
+        "id": "2020312119058",
+        "username": "艾梅利埃",
+        "password": "abcdef",
+        "roles": [
+            "student",
+            "admin"
+        ],
+        "address": "文理学部梅园3舍",
+        "phone": "12345676910",
+        "image": "🦁"
+    },
+    {
+        "id": "2020312119078",
+        "username": "哥伦比娅",
+        "password": "abcdef",
+        "roles": [
+            "student",
+            "admin"
+        ],
+        "address": "文理学部桂园3舍",
+        "phone": "12345673910",
+        "image": "🦁"
+    },
+    {
+        "id": "2020315119038",
+        "username": "珊瑚宫心海",
+        "password": "abcdef",
+        "roles": [
+            "student",
+            "admin"
+        ],
+        "address": "信息学部3舍",
+        "phone": "12345675910",
+        "image": "🦁"
+    },
+    {
+        "id": "2026315119038",
+        "username": "莉奈娅",
+        "password": "abcdef",
+        "roles": [
+            "student",
+            "admin"
+        ],
+        "address": "工学部湖滨3舍",
+        "phone": "15945675910",
+        "image": "🦁"
+    },
+    {
+        "id": "2026315119039",
+        "username": "安柏",
+        "password": "abcdef",
+        "roles": [
+            "student",
+            "admin"
+        ],
+        "address": "工学部3舍",
+        "phone": "15945375910",
+        "image": "🦁"
+    },
+    {
+        "id": "2026314119038",
+        "username": "安娜斯塔夏",
+        "password": "abcdef",
+        "roles": [
+            "student",
+            "admin"
+        ],
+        "address": "信息学部4舍",
+        "phone": "15946675910",
+        "image": "🦁"
+    },
+    {
+        "id": "2026315119138",
+        "username": "钟离",
+        "password": "123456",
+        "roles": [
+            "student",
+            "admin"
+        ],
+        "address": "信息学部15舍",
+        "phone": "15945672910",
+        "image": "🦊"
+    },
+    {
+        "id": "2026315119238",
+        "username": "恰斯卡",
+        "password": "abcdef",
+        "roles": [
+            "student",
+            "admin"
+        ],
+        "address": "工学部7舍",
+        "phone": "19945675910",
+        "image": "🦁"
+    }
+]

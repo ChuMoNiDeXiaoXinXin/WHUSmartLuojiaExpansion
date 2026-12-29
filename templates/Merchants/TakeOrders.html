@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>菜单管理</title>
+    <style>
+        :root {
+            --primary: #07c160;
+            --primary-dark: #06ad56;
+            --primary-light: #e6f8ee;
+            --orange: #ff9430;
+            --red: #fa5151;
+            --gray-bg: #f6f7f9;
+            --text-main: #222;
+            --text-sub: #999;
+            --text-light: #bbb;
+            --card-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            min-height: 100%;
+            font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+            background: var(--gray-bg);
+            color: var(--text-main);
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .header {
+            background: var(--primary);
+            padding: 14px 16px;
+            padding-top: calc(14px + env(safe-area-inset-top));
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .header .back {
+            color: #fff;
+            text-decoration: none;
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        .header .title {
+            flex: 1;
+            font-size: 17px;
+            font-weight: 700;
+        }
+
+        .header .add-btn {
+            border: 1px solid rgba(255, 255, 255, .65);
+            background: rgba(255, 255, 255, .15);
+            color: #fff;
+            font-size: 13px;
+            padding: 6px 12px;
+            border-radius: 16px;
+            cursor: pointer;
+        }
+
+        .page-wrap {
+            padding: 12px 16px 30px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .stat-card {
+            background: #fff;
+            border-radius: 12px;
+            padding: 12px 8px;
+            text-align: center;
+            box-shadow: var(--card-shadow);
+        }
+
+        .stat-card .stat-value {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 2px;
+        }
+
+        .stat-card .stat-value.green {
+            color: var(--primary);
+        }
+
+        .stat-card .stat-value.orange {
+            color: var(--orange);
+        }
+
+        .stat-card .stat-value.gray {
+            color: var(--text-sub);
+        }
+
+        .stat-card .stat-label {
+            font-size: 12px;
+            color: var(--text-sub);
+        }
+
+        .dish-card {
+            background: #fff;
+            border-radius: 14px;
+            box-shadow: var(--card-shadow);
+            padding: 12px;
+            margin-bottom: 10px;
+            display: flex;
+            gap: 12px;
+        }
+
+        .dish-thumb {
+            width: 62px;
+            height: 62px;
+            border-radius: 12px;
+            background: #f3f5f7;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .dish-thumb img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .dish-main {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .dish-name {
+            font-size: 15px;
+            font-weight: 700;
+            margin-bottom: 3px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .dish-desc {
+            font-size: 12px;
+            color: var(--text-sub);
+            margin-bottom: 5px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .dish-meta {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            font-size: 12px;
+            color: var(--text-sub);
+        }
+
+        .dish-price {
+            color: var(--orange);
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+        .badge {
+            font-size: 11px;
+            padding: 1px 7px;
+            border-radius: 9px;
+            font-weight: 600;
+        }
+
+        .badge.on {
+            color: var(--primary);
+            background: var(--primary-light);
+        }
+
+        .badge.off {
+            color: var(--text-sub);
+            background: #f0f0f0;
+        }
+
+        .dish-actions {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .mini-btn {
+            border: none;
+            border-radius: 12px;
+            padding: 5px 10px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            background: #f2f3f5;
+            color: var(--text-main);
+        }
+
+        .mini-btn.edit {
+            background: var(--primary-light);
+            color: var(--primary-dark);
+        }
+
+        .mini-btn.danger {
+            background: #ffecec;
+            color: var(--red);
+        }
+
+        .empty {
+            text-align: center;
+            color: var(--text-light);
+            padding: 60px 0;
+            font-size: 14px;
+        }
+
+        .empty .icon {
+            font-size: 46px;
+            margin-bottom: 10px;
+        }
+
+        /* ===== 弹窗 ===== */
+        .modal-mask {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, .45);
+            display: none;
+            align-items: flex-end;
+            justify-content: center;
+            z-index: 100;
+        }
+
+        .modal-mask.show {
+            display: flex;
+        }
+
+        .modal {
+            width: 100%;
+            max-width: 520px;
+            background: #fff;
+            border-radius: 18px 18px 0 0;
+            padding: 18px 16px calc(18px + env(safe-area-inset-bottom));
+            max-height: 88vh;
+            overflow-y: auto;
+        }
+
+        .modal-title {
+            font-size: 17px;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 14px;
+        }
+
+        .form-item {
+            margin-bottom: 12px;
+        }
+
+        .form-item label {
+            display: block;
+            font-size: 13px;
+            color: var(--text-sub);
+            margin-bottom: 5px;
+        }
+
+        .form-item input,
+        .form-item select,
+        .form-item textarea {
+            width: 100%;
+            padding: 11px 12px;
+            border: 1px solid #e8e8e8;
+            border-radius: 10px;
+            font-size: 15px;
+            outline: none;
+            background: #fafafa;
+            font-family: inherit;
+        }
+
+        .form-item input:focus,
+        .form-item select:focus,
+        .form-item textarea:focus {
+            border-color: var(--primary);
+            background: #fff;
+        }
+
+        .upload-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 8px;
+            flex-wrap: wrap;
+        }
+
+        .upload-btn {
+            display: inline-block;
+            padding: 7px 13px;
+            font-size: 13px;
+            color: var(--primary);
+            border: 1px solid var(--primary);
+            border-radius: 16px;
+            cursor: pointer;
+            background: #fff;
+            font-weight: 600;
+        }
+
+        .upload-name {
+            font-size: 12px;
+            color: var(--text-sub);
+            word-break: break-all;
+        }
+
+        .check-row {
+            display: flex !important;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px !important;
+            color: var(--text-main) !important;
+            cursor: pointer;
+            margin-bottom: 0 !important;
+        }
+
+        .check-row input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--primary);
+            flex-shrink: 0;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .modal-btns {
+            display: flex;
+            gap: 10px;
+            margin-top: 16px;
+        }
+
+        .modal-btns button {
+            flex: 1;
+            padding: 12px;
+            border-radius: 11px;
+            border: none;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .btn-cancel {
+            background: #f2f3f5;
+            color: var(--text-main);
+        }
+
+        .btn-save {
+            background: var(--primary);
+            color: #fff;
+        }
+
+        .toast {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.75);
+            color: #fff;
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-size: 14px;
+            z-index: 1000;
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header">
+        <a class="back" href="/Merchant">←</a>
+        <span class="title">菜单管理</span>
+        <button class="add-btn" onclick="openAdd()">＋ 添加菜品</button>
+    </div>
+
+    <div class="page-wrap">
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-value green" id="totalCount">0</div>
+                <div class="stat-label">菜品总数</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value orange" id="onSaleCount">0</div>
+                <div class="stat-label">在售</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value gray" id="offSaleCount">0</div>
+                <div class="stat-label">已下架</div>
+            </div>
+        </div>
+
+        <div id="menuList"></div>
+    </div>
+
+    <!-- 添加 / 编辑弹窗 -->
+    <div class="modal-mask" id="modalMask">
+        <div class="modal">
+            <div class="modal-title" id="modalTitle">添加菜品</div>
+            <input type="hidden" id="foodId" />
+            <div class="form-item">
+                <label>菜品名称</label>
+                <input type="text" id="foodname" maxlength="30" placeholder="请输入菜品名称" />
+            </div>
+            <div class="form-row">
+                <div class="form-item">
+                    <label>价格（元）</label>
+                    <input type="number" id="price" min="0" step="0.01" placeholder="0.00" />
+                </div>
+                <div class="form-item">
+                    <label>库存</label>
+                    <input type="number" id="stock" min="0" step="1" placeholder="0" />
+                </div>
+            </div>
+            <div class="form-item">
+                <label>点单限制</label>
+                <label class="check-row">
+                    <input type="checkbox" id="notAlone" />
+                    <span>不可单点（需搭配其他菜品一起下单）</span>
+                </label>
+            </div>
+            <div class="form-item">
+                <label>菜品描述</label>
+                <textarea id="description" rows="2" maxlength="100" placeholder="简单描述这道菜"></textarea>
+            </div>
+            <div class="form-item">
+                <label>图片链接（可选）</label>
+                <input type="text" id="foodimage" placeholder="可手动填写链接，或选择文件上传" />
+                <div class="upload-row">
+                    <label class="upload-btn" for="dishImageInput">选择文件</label>
+                    <input type="file" id="dishImageInput" accept="image/*" style="display:none;" />
+                    <span class="upload-name" id="dishImageName"></span>
+                </div>
+            </div>
+            <div class="modal-btns">
+                <button class="btn-cancel" onclick="closeModal()">取消</button>
+                <button class="btn-save" onclick="saveDish()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        (function () {
+            try {
+                var serverRoles = {{ canteen_roles | tojson | safe }} || [];
+                if (Array.isArray(serverRoles)) {
+                    localStorage.setItem('canteen_roles', JSON.stringify(serverRoles));
+                }
+            } catch (e) { }
+            try {
+                var uid = {{ user_id | tojson | safe }};
+                if (uid) localStorage.setItem('merchant_id', uid);
+            } catch (e) { }
+        })();
+
+        var menuData = [];
+
+        function showToast(msg) {
+            var t = document.getElementById('toast');
+            t.textContent = msg;
+            t.style.display = 'block';
+            clearTimeout(showToast._timer);
+            showToast._timer = setTimeout(function () { t.style.display = 'none'; }, 1600);
+        }
+
+        function escapeHtml(text) {
+            var div = document.createElement('div');
+            div.textContent = text == null ? '' : String(text);
+            return div.innerHTML;
+        }
+
+        function loadMenu() {
+            fetch('/api/merchant/menu', { credentials: 'same-origin' })
+                .then(function (r) { return r.json(); })
+                .then(function (res) {
+                    if (!res || res.code !== 200) {
+                        showToast((res && res.msg) || '菜单加载失败');
+                        return;
+                    }
+                    menuData = Array.isArray(res.data) ? res.data : [];
+                    renderMenu();
+                })
+                .catch(function () { showToast('网络错误，菜单加载失败'); });
+        }
+
+        function renderMenu() {
+            var box = document.getElementById('menuList');
+            var onSale = menuData.filter(function (f) { return f.status === 'on_sale'; }).length;
+
+            document.getElementById('totalCount').textContent = menuData.length;
+            document.getElementById('onSaleCount').textContent = onSale;
+            document.getElementById('offSaleCount').textContent = menuData.length - onSale;
+
+            if (menuData.length === 0) {
+                box.innerHTML = '<div class="empty"><div class="icon">🍽️</div>还没有菜品，点击右上角添加</div>';
+                return;
+            }
+
+            box.innerHTML = menuData.map(function (f) {
+                var thumb = f.image_url
+                    ? '<img src="' + escapeHtml(f.image_url) + '" alt="" onerror="this.style.display=\'none\';this.parentNode.textContent=\'' + escapeHtml((f.foodname || '🍽').slice(0, 1)) + '\'" />'
+                    : escapeHtml((f.foodname || '🍽').slice(0, 1));
+                var isOn = f.status === 'on_sale';
+                var toggleText = isOn ? '下架' : '上架';
+                return '' +
+                    '<div class="dish-card">' +
+                    '<div class="dish-thumb">' + thumb + '</div>' +
+                    '<div class="dish-main">' +
+                    '<div class="dish-name">' + escapeHtml(f.foodname) + '</div>' +
+                    '<div class="dish-desc">' + escapeHtml(f.description || '暂无描述') + '</div>' +
+                    '<div class="dish-meta">' +
+                    '<span class="dish-price">¥' + Number(f.price || 0).toFixed(2) + '</span>' +
+                    '<span>库存 ' + Number(f.stock || 0) + '</span>' +
+                    '<span class="badge ' + (isOn ? 'on' : 'off') + '">' + (isOn ? '在售' : '已下架') + '</span>' +
+                    (f.not_alone ? '<span class="badge off">不可单点</span>' : '') +
+                    '</div>' +
+                    '</div>' +
+                    '<div class="dish-actions">' +
+                    '<button class="mini-btn edit" onclick="openEdit(\'' + escapeHtml(f.foodId) + '\')">编辑</button>' +
+                    '<button class="mini-btn" onclick="toggleStatus(\'' + escapeHtml(f.foodId) + '\')">' + toggleText + '</button>' +
+                    '<button class="mini-btn danger" onclick="deleteDish(\'' + escapeHtml(f.foodId) + '\')">删除</button>' +
+                    '</div>' +
+                    '</div>';
+            }).join('');
+        }
+
+        function openAdd() {
+            document.getElementById('modalTitle').textContent = '添加菜品';
+            document.getElementById('foodId').value = '';
+            document.getElementById('foodname').value = '';
+            document.getElementById('price').value = '';
+            document.getElementById('stock').value = '50';
+            document.getElementById('notAlone').checked = false;
+            document.getElementById('description').value = '';
+            document.getElementById('foodimage').value = '';
+            document.getElementById('dishImageInput').value = '';
+            document.getElementById('dishImageName').textContent = '';
+            window.dishImageUploading = false;
+            document.getElementById('modalMask').classList.add('show');
+        }
+
+        function openEdit(foodId) {
+            var f = menuData.find(function (x) { return String(x.foodId) === String(foodId); });
+            if (!f) return;
+            document.getElementById('modalTitle').textContent = '编辑菜品';
+            document.getElementById('foodId').value = f.foodId;
+            document.getElementById('foodname').value = f.foodname || '';
+            document.getElementById('price').value = f.price || '';
+            document.getElementById('stock').value = f.stock != null ? f.stock : 0;
+            document.getElementById('notAlone').checked = !!f.not_alone;
+            document.getElementById('description').value = f.description || '';
+            document.getElementById('foodimage').value = f.foodimage || '';
+            document.getElementById('dishImageInput').value = '';
+            document.getElementById('dishImageName').textContent = '';
+            window.dishImageUploading = false;
+            document.getElementById('modalMask').classList.add('show');
+        }
+
+        function closeModal() {
+            document.getElementById('modalMask').classList.remove('show');
+        }
+
+        function saveDish() {
+            if (window.dishImageUploading) {
+                showToast('图片正在上传，请稍候');
+                return;
+            }
+            var foodId = document.getElementById('foodId').value;
+            var payload = {
+                foodname: document.getElementById('foodname').value.trim(),
+                price: document.getElementById('price').value,
+                stock: document.getElementById('stock').value,
+                description: document.getElementById('description').value.trim(),
+                foodimage: document.getElementById('foodimage').value.trim(),
+                not_alone: document.getElementById('notAlone').checked
+            };
+            if (!payload.foodname) {
+                showToast('菜品名称不能为空');
+                return;
+            }
+
+            var url = '/api/merchant/menu';
+            var method = 'POST';
+            if (foodId) {
+                url += '/' + encodeURIComponent(foodId);
+                method = 'PUT';
+            }
+
+            fetch(url, {
+                method: method,
+                credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            })
+                .then(function (r) { return r.json(); })
+                .then(function (res) {
+                    if (!res || res.code !== 200) {
+                        showToast((res && res.msg) || '保存失败');
+                        return;
+                    }
+                    closeModal();
+                    showToast(res.msg || '保存成功');
+                    loadMenu();
+                })
+                .catch(function () { showToast('网络错误，保存失败'); });
+        }
+
+        function toggleStatus(foodId) {
+            var f = menuData.find(function (x) { return String(x.foodId) === String(foodId); });
+            if (!f) return;
+            fetch('/api/merchant/menu/' + encodeURIComponent(foodId), {
+                method: 'PUT',
+                credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ status: f.status === 'on_sale' ? 'off_sale' : 'on_sale' })
+            })
+                .then(function (r) { return r.json(); })
+                .then(function (res) {
+                    if (!res || res.code !== 200) {
+                        showToast((res && res.msg) || '操作失败');
+                        return;
+                    }
+                    showToast(f.status === 'on_sale' ? '菜品已下架' : '菜品已上架');
+                    loadMenu();
+                })
+                .catch(function () { showToast('网络错误，操作失败'); });
+        }
+
+        function deleteDish(foodId) {
+            var f = menuData.find(function (x) { return String(x.foodId) === String(foodId); });
+            if (!f) return;
+            if (!confirm('确定删除「' + f.foodname + '」吗？此操作不可恢复。')) return;
+
+            fetch('/api/merchant/menu/' + encodeURIComponent(foodId), {
+                method: 'DELETE',
+                credentials: 'same-origin'
+            })
+                .then(function (r) { return r.json(); })
+                .then(function (res) {
+                    if (!res || res.code !== 200) {
+                        showToast((res && res.msg) || '删除失败');
+                        return;
+                    }
+                    showToast('菜品已删除');
+                    loadMenu();
+                })
+                .catch(function () { showToast('网络错误，删除失败'); });
+        }
+
+        document.getElementById('modalMask').addEventListener('click', function (e) {
+            if (e.target === this) closeModal();
+        });
+
+        document.getElementById('dishImageInput').addEventListener('change', function () {
+            var file = this.files && this.files[0];
+            if (!file) return;
+
+            var form = new FormData();
+            form.append('image', file);
+
+            var nameEl = document.getElementById('dishImageName');
+            nameEl.textContent = '图片上传中…';
+            window.dishImageUploading = true;
+
+            fetch('/api/merchant/menu/image', {
+                method: 'POST',
+                credentials: 'same-origin',
+                body: form
+            })
+                .then(function (r) { return r.json(); })
+                .then(function (res) {
+                    if (!res || res.code !== 200) {
+                        nameEl.textContent = '';
+                        showToast((res && res.msg) || '图片上传失败');
+                        return;
+                    }
+                    document.getElementById('foodimage').value = res.url;
+                    nameEl.textContent = '已上传：' + file.name;
+                    showToast('图片上传成功');
+                })
+                .catch(function () {
+                    nameEl.textContent = '';
+                    showToast('网络错误，图片上传失败');
+                })
+                .then(function () {
+                    window.dishImageUploading = false;
+                });
+        });
+
+        loadMenu();
+    </script>
+    <script src="/static/js/auth.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,369 @@
+[
+  {
+    "merchantname": "老王川味馆",
+    "address": "信息学部三食堂",
+    "id": "3001",
+    "tags": [
+      "满30减15",
+      "配送快"
+    ],
+    "category": "美食",
+    "rate": 4.8,
+    "sales": "3567",
+    "time": "30分钟",
+    "from": "¥0起送",
+    "merchantlogo": "",
+    "merchantimage": ""
+  },
+  {
+    "merchantname": "沙县小吃",
+    "address": "信息学部星湖园",
+    "id": "3002",
+    "tags": [
+      "价格实惠",
+      "营业中"
+    ],
+    "category": "美食",
+    "rate": 4.6,
+    "sales": "2890",
+    "time": "25分钟",
+    "from": "¥0起送",
+    "merchantlogo": "",
+    "merchantimage": ""
+  },
+  {
+    "merchantname": "兰州拉面",
+    "address": "文理学部桂园一食堂",
+    "id": "1001",
+    "tags": [
+      "面食",
+      "人气高"
+    ],
+    "category": "美食",
+    "rate": 4.7,
+    "sales": "1923",
+    "time": "28分钟",
+    "from": "¥0起送",
+    "merchantlogo": "",
+    "merchantimage": ""
+  },
+  {
+    "merchantname": "黄焖鸡米饭",
+    "address": "文理学部枫园食堂",
+    "id": "2001",
+    "tags": [
+      "下饭",
+      "熟食"
+    ],
+    "category": "美食",
+    "rate": 4.8,
+    "sales": "4102",
+    "time": "26分钟",
+    "from": "¥0起送",
+    "merchantlogo": "",
+    "merchantimage": ""
+  },
+  {
+    "merchantname": "桂林米粉",
+    "address": "信息学部二食堂",
+    "id": "1002",
+    "tags": [
+      "米粉",
+      "酸辣"
+    ],
+    "category": "美食",
+    "rate": 4.5,
+    "sales": "1567",
+    "time": "32分钟",
+    "from": "¥0起送",
+    "merchantlogo": "",
+    "merchantimage": ""
+  },
+  {
+    "merchantname": "卤肉饭大王",
+    "address": "信息学部4舍",
+    "id": "4001",
+    "tags": [
+      "招牌卤肉",
+      "现做"
+    ],
+    "category": "美食",
+    "rate": 4.9,
+    "sales": "2201",
+    "time": "30分钟",
+    "from": "¥5起送",
+    "merchantlogo": "",
+    "merchantimage": ""
+  },
+  {
+    "merchantname": "永和大王",
+    "address": "医学部21舍",
+    "id": "4002",
+    "tags": [
+      "经济实惠",
+      "现做"
+    ],
+    "category": "美食",
+    "rate": 4.9,
+    "sales": "2201",
+    "time": "30分钟",
+    "from": "¥5起送",
+    "merchantlogo": "",
+    "merchantimage": ""
+  },
+  {
+    "merchantname": "蜜雪冰城",
+    "address": "信息学部CBD",
+    "id": "3101",
+    "tags": [
+      "新店",
+      "免配送费"
+    ],
+    "category": "甜点饮品",
+    "rate": 4.7,
+    "sales": "5213",
+    "time": "25分钟",
+    "from": "¥0起送",
+    "merchantlogo": "",
+    "merchantimage": ""
+  },
+  {
+    "merchantname": "瑞幸咖啡",
+    "address": "信息学部2舍",
+    "id": "3102",
+    "tags": [
+      "咖啡",
+      "优惠券"
+    ],
+    "category": "甜点饮品",
+    "rate": 4.8,
+    "sales": "3105",
+    "time": "20分钟",
+    "from": "¥15起送",
+    "merchantlogo": "",
+    "merchantimage": ""
+  },
+  {
+    "merchantname": "喜茶",
+    "address": "信息学部CBD",
+    "id": "1101",
+    "tags": [
+      "人气奶茶",
+      "新品"
+    ],
+    "category": "甜点饮品",
+    "rate": 4.9,
+    "sales": "2789",
+    "time": "30分钟",
+    "from": "¥20起送",
+    "merchantlogo": "",
+    "merchantimage": ""
+  },
+  {
+    "merchantname": "沪上阿姨",
+    "address": "信息学部星湖园",
+    "id": "1102",
+    "tags": [
+      "手工酸奶",
+      "满赠"
+    ],
+    "category": "甜点饮品",
+    "rate": 4.6,
+    "sales": "1890",
+    "time": "28分钟",
+    "from": "¥0起送",
+    "merchantlogo": "",
+    "merchantimage": ""
+  },
+  {
+    "merchantname": "快乐柠檬",
+    "address": "信息学部6舍",
+    "id": "2101",
+    "tags": [
+      "柠檬茶",
+      "现做"
+    ],
+    "category": "甜点饮品",
+    "rate": 4.5,
+    "sales": "1456",
+    "time": "26分钟",
+    "from": "¥0起送",
+    "merchantlogo": "",
+    "merchantimage": ""
+  },
+  {
+    "merchantname": "麦当劳甜品站",
+    "address": "医学部CBD",
+    "id": "2102",
+    "tags": [
+      "冰淇淋",
+      "甜品"
+    ],
+    "category": "甜点饮品",
+    "rate": 4.7,
+    "sales": "987",
+    "time": "22分钟",
+    "from": "¥0起送",
+    "merchantlogo": "",
+    "merchantimage": ""
+  },
+  {
+    "merchantname": "珞珈山综合超市",
+    "address": "信息学部6舍",
+    "id": "3201",
+    "tags": [
+      "超市",
+      "次日达"
+    ],
+    "category": "超市便利",
+    "rate": 4.9,
+    "sales": "1890",
+    "time": "40分钟",
+    "from": "¥20起送",
+    "merchantlogo": "",
+    "merchantimage": ""
+  },
+  {
+    "merchantname": "罗森便利店",
+    "address": "信息学部2舍",
+    "id": "1201",
+    "tags": [
+      "24小时",
+      "零食"
+    ],
+    "category": "超市便利",
+    "rate": 4.7,
+    "sales": "3560",
+    "time": "20分钟",
+    "from": "¥0起送",
+    "merchantlogo": "",
+    "merchantimage": ""
+  },
+  {
+    "merchantname": "中百超市",
+    "address": "文理学部梅园",
+    "id": "2201",
+    "tags": [
+      "生活用品",
+      "百货"
+    ],
+    "category": "超市便利",
+    "rate": 4.5,
+    "sales": "1520",
+    "time": "35分钟",
+    "from": "¥15起送",
+    "merchantlogo": "",
+    "merchantimage": ""
+  },
+  {
+    "merchantname": "鲜丰水果",
+    "address": "信息学部星湖园",
+    "id": "3301",
+    "tags": [
+      "生鲜",
+      "满赠"
+    ],
+    "category": "生鲜果蔬",
+    "rate": 4.6,
+    "sales": "2344",
+    "time": "28分钟",
+    "from": "¥15起送",
+    "merchantlogo": "",
+    "merchantimage": ""
+  },
+  {
+    "merchantname": "百果园",
+    "address": "信息学部2舍",
+    "id": "1301",
+    "tags": [
+      "水果",
+      "新鲜"
+    ],
+    "category": "生鲜果蔬",
+    "rate": 4.8,
+    "sales": "2890",
+    "time": "30分钟",
+    "from": "¥10起送",
+    "merchantlogo": "",
+    "merchantimage": ""
+  },
+  {
+    "merchantname": "每日优鲜",
+    "address": "信息学部2舍",
+    "id": "2301",
+    "tags": [
+      "蔬菜",
+      "当日达"
+    ],
+    "category": "生鲜果蔬",
+    "rate": 4.4,
+    "sales": "1105",
+    "time": "45分钟",
+    "from": "¥20起送",
+    "merchantlogo": "",
+    "merchantimage": ""
+  },
+  {
+    "merchantname": "海底捞",
+    "address": "文理学部枫园",
+    "id": "1005",
+    "tags": [
+      "团餐",
+      "美食"
+    ],
+    "category": "美食",
+    "rate": 4.9,
+    "sales": "987",
+    "time": "35分钟",
+    "from": "¥100起送",
+    "merchantlogo": "",
+    "merchantimage": ""
+  },
+  {
+    "merchantname": "星湖园家宴",
+    "address": "信息学部星湖园",
+    "id": "3006",
+    "tags": [
+      "团餐",
+      "企业订购"
+    ],
+    "category": "美食",
+    "rate": 0,
+    "sales": "0",
+    "time": "50分钟",
+    "from": "¥10起送",
+    "merchantlogo": "",
+    "merchantimage": ""
+  },
+  {
+    "merchantname": "幸福食堂大厨",
+    "address": "工学部田园食堂",
+    "id": "2007",
+    "tags": [
+      "宴席定制",
+      "送餐上门"
+    ],
+    "category": "美食",
+    "rate": 4.8,
+    "sales": "432",
+    "time": "60分钟",
+    "from": "¥300起送",
+    "merchantlogo": "",
+    "merchantimage": ""
+  },
+  {
+    "merchantname": "闲置物品出售",
+    "address": "医学部3舍",
+    "id": "2019602112506",
+    "tags": [
+      "闲置物品"
+    ],
+    "category": "闲置物品",
+    "rate": 0,
+    "sales": "0",
+    "time": "30分钟",
+    "from": "¥0起送",
+    "merchantlogo": "",
+    "merchantimage": ""
+  }
+]

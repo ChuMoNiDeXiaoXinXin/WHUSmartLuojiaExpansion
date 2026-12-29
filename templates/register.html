@@ -1,0 +1,1287 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>注册账号</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+    
+        body {
+            font-family: "Microsoft YaHei", Arial, sans-serif;
+            background: linear-gradient(135deg, #00b894, #00a383);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+    
+        .container {
+            background: #fff;
+            border-radius: 16px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 560px;
+            padding: 40px 36px;
+        }
+    
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 8px;
+            font-size: 24px;
+        }
+    
+        .subtitle {
+            text-align: center;
+            color: #999;
+            font-size: 14px;
+            margin-bottom: 24px;
+        }
+    
+        /* ===== 角色切换 ===== */
+        .role-toggle {
+            display: flex;
+            background: #f1f1f1;
+            border-radius: 30px;
+            padding: 4px;
+            margin-bottom: 24px;
+            overflow: hidden;
+        }
+    
+        .role-toggle label {
+            flex: 1;
+            text-align: center;
+            padding: 10px 0;
+            border-radius: 26px;
+            cursor: pointer;
+            font-size: 15px;
+            color: #777;
+            transition: all .2s;
+        }
+    
+        .role-toggle input {
+            display: none;
+        }
+    
+        .role-toggle input:checked+label {
+            background: #00b894;
+            color: #fff;
+            font-weight: 600;
+        }
+    
+        /* ===== 表单字段 ===== */
+        .field {
+            margin-bottom: 16px;
+        }
+    
+        .field label {
+            display: block;
+            font-size: 14px;
+            color: #555;
+            margin-bottom: 6px;
+            font-weight: 600;
+        }
+    
+        .field label .required {
+            color: #e74c3c;
+        }
+    
+        .field input[type="text"],
+        .field input[type="password"],
+        .field input[type="tel"],
+        .field input[type="file"],
+        .field select,
+        .field textarea {
+            width: 100%;
+            padding: 11px 14px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            outline: none;
+            transition: border .2s;
+        }
+    
+        .field input:focus,
+        .field select:focus,
+        .field textarea:focus {
+            border-color: #00b894;
+        }
+    
+        /* ===== 人机验证 ===== */
+        .captcha-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+    
+        .captcha-row input {
+            flex: 1;
+        }
+    
+        .captcha-box {
+            font-weight: bold;
+            font-size: 18px;
+            letter-spacing: 3px;
+            background: #f0f0f0;
+            padding: 8px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            user-select: none;
+            color: #555;
+            white-space: nowrap;
+        }
+    
+        .captcha-tip {
+            font-size: 12px;
+            color: #aaa;
+            margin-top: 4px;
+        }
+    
+        .submit-btn {
+            width: 100%;
+            padding: 14px;
+            background: #00b894;
+            color: #fff;
+            border: none;
+            border-radius: 30px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: all .2s;
+        }
+    
+        .submit-btn:hover {
+            background: #00a383;
+        }
+
+        .register-btn {
+            width: 100%;
+            padding: 14px;
+            background: #00b894;
+            color: #fff;
+            border: none;
+            border-radius: 30px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: all .2s;
+        }
+    
+        .register-btn:hover {
+            background: #00a383;
+        }
+    
+        /* ===== 协议区 ===== */
+        #step-role,
+        #step-agreement {
+            text-align: center;
+        }
+    
+        #step-agreement h2 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 20px;
+        }
+    
+        .agreement-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+    
+        .agreement-tab {
+            flex: 1;
+            padding: 9px;
+            border: 1px solid #ddd;
+            background: #fafafa;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            color: #555;
+            transition: .2s;
+        }
+    
+        .agreement-tab.active {
+            background: #00b894;
+            color: #fff;
+            border-color: #00b894;
+            font-weight: 600;
+        }
+    
+        .agreement-content {
+            border: 1px solid #eee;
+            border-radius: 10px;
+            background: #fbfbfb;
+            padding: 16px;
+            height: 260px;
+            overflow-y: auto;
+            text-align: left;
+            font-size: 13px;
+            color: #555;
+            line-height: 1.9;
+            white-space: pre-wrap;
+            margin-bottom: 12px;
+        }
+    
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+    
+        .page-btn {
+            padding: 6px 18px;
+            border: 1px solid #ddd;
+            background: #fff;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            color: #555;
+        }
+    
+        .page-btn:hover {
+            border-color: #00b894;
+            color: #00b894;
+        }
+    
+        .page-btn:disabled {
+            opacity: .4;
+            cursor: not-allowed;
+        }
+    
+        #page-info {
+            font-size: 13px;
+            color: #888;
+        }
+    
+        .action-row {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        /* ===== 协议页签（.protocol-tab）—— 与上文胶囊风格统一 ===== */
+        .protocol-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .protocol-tab {
+            flex: 1;
+            padding: 10px 0;
+            border: 1.5px solid #ddd;
+            background: #fafafa;
+            border-radius: 30px;               /* 胶囊圆角，贴合主按钮 */
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            color: #555;
+            transition: all .2s ease;
+        }
+        .protocol-tab:hover {
+            border-color: #00b894;
+            color: #00b894;
+            background: #f2fbf8;
+        }
+        .protocol-tab.active {
+            background: linear-gradient(135deg, #00c49f, #00b894);
+            color: #fff;
+            border-color: transparent;
+            font-weight: 600;
+            box-shadow: 0 4px 12px rgba(0, 184, 148, .3);
+        }
+        .protocol-tab:disabled {
+            opacity: .5;
+            cursor: not-allowed;
+            pointer-events: none;
+        }
+        .protocol-tab.active:disabled {
+            opacity: .8;
+            box-shadow: none;
+        }
+        /* —— 我已同意（.btn-primary）改成胶囊主按钮 —— */
+        .btn-primary {
+            padding: 12px 34px;
+            background: linear-gradient(135deg, #00c49f, #00b894);
+            color: #fff;
+            border: none;
+            border-radius: 30px;               /* 胶囊圆角，贴合角色切换钮 */
+            font-size: 15px;
+            font-weight: 600;
+            letter-spacing: .5px;
+            cursor: pointer;
+            box-shadow: 0 6px 16px rgba(0, 184, 148, .35);
+            transition: all .2s ease;
+        }
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #00d4ab, #00c49f);
+            box-shadow: 0 8px 22px rgba(0, 184, 148, .45);
+            transform: translateY(-1px);
+        }
+        .btn-primary:active {
+            transform: scale(.96);
+            box-shadow: 0 4px 10px rgba(0, 184, 148, .3);
+        }
+
+        /* —— 下载（.dl-btn，描边胶囊） —— */
+        .dl-btn {
+            padding: 11px 30px;
+            border: 1.5px solid #00b894;
+            background: transparent;
+            color: #00b894;
+            border-radius: 30px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all .2s ease;
+        }
+        .dl-btn:hover {
+            background: rgba(0, 184, 148, .1);
+            border-color: #10ac84;
+            color: #10ac84;
+            box-shadow: 0 4px 12px rgba(0, 184, 148, .2);
+            transform: translateY(-1px);
+        }
+        .dl-btn:active {
+            transform: scale(.96);
+        }
+
+        /* —— 返回（.back-btn）—— */
+        .back-btn {
+            padding: 10px 28px;
+            background: #fff;
+            color: #555;
+            border: 1.5px solid #e0e0e0;
+            border-radius: 30px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all .2s ease;
+        }
+        .back-btn:hover {
+            border-color: #00b894;
+            color: #00b894;
+            background: #f6faf9;
+        }
+        .back-btn:active {
+            transform: scale(.96);
+        }
+    
+        .role-confirm-btn {
+            width: 100%;
+            padding: 14px;
+            background: #00b894;
+            color: #fff;
+            border: none;
+            border-radius: 30px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+    
+        .role-confirm-btn:hover {
+            background: #00a383;
+        }
+        
+        /* —— 我已同意（.next-btn，最强调的最终主按钮） —— */
+        .next-btn {
+            padding: 12px 34px;
+            background: #10ac84;               /* 比主色略深，突出最终确认 */
+            color: #fff;
+            border: none;
+            border-radius: 30px;
+            font-size: 15px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            cursor: pointer;
+            box-shadow: 0 6px 18px rgba(16, 172, 132, .4);
+            transition: all .2s ease;
+        }
+        .next-btn:hover {
+            background: #128f6f;
+            box-shadow: 0 8px 24px rgba(16, 172, 132, .5);
+            transform: translateY(-1px);
+        }
+        .next-btn:active {
+            transform: scale(.96);
+        }
+        .next-btn:disabled {
+            opacity: .45;
+            cursor: not-allowed;
+            box-shadow: none;
+            transform: none;
+        }
+
+        /* —— 底部操作区留白与间距 —— */
+        .agree-btn-group {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            flex-wrap: wrap;
+            margin-top: 6px;
+        }
+        .flow-step {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .hidden { display: none !important; }
+
+        /* ===== 结果区 ===== */
+        .result-box {
+            display: none;
+            text-align: center;
+            padding: 30px 20px;
+        }
+    
+        .result-box .id-display {
+            font-size: 26px;
+            font-weight: 700;
+            color: #00b894;
+            background: #e6faf3;
+            padding: 14px 24px;
+            border-radius: 10px;
+            display: inline-block;
+            margin: 20px 0;
+            cursor: pointer;
+        }
+    
+        .result-box .tip {
+            color: #e67e22;
+            font-size: 13px;
+            margin-bottom: 8px;
+        }
+    
+        .result-box .copy-btn,
+        .result-box .login-btn {
+            padding: 10px 28px;
+            border: none;
+            border-radius: 20px;
+            font-size: 14px;
+            cursor: pointer;
+            margin: 6px;
+        }
+    
+        .copy-btn {
+            background: #5cb85c;
+            color: #fff;
+        }
+    
+        .login-btn {
+            background: #00b894;
+            color: #fff;
+        }
+    
+        .hidden {
+            display: none !important;
+        }
+    
+        .note {
+            font-size: 12px;
+            color: #bbb;
+            margin-top: 16px;
+            text-align: center;
+        }
+    
+        /* ===== Emoji 头像选择区 ===== */
+        .avatar-emoji-list {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+    
+        .avatar-option {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 26px;
+            padding: 8px 0;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all .2s;
+            background: #fafafa;
+        }
+    
+        .avatar-option:hover {
+            border-color: #00b894;
+            background: #e6faf3;
+        }
+    
+        .avatar-option.selected {
+            border-color: #00b894;
+            background: #00b894;
+            color: #fff;
+            transform: scale(1.05);
+        }
+    
+        .avatar-divider {
+            text-align: center;
+            font-size: 13px;
+            color: #aaa;
+            margin: 6px 0 8px;
+        }
+    
+        .upload-avatar-btn {
+            width: 100%;
+            padding: 10px;
+            border: 1px dashed #00b894;
+            background: transparent;
+            color: #00b894;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all .2s;
+        }
+    
+        .upload-avatar-btn:hover {
+            background: #e6faf3;
+        }
+    
+        .upload-file-name {
+            display: block;
+            margin-top: 6px;
+            font-size: 13px;
+            color: #666;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>注册账号</h1>
+        <p class="subtitle">欢迎加入智慧珞珈校园外卖平台</p>
+
+        <!-- ========== 第 1 步：身份选择 ========== -->
+        <div id="step-role">
+            <div class="role-toggle">
+                <input type="radio" name="roles" value="merchant" id="roleMerchant" checked>
+                <label for="roleMerchant">商家注册</label>
+                <input type="radio" name="roles" value="delivery" id="roleDelivery">
+                <label for="roleDelivery">配送员注册</label>
+            </div>
+            <button type="button" class="submit-btn" onclick="toAgreement()">下一步：阅读协议</button>
+        </div>
+        
+        <!-- ========== 第 2 步：协议流程（先用户协议，后隐私政策）========== -->
+        <div id="step-agreement" class="agreement-step hidden">
+            <h2 id="protocolTitle" style="text-align:center;">《用户协议》</h2>
+        
+            <div class="protocol-tabs">
+                <button type="button" class="protocol-tab active" id="tabUser" onclick="switchDoc('user')">用户协议</button>
+                <button type="button" class="protocol-tab" id="tabPrivacy" onclick="switchDoc('privacy')" disabled>隐私政策</button>
+            </div>
+        
+            <div class="agreement-content" id="agreementContent">正在加载协议内容…</div>
+        
+            <!-- 分页控件 -->
+            <div class="pagination hidden" id="pagination">
+                <button type="button" class="page-btn" id="btnPrev" onclick="changePage(-1)" disabled>上一页</button>
+                <span id="pageInfo">1 / 1</span>
+                <button type="button" class="page-btn" id="btnNext" onclick="changePage(1)">下一页</button>
+            </div>
+        
+            <!-- 用户协议读完，出现"阅读隐私政策" -->
+            <div class="flow-step" id="flowReadPrivacy" style="display:none; text-align:center;">
+                <button type="button" class="dl-btn" onclick="downloadCurrent()">⬇ 下载本协议</button>
+                <button type="button" class="submit-btn" id="btnReadPrivacy" onclick="gotoPrivacy()">点击阅读《隐私政策》</button>
+            </div>
+        
+            <!-- 勾选 + 操作区（实际不用，流程改成按钮式，保留以便复用） -->
+            <div class="agree-btn-group">
+                <button type="button" class="back-btn" onclick="backToRole()">返回</button>
+                <!-- 隐私政策读完，出现 下载 / 我已同意 -->
+                <div class="flow-step" id="flowPrivacyDone" style="display:none;">
+                    <button type="button" class="dl-btn" onclick="downloadCurrent()">⬇ 下载本协议</button>
+                    <button type="button" class="next-btn" id="btnAgree" onclick="toRegister()">我已同意</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- ========== 注册面板（默认隐藏，同意后显示） ========== -->
+        <div id="step-register" class="hidden">
+            <div class="form-area" id="formArea">
+                <!-- 商家注册 -->
+                <div class="panel" id="panelMerchant">
+                    <!-- 商家名称 -->
+                    <div class="field">
+                        <label>商家名称 <span class="required">*</span></label>
+                        <input type="text" name="merchantname" id="merchantName" placeholder="请输入您的商家名称">
+                    </div>
+                    <!-- 选择学部 -->
+                    <div class="field">
+                        <label>请选择区域<span class="required">*</span></label>
+                        <select name="area" id="addressArea">
+                            <option value="1">文理学部</option>
+                            <option value="2">工学部</option>
+                            <option value="3">信息学部</option>
+                            <option value="4">医学部</option>
+                            <option value="5">口腔医学院</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label>请输入详细地址（仅楼栋、门牌号等） <span class="required">*</span></label>
+                        <input type="text" name="addressexpend" id="merchantAddress" placeholder="例如 “教师公寓X栋xxx” “xx食堂xx档口” 或者 “x舍” 等" required>
+                    </div>
+                    <div class="field">
+                        <label>请选择分类<span class="required">*</span></label>
+                        <select name="category" id="merchantCategory" required>
+                            <option value="0">美食</option>
+                            <option value="1">甜点饮品</option>
+                            <option value="2">超市便利</option>
+                            <option value="3">生鲜果蔬</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label>联系方式<span class="required">*</span></label>
+                        <input type="tel" name="phone" id="merchantPhone" maxlength="11" placeholder="请输入11位手机号" required>
+                    </div>
+                    <div class="field">
+                        <label>设置密码<span class="required">*</span></label>
+                        <input type="password" name="password" id="merchantPassword" placeholder="请输入密码" required>
+                    </div>
+                    <div class="field">
+                        <label>确认密码<span class="required">*</span></label>
+                        <input type="password" name="confirm_password" id="merchantConfirmPassword" placeholder="请再次输入密码" required>
+                    </div>
+                    <div class="field">
+                        <label>请上传商户Logo<span class="required">*</span></label>
+                        <input type="file" name="merchantlogo" id="merchantLogo" accept="image/*">
+                    </div>
+                    <div class="field">
+                        <label>请上传商户形象图<span class="required">*</span></label>
+                        <input type="file" name="merchantimage" id="merchantImage" accept="image/*">
+                    </div>
+                    <div class="field">
+                        <label>验证码<span class="required">*</span></label>
+                        <div class="captcha-row">
+                            <input type="text" id="merchantCaptcha" placeholder="请输入验证码" maxlength="4">
+                            <span class="captcha-box" id="captchaText"></span>
+                        </div>
+                        <div class="captcha-tip">点击验证码图片可刷新</div>
+                    </div>
+                    <button type="button" class="register-btn" data-role="merchant" onclick="handleRegister('merchant')">注 册</button> 
+                </div>
+                
+                <!-- 配送员注册 -->
+                <div class="panel hidden" id="panelDelivery">
+                    <div class="field">
+                        <label>请输入真实姓名<span class="required">*</span></label>
+                        <input type="text" name="deliveryname" id="deliveryName" required>
+                    </div>
+                    <div class="field">
+                        <label>请选择配送区域<span class="required">*</span></label>
+                        <select name="area" id="deliveryArea">
+                            <option value="1">文理学部</option>
+                            <option value="2">工学部</option>
+                            <option value="3">信息学部</option>
+                            <option value="4">医学部</option>
+                            <option value="5">口腔医学院</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label>请选择配送交通方式<span class="required">*</span></label>
+                        <select name="vehicle" id="deliveryVehicle">
+                            <option value="步行">步行</option>
+                            <option value="自行车">自行车</option>
+                            <option value="电动车">电动车</option>
+                            <option value="摩托车">摩托车</option>
+                        </select>
+                    </div>
+
+                    <!-- 配送员头像 -->
+                    <div class="field">
+                        <label>请选择头像<span class="required">*</span></label>
+                        <!-- Emoji 头像选择区 -->
+                        <div class="avatar-emoji-list" id="avatarEmojiList">
+                            <span class="avatar-option" data-avatar="👤">👤</span>
+                            <span class="avatar-option" data-avatar="😀">😀</span>
+                            <span class="avatar-option" data-avatar="😄">😄</span>
+                            <span class="avatar-option" data-avatar="🥰">🥰</span>
+                            <span class="avatar-option" data-avatar="😎">😎</span>
+                            <span class="avatar-option" data-avatar="🤓">🤓</span>
+                            <span class="avatar-option" data-avatar="🐱">🐱</span>
+                            <span class="avatar-option" data-avatar="🐶">🐶</span>
+                            <span class="avatar-option" data-avatar="🐰">🐰</span>
+                            <span class="avatar-option" data-avatar="🦊">🦊</span>
+                            <span class="avatar-option" data-avatar="🐼">🐼</span>
+                            <span class="avatar-option" data-avatar="🐯">🐯</span>
+                            <span class="avatar-option" data-avatar="🦁">🦁</span>
+                            <span class="avatar-option" data-avatar="🐸">🐸</span>
+                            <span class="avatar-option" data-avatar="🍉">🍉</span>
+                            <span class="avatar-option" data-avatar="⚽">⚽</span>
+                            <span class="avatar-option" data-avatar="🎮">🎮</span>
+                            <span class="avatar-option" data-avatar="🎸">🎸</span>
+                            <span class="avatar-option" data-avatar="🚀">🚀</span>
+                            <span class="avatar-option" data-avatar="💪">💪</span>
+                        </div>
+                    
+                        <!-- 分隔提示 -->
+                        <div class="avatar-divider">或上传自定义头像</div>
+                    
+                        <!-- 上传图片 -->
+                        <input type="file" name="image" id="deliveryImage" accept="image/*" hidden>
+                        <button type="button" class="upload-avatar-btn" id="uploadAvatarBtn">📁 选择图片上传</button>
+                        <span id="uploadFileName" class="upload-file-name"></span>
+                    </div>
+
+                    <div class="field">
+                        <label>设置密码<span class="required">*</span></label>
+                        <input type="password" name="password" id="deliveryPassword" placeholder="请输入密码">
+                    </div>
+                    <div class="field">
+                        <label>确认密码<span class="required">*</span></label>
+                        <input type="password" name="confirm_password" id="deliveryConfirmPassword" placeholder="请再次输入密码">
+                    </div>
+                    <div class="field">
+                        <label>联系方式<span class="required">*</span></label>
+                        <input type="tel" name="phone" id="deliveryPhone" maxlength="11" placeholder="请输入11位手机号">
+                    </div>
+                    <div class="field">
+                        <label>验证码<span class="required">*</span></label>
+                        <div class="captcha-row">
+                            <input type="text" id="deliveryCaptcha" placeholder="请输入验证码" maxlength="4">
+                            <span class="captcha-box" id="captchaTextDelivery"></span>
+                        </div>
+                        <div class="captcha-tip">点击验证码图片可刷新</div>
+                    </div>
+                    <button type="button" class="register-btn" data-role="delivery" onclick="handleRegister('delivery')">注 册</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 注册成功结果区域 -->
+        <div id="resultArea" class="result-box">
+            <h2 style="color:#2ecc71; margin-bottom:6px;">注册成功！</h2>
+            <p style="color:#555;">您的账号ID（数字账号）已生成</p>
+            <div class="tip">⚠️ 请务必牢记此ID，登录时需要用到（点击下方ID可复制）</div>
+            <div class="id-display" id="generatedId" title="点击复制">—</div>
+            <br>
+            <button class="copy-btn" id="copyBtn">复制ID</button>
+            <button class="login-btn" id="loginBtn">返回到登录界面</button>
+        </div>
+    </div>
+
+    <!-- 在页面 head 引入 marked（或本地文件） -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js" defer></script>
+
+    <script>
+        // ---------- 状态 ----------
+        let currentRole_ = 'merchant';
+        let currentDoc = 'user';          // 'user' | 'privacy'
+        let agreementPages = [];
+        let currentPage = 0;
+        const PAGE_SIZE = 800;
+        const DWELL_SECONDS = 20;
+        const unlockedPages = new Set();
+        let dwellLabelTimer = null;
+
+        // 协议文本内存缓存（一次性从后端批量拉取）
+        let agreementCache = { user: '', privacy: '' };
+
+        // ---------- 工具 ----------
+        const $ = id => document.getElementById(id);
+
+        function currentRole() {
+            return (document.querySelector('input[name="roles"]:checked') || {}).value || 'merchant';
+        }
+
+        function hidden(el) { el.classList.add('hidden'); }
+        function show(el) { el.classList.remove('hidden'); }
+
+        // ---------- 第 1 步 -> 第 2 步 ----------
+        function toAgreement() {
+            currentRole_ = currentRole();
+            hidden($('step-role'));
+            show($('step-agreement'));
+            // 进入时一次性拉取两份文本，避免后续多次请求（快速拉取关键点）
+            loadAgreements().then(() => switchDoc('user'));
+        }
+
+        // ---------- 批量拉取两份（走后端 /get-agreements，支持内存缓存）----------
+        async function loadAgreements() {
+            if (agreementCache.user && agreementCache.privacy) return; // 已缓存
+            try {
+                const res = await fetch('/get-agreements/' + currentRole_);
+                const data = await res.json();
+                if (data.success) {
+                    agreementCache.user = data.agreements.user ||
+                        '【用户协议】\n\n一、服务说明\n……（本地兜底文本）';
+                    agreementCache.privacy = data.agreements.privacy ||
+                        '【隐私政策】\n\n一、信息收集\n……（本地兜底文本）';
+                }
+            } catch (e) {
+                // 兜底：回退到本地文本
+                agreementCache.user = agreementCache.user || '【用户协议】\n\n服务说明……';
+                agreementCache.privacy = agreementCache.privacy || '【隐私政策】\n\n信息收集……';
+            }
+        }
+
+        // ---------- 切换文档 ----------
+        function switchDoc(docType) {
+            // 流程约束：
+            //  - 只有读完用户协议（user 处于最后一页）才能切到 privacy(通过gotoPrivacy)
+            //  - privacy 下可以切回 user
+            if (docType === 'privacy' && !privacyUnlocked) {
+                alert('请先读完《用户协议》');
+                return;
+            }
+            currentDoc = docType;
+            $('protocolTitle').textContent = docType === 'user' ? '《用户协议》' : '《隐私政策》';
+            // tab 高亮
+            $('tabUser').classList.toggle('active', docType === 'user');
+            $('tabPrivacy').classList.toggle('active', docType === 'privacy');
+            renderAgreement(agreementCache[docType]);
+        }
+
+        let privacyUnlocked = false; // 用户协议读完才置 true
+
+        // ---------- 渲染并分页 ----------
+        let currentPageBlocks = [];   // 保存当前页对应的原始 md 片段，供翻页渲染
+
+        function renderAgreement(text) {
+            // 若引入了 marked 且文本含 md 语法，用解析渲染；否则退回纯文本
+            const useMd = (typeof marked !== 'undefined') && /[#*`>|]/.test(text);
+
+            // 1) 按"空行"切出块（md 段落边界），避免把语法切碎
+            const blocks = text.split(/\n\s*\n/);
+
+            // 2) 按每页累计字符数分页（以块为单位，保证每页至少包含完整块）
+            agreementPages = [];
+            let pageBuf = '';
+            for (const blk of blocks) {
+                pageBuf = pageBuf ? pageBuf + '\n\n' + blk : blk;
+                if (pageBuf.length >= PAGE_SIZE) {
+                    agreementPages.push(pageBuf);
+                    pageBuf = '';
+                }
+            }
+            if (pageBuf.trim()) agreementPages.push(pageBuf);
+
+            // 3) 兜底：若切分后空（比如文本极短），至少保留一页
+            if (!agreementPages.length) agreementPages.push(text);
+
+            currentPage = 0;
+            paintPage();
+        }
+
+        function pageKey() {
+            return currentDoc + ':' + currentPage;
+        }
+
+        function setGatedButton(btn, enabled, remain, fallbackText) {
+            if (!btn) return;
+            if (!enabled) {
+                if (!btn.dataset.originalText) btn.dataset.originalText = fallbackText || btn.textContent;
+                btn.disabled = true;
+                btn.textContent = '请阅读 ' + remain + ' 秒';
+            } else {
+                btn.disabled = false;
+                if (btn.dataset.originalText) btn.textContent = btn.dataset.originalText;
+            }
+        }
+
+        function gateCurrentPage() {
+            clearInterval(dwellLabelTimer);
+            const key = pageKey();
+            const unlocked = unlockedPages.has(key);
+            if (unlocked) {
+                $('btnNext').disabled = (currentPage === agreementPages.length - 1);
+                $('btnNext').textContent = '下一页';
+                setGatedButton($('btnReadPrivacy'), true);
+                setGatedButton($('btnAgree'), true);
+                return;
+            }
+            let remain = DWELL_SECONDS;
+            function apply() {
+                var last = currentPage === agreementPages.length - 1;
+                $('btnNext').disabled = true;
+                $('btnNext').textContent = '请阅读 ' + remain + ' 秒';
+                setGatedButton($('btnReadPrivacy'), false, remain, '点击阅读《隐私政策》');
+                setGatedButton($('btnAgree'), false, remain, '我已同意');
+                if (last && remain <= 0) {
+                    $('btnNext').textContent = '下一页';
+                }
+            }
+            apply();
+            dwellLabelTimer = setInterval(function () {
+                remain -= 1;
+                if (remain <= 0) {
+                    clearInterval(dwellLabelTimer);
+                    unlockedPages.add(key);
+                    gateCurrentPage();
+                    return;
+                }
+                apply();
+            }, 1000);
+        }
+
+        function paintPage() {
+            const raw = agreementPages[currentPage] || '';
+            const useMd = (typeof marked !== 'undefined') && /[#*`>|]/.test(raw);
+            // 有 md 就用 marked 渲染成 HTML，否则纯文本
+            $('agreementContent').innerHTML = useMd ? marked.parse(raw) : $('agreementContent').textContent = raw;
+
+            // 分页控件
+            if (agreementPages.length <= 1) $('pagination').classList.add('hidden');
+            else $('pagination').classList.remove('hidden');
+
+            updatePagination();
+            renderFlowButtons();
+            gateCurrentPage();
+        }
+
+        // 翻页时只重绘当前页
+        function changePage(dir) {
+            if (dir > 0 && !unlockedPages.has(pageKey())) return;
+            if (dir < 0) unlockedPages.delete(pageKey());
+            currentPage += dir;
+            currentPage = Math.max(0, Math.min(agreementPages.length - 1, currentPage));
+            paintPage();
+            updatePagination();
+        }
+
+        function updatePagination() {
+            $('pageInfo').textContent = (currentPage + 1) + ' / ' + agreementPages.length;
+            $('btnPrev').disabled = (currentPage === 0);
+            $('btnNext').disabled = (currentPage === agreementPages.length - 1);
+        }
+
+        function renderFlowButtons() {
+            const last = currentPage === agreementPages.length - 1;
+            if (currentDoc === 'user') {
+                // 用户协议：最后一页才显示"阅读隐私政策"，否则隐藏，且隐私政策 tab 未解锁
+                $('flowReadPrivacy').style.display = last ? 'block' : 'none';
+                $('flowPrivacyDone').style.display = 'none';
+                if (!privacyUnlocked) $('tabPrivacy').disabled = true;
+            } else {
+                // 隐私政策：最后一页显示 下载/我已同意
+                $('flowReadPrivacy').style.display = 'none';
+                $('flowPrivacyDone').style.display = last ? 'inline-block' : 'none';
+            }
+        }
+
+        // 用事件委托：绑在 document 或某个稳定存在的父容器上，只绑一次
+        document.addEventListener('click', function (e) {
+            if (e.target && e.target.id === 'flowReadPrivacy') {
+                gotoPrivacy();
+            }
+        });
+
+        // ---------- 读完用户协议 -> 进入隐私政策 ----------
+        function gotoPrivacy() {
+            privacyUnlocked = true;
+            $('tabPrivacy').disabled = false;
+            switchDoc('privacy');
+        }
+
+        // ---------- 下载当前协议 ----------
+        async function downloadCurrent() {
+            const role = currentRole();
+            const doc = currentDoc;
+            const roleName = role === 'merchant' ? 'Merchant' : 'Delivery';
+            const fileName = (doc === 'user' ? 'UserAgreementfor' : 'PrivacyPolicyfor') + roleName + '.md';
+
+            try {
+                const res = await fetch('/get-agreement/' + role + '/' + doc);
+                const data = await res.json();
+                if (!data.success) {
+                    alert(fileName + ' 获取失败');
+                    return;
+                }
+                const blob = new Blob([data.text], { type: 'text/plain;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = fileName;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+            } catch (e) {
+                alert(fileName + ' 下载失败');
+            }
+        }
+
+        // ---------- 同意 -> 第 3 步注册 ----------
+        function toRegister() {
+            if (!unlockedPages.has(pageKey())) {
+                alert('请先完成本页 20 秒阅读');
+                return;
+            }
+            // 切换步骤：隐藏协议区，显示注册区
+            hidden($('step-agreement'));
+            show($('step-register'));
+
+            // 按之前选好的身份，进入对应注册面板
+            var role = currentRole();                       // 'merchant' 或 'delivery'
+            var merchantPanel = document.getElementById('panelMerchant');
+            var deliveryPanel = document.getElementById('panelDelivery');
+
+            if (role === 'merchant') {
+                merchantPanel.classList.remove('hidden');   // 显示商家
+                deliveryPanel.classList.add('hidden');      // 隐藏配送员
+            } else {
+                deliveryPanel.classList.remove('hidden');   // 显示配送员
+                merchantPanel.classList.add('hidden');      // 隐藏商家
+            }
+            gateRegisterButtons();
+        }
+
+        // 注册按钮同样需要 20 秒停顿
+        function gateRegisterButtons() {
+            var buttons = document.querySelectorAll('.register-btn');
+            var remain = DWELL_SECONDS;
+            buttons.forEach(function (btn) {
+                if (!btn.dataset.originalText) btn.dataset.originalText = btn.textContent;
+                btn.disabled = true;
+                btn.textContent = '请阅读 ' + remain + ' 秒';
+            });
+            var timer = setInterval(function () {
+                remain -= 1;
+                buttons.forEach(function (btn) {
+                    if (remain <= 0) {
+                        btn.disabled = false;
+                        btn.textContent = btn.dataset.originalText || '注 册';
+                    } else {
+                        btn.textContent = '请阅读 ' + remain + ' 秒';
+                    }
+                });
+                if (remain <= 0) clearInterval(timer);
+            }, 1000);
+        }
+
+        // ---------- 返回 ----------
+        function backToRole() {
+            hidden($('step-agreement'));
+            show($('step-role'));
+            // 重置流程状态
+            privacyUnlocked = false;
+            $('tabPrivacy').disabled = true;
+            unlockedPages.clear();
+            clearInterval(dwellLabelTimer);
+        }
+
+        // ================= 角色面板（同意协议后生效） =================
+        function initRolePanel() {
+            refreshCaptcha();
+            var merchantPanel = document.getElementById('panelMerchant');
+            var deliveryPanel = document.getElementById('panelDelivery');
+
+            document.querySelectorAll('input[name="roles"]').forEach(function (radio) {
+                radio.addEventListener('change', function () {
+                    if (this.value === 'merchant') {
+                        merchantPanel.classList.remove('hidden');
+                        deliveryPanel.classList.add('hidden');
+                    } else {
+                        deliveryPanel.classList.remove('hidden');
+                        merchantPanel.classList.add('hidden');
+                    }
+                });
+            });
+
+            // 初始化：按当前选中身份显示对应面板
+            var cur = currentRole();
+            if (cur === 'merchant') {
+                merchantPanel.classList.remove('hidden');
+                deliveryPanel.classList.add('hidden');
+            } else {
+                deliveryPanel.classList.remove('hidden');
+                merchantPanel.classList.add('hidden');
+            }
+        }
+
+        // ================= Emoji 头像逻辑 =================
+        // 定义 selectedAvatar 为全局变量（或放在外面），让校验函数能读到
+        let selectedAvatar = '';
+        const emojiList = document.getElementById('avatarEmojiList');
+
+        emojiList.addEventListener('click', function (e) {
+            const opt = e.target.closest('.avatar-option');
+            if (!opt) return;
+            emojiList.querySelectorAll('.avatar-option').forEach(o => o.classList.remove('selected'));
+            opt.classList.add('selected');
+            selectedAvatar = opt.dataset.avatar;   // 记录选中的 emoji
+            document.getElementById('deliveryImage').value = '';
+            document.getElementById('uploadFileName').textContent = '';
+        });
+
+        document.getElementById('uploadAvatarBtn').addEventListener('click', function () {
+            document.getElementById('deliveryImage').click();
+        });
+
+        document.getElementById('deliveryImage').addEventListener('change', function () {
+            if (this.files && this.files[0]) {
+                emojiList.querySelectorAll('.avatar-option').forEach(o => o.classList.remove('selected'));
+                selectedAvatar = '';   // 选择了图片则清空 emoji
+                document.getElementById('uploadFileName').textContent = '已选择：' + this.files[0].name;
+            } else {
+                document.getElementById('uploadFileName').textContent = '';
+            }
+        });
+
+        // ===== 验证码生成 =====
+        function genCaptcha() {
+            var chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+            var code = '';
+            for (var i = 0; i < 4; i++) { code += chars[Math.floor(Math.random() * chars.length)]; }
+            return code;
+        }
+        var merchantCaptchaCode = genCaptcha();
+        var deliveryCaptchaCode = genCaptcha();
+        document.getElementById('captchaText').textContent = merchantCaptchaCode;
+        document.getElementById('captchaTextDelivery').textContent = deliveryCaptchaCode;
+
+        document.getElementById('captchaText').onclick = function () {
+            merchantCaptchaCode = genCaptcha();
+            this.textContent = merchantCaptchaCode;
+        };
+        document.getElementById('captchaTextDelivery').onclick = function () {
+            deliveryCaptchaCode = genCaptcha();
+            this.textContent = deliveryCaptchaCode;
+        };
+
+        // ===== 11位手机号校验 =====
+        function validPhone(p) {
+            return /^1[3-9]\d{9}$/.test(p);
+        }
+
+        // ===== 提交注册 =====
+        // 按钮已通过 onclick="handleRegister(...)" 绑定，这里不再重复绑定，
+        // 避免一次点击发送两次注册请求。
+
+        function handleRegister(role) {
+            var formData = new FormData();
+            role = role || (document.getElementById('roleMerchant') && document.getElementById('roleMerchant').checked ? 'merchant' : 'delivery');
+            if (role === 'merchant') {
+                // ---- 商家校验 ----
+                var area = document.getElementById('addressArea').value;
+                var address = document.getElementById('merchantAddress').value.trim();
+                var name = document.getElementById('merchantName').value.trim();
+                var category = document.getElementById('merchantCategory').value;
+                var pwd = document.getElementById('merchantPassword').value;
+                var cpwd = document.getElementById('merchantConfirmPassword').value;
+                var phone = document.getElementById('merchantPhone').value.trim();
+                var captcha = document.getElementById('merchantCaptcha').value.trim().toUpperCase();
+                var logo = document.getElementById('merchantLogo').files[0];
+                var bigImg = document.getElementById('merchantImage').files[0];
+
+                if (!address) { alert('请填写详细地址'); return; }
+                if (!name) { alert('请填写商家名称'); return; }
+                if (!pwd || pwd.length < 6) { alert('密码至少6位'); return; }
+                if (pwd !== cpwd) { alert('两次密码不一致'); return; }
+                if (!validPhone(phone)) { alert('请输入正确的11位手机号'); return; }
+                if (captcha !== merchantCaptchaCode) { alert('验证码错误'); return; }
+                if (!logo) { alert('请上传商家Logo'); return; }
+                if (!bigImg) { alert('请上传商家大图'); return; }
+
+                // 组装数据（对应名称）
+                formData.append('roles', 'merchant');
+                formData.append('area', area)
+                formData.append('addressexpend', address);
+                formData.append('merchantname', name);
+                formData.append('category', category);
+                formData.append('password', pwd);
+                formData.append('phone', phone);
+                formData.append('merchantlogo', logo);
+                formData.append('merchantimage', bigImg);
+
+            } else {
+                // ---- 配送员校验 ----
+                var dname = document.getElementById('deliveryName').value.trim();
+                var area2 = document.getElementById('deliveryArea').value;
+                var vehicle = document.getElementById('deliveryVehicle').value;
+                var pwd2 = document.getElementById('deliveryPassword').value;
+                var cpwd2 = document.getElementById('deliveryConfirmPassword').value;
+                var phone2 = document.getElementById('deliveryPhone').value.trim();
+                var captcha2 = document.getElementById('deliveryCaptcha').value.trim().toUpperCase();
+                var avatar = document.getElementById('deliveryImage').files[0];
+
+                if (!dname) { alert('请填写配送员姓名'); return; }
+                if (!pwd2 || pwd2.length < 6) { alert('密码至少6位'); return; }
+                if (pwd2 !== cpwd2) { alert('两次密码不一致'); return; }
+                if (!validPhone(phone2)) { alert('请输入正确的11位手机号'); return; }
+                if (captcha2 !== deliveryCaptchaCode) { alert('验证码错误'); return; }
+                if (!avatar && !selectedAvatar) {
+                    alert('请选择头像（上传图片或选择 Emoji）');
+                    return;
+                }
+
+                // 组装数据（对应名称）
+                formData.append('roles', 'delivery');
+                formData.append('deliveryname', dname);
+                formData.append('deliveryInfo', JSON.stringify({ area: area2, vehicle: vehicle }));
+                formData.append('password', pwd2);
+                formData.append('phone', phone2);
+                // 图片文件单独传
+                if (avatar) {
+                    formData.append('image', avatar);
+                }
+
+                // Emoji 单独传（选了才有）
+                if (selectedAvatar) {
+                    formData.append('avatar_emoji', selectedAvatar);
+                }
+            }
+
+            // 发送到后端 app.py
+            fetch('/register', {
+                method: 'POST',
+                body: formData
+            })
+                .then(function (res) { return res.json(); })
+                .then(function (data) {
+                    if (data.success) {
+                        // 显示生成的 id
+                        document.getElementById('formArea').classList.add('hidden');
+                        document.getElementById('resultArea').style.display = 'block';
+                        document.getElementById('generatedId').textContent = data.user_id;
+                        window._generatedId = data.user_id;
+                    } else {
+                        alert('注册失败：' + (data.message || '未知错误'));
+                    }
+                })
+                .catch(function (err) {
+                    alert('网络错误：' + err);
+            });
+        }
+
+        // ===== 复制ID =====
+        function copyId() {
+            var id = window._generatedId;
+            var ta = document.createElement('textarea');
+            ta.value = id;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            alert('ID已复制：' + id);
+        }
+        document.getElementById('generatedId').addEventListener('click', copyId);
+        document.getElementById('copyBtn').addEventListener('click', copyId);
+
+        // ===== 返回到登录界面 =====
+        document.getElementById('loginBtn').addEventListener('click', function () {
+            window.location.href = 'login'; // 跳转到登录页
+        });
+    </script>
+</body>
+
+</html>

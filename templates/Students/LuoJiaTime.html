@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>珞珈时光</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: #f4f6f7;
+            color: #222;
+            padding-bottom: 68px;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #00b894, #00a383);
+            color: #fff;
+            padding: 14px 16px;
+            position: sticky;
+            top: 0;
+            z-index: 30;
+        }
+
+        .header-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .header a {
+            color: #fff;
+            text-decoration: none;
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        .header .title {
+            font-size: 17px;
+            font-weight: 700;
+        }
+
+        .header .sub {
+            font-size: 11px;
+            opacity: .85;
+            margin-top: 2px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 8px;
+            padding: 10px 14px 0;
+        }
+
+        .tab {
+            flex: 1;
+            border: none;
+            border-radius: 12px;
+            padding: 9px 10px;
+            background: #fff;
+            color: #666;
+            font-size: 13px;
+            font-weight: 700;
+            box-shadow: 0 3px 12px rgba(18, 45, 38, .05);
+        }
+
+        .tab.active {
+            background: #00b894;
+            color: #fff;
+        }
+
+        .view {
+            display: none;
+            padding: 10px 14px 20px;
+        }
+
+        .view.active {
+            display: block;
+        }
+
+        .search-box {
+            background: #fff;
+            border-radius: 12px;
+            padding: 8px 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 16px rgba(18, 45, 38, .05);
+            margin-bottom: 9px;
+        }
+
+        .search-box input {
+            border: none;
+            outline: none;
+            flex: 1;
+            font-size: 14px;
+            background: transparent;
+        }
+
+        .chips {
+            display: flex;
+            gap: 6px;
+            overflow-x: auto;
+            padding-bottom: 4px;
+            margin-bottom: 8px;
+            scrollbar-width: none;
+        }
+
+        .chips::-webkit-scrollbar {
+            display: none;
+        }
+
+        .chip {
+            flex: 0 0 auto;
+            border: none;
+            border-radius: 14px;
+            padding: 6px 10px;
+            background: #fff;
+            color: #666;
+            font-size: 11px;
+            box-shadow: 0 2px 8px rgba(18, 45, 38, .05);
+        }
+
+        .chip.active {
+            background: #e8f7f2;
+            color: #008a6e;
+            font-weight: 700;
+        }
+
+        #map {
+            height: 54vh;
+            min-height: 300px;
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 6px 20px rgba(18, 45, 38, .08);
+        }
+
+        .poi-info {
+            background: #fff;
+            border-radius: 12px;
+            padding: 11px 13px;
+            margin-top: 9px;
+            font-size: 13px;
+            line-height: 1.6;
+            color: #555;
+            box-shadow: 0 4px 16px rgba(18, 45, 38, .05);
+        }
+
+        .poi-info b {
+            color: #222;
+        }
+
+        .timeline-card {
+            background: #fff;
+            border-radius: 14px;
+            padding: 14px;
+            box-shadow: 0 4px 16px rgba(18, 45, 38, .06);
+            margin-bottom: 10px;
+        }
+
+        .timeline-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        .timeline-head h2 {
+            font-size: 15px;
+        }
+
+        .year {
+            color: #00b894;
+            font-size: 22px;
+            font-weight: 800;
+        }
+
+        input[type=range] {
+            width: 100%;
+            accent-color: #00b894;
+        }
+
+        .year-bounds {
+            display: flex;
+            justify-content: space-between;
+            font-size: 10px;
+            color: #aaa;
+            margin-top: 2px;
+        }
+
+        .record {
+            display: flex;
+            gap: 9px;
+            padding: 8px 0;
+            border-bottom: 1px solid #f3f5f5;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        .record:last-child {
+            border-bottom: none;
+        }
+
+        .record .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #00b894;
+            margin-top: 5px;
+            flex: 0 0 auto;
+        }
+
+        .record .yr {
+            color: #00b894;
+            font-weight: 700;
+            flex: 0 0 auto;
+        }
+
+        .building-card {
+            background: #fff;
+            border-radius: 13px;
+            padding: 12px 13px;
+            margin-bottom: 8px;
+            box-shadow: 0 4px 16px rgba(18, 45, 38, .05);
+        }
+
+        .building-card h3 {
+            font-size: 14px;
+            margin-bottom: 3px;
+        }
+
+        .building-card .meta {
+            font-size: 11px;
+            color: #00b894;
+            margin-bottom: 4px;
+        }
+
+        .building-card .desc {
+            font-size: 12px;
+            color: #777;
+            line-height: 1.55;
+        }
+
+        .building-card .tags {
+            margin-top: 5px;
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
+
+        .building-card .tag {
+            font-size: 10px;
+            background: #f1f5f4;
+            color: #777;
+            border-radius: 8px;
+            padding: 2px 7px;
+        }
+
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 60px;
+            background: #fff;
+            border-top: 1px solid #eee;
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            box-shadow: 0 -2px 10px rgba(0, 0, 0, .05);
+            z-index: 40;
+            padding-bottom: env(safe-area-inset-bottom);
+        }
+
+        .nav-item {
+            text-align: center;
+            font-size: 11px;
+            color: #999;
+        }
+
+        .nav-item .nicon {
+            font-size: 22px;
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        .nav-item.active {
+            color: #00b894;
+            font-weight: 600;
+        }
+
+        .loading {
+            color: #aaa;
+            text-align: center;
+            font-size: 13px;
+            padding: 18px 0;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header">
+        <div class="header-row">
+            <a href="/Student">←</a>
+            <div>
+                <div class="title">珞珈时光</div>
+                <div class="sub">武汉大学校园地图 · 建筑与时间轴</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="tabs">
+        <button class="tab active" id="tabMap" onclick="switchView('map')">校园地图</button>
+        <button class="tab" id="tabTimeline" onclick="switchView('timeline')">珞珈时光轴</button>
+    </div>
+
+    <section class="view active" id="viewMap">
+        <div class="search-box">
+            <span>🔍</span>
+            <input id="searchInput" type="search" placeholder="搜索地点，如：老图书馆、18舍" oninput="renderMarkers()">
+        </div>
+        <div class="chips" id="categoryChips"></div>
+        <div id="map"></div>
+        <div class="poi-info" id="poiInfo">点击地图上的标记查看地点信息；灰色体块为 3D 建筑体量示意。</div>
+    </section>
+
+    <section class="view" id="viewTimeline">
+        <div class="timeline-card">
+            <div class="timeline-head">
+                <h2>回到哪一年</h2>
+                <div class="year" id="yearLabel">2026</div>
+            </div>
+            <input id="yearRange" type="range" min="1893" max="2026" value="2026" oninput="renderTimeline()">
+            <div class="year-bounds">
+                <span id="minYear">1893</span>
+                <span id="maxYear">2026</span>
+            </div>
+        </div>
+        <div class="timeline-card">
+            <div class="timeline-head">
+                <h2>时光记录</h2>
+            </div>
+            <div id="recordList"><div class="loading">正在加载…</div></div>
+        </div>
+        <div class="timeline-head" style="margin:4px 2px 8px;">
+            <h2 style="font-size:15px;">经典建筑</h2>
+        </div>
+        <div id="buildingList"></div>
+    </section>
+
+    <nav class="bottom-nav">
+        <div class="nav-item" onclick="location.href='/smartcanteenIndex'"><span class="nicon">🏠</span>首页</div>
+        <div class="nav-item" onclick="location.href='/allmerchants'"><span class="nicon">🏪</span>商家</div>
+        <div class="nav-item" onclick="location.href='/MyMenu'"><span class="nicon">📋</span>订单</div>
+        <div class="nav-item" onclick="location.href='/ShoppingCar'"><span class="nicon">🛒</span>购物车</div>
+        <div class="nav-item active" onclick="location.href='/Student'"><span class="nicon">👤</span>我的</div>
+    </nav>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        var DATA = { pois: [], buildings: [], events: [], categories: {}, timelineMin: 1893, timelineMax: 2026 };
+        var map = null;
+        var buildingLayer = null;
+        var markerLayer = null;
+        var activeCat = 'all';
+        var currentView = 'map';
+
+        // whu-campus-map 的 POI 为 WGS84，高德瓦片为 GCJ-02，需要转换坐标
+        var PI = Math.PI;
+        var A = 6378245.0;
+        var EE = 0.00669342162296594323;
+
+        function outOfChina(lng, lat) {
+            return lng < 72.004 || lng > 137.8347 || lat < 0.8293 || lat > 55.8271;
+        }
+
+        function transformLat(x, y) {
+            var ret = -100.0 + 2.0 * x + 3.0 * y + 0.2 * y * y + 0.1 * x * y + 0.2 * Math.sqrt(Math.abs(x));
+            ret += (20.0 * Math.sin(6.0 * x * PI) + 20.0 * Math.sin(2.0 * x * PI)) * 2.0 / 3.0;
+            ret += (20.0 * Math.sin(y * PI) + 40.0 * Math.sin(y / 3.0 * PI)) * 2.0 / 3.0;
+            ret += (160.0 * Math.sin(y / 12.0 * PI) + 320 * Math.sin(y * PI / 30.0)) * 2.0 / 3.0;
+            return ret;
+        }
+
+        function transformLon(x, y) {
+            var ret = 300.0 + x + 2.0 * y + 0.1 * x * x + 0.1 * x * y + 0.1 * Math.sqrt(Math.abs(x));
+            ret += (20.0 * Math.sin(6.0 * x * PI) + 20.0 * Math.sin(2.0 * x * PI)) * 2.0 / 3.0;
+            ret += (20.0 * Math.sin(x * PI) + 40.0 * Math.sin(x / 3.0 * PI)) * 2.0 / 3.0;
+            ret += (150.0 * Math.sin(x / 12.0 * PI) + 300.0 * Math.sin(x / 30.0 * PI)) * 2.0 / 3.0;
+            return ret;
+        }
+
+        function wgs84ToGcj02(lng, lat) {
+            if (outOfChina(lng, lat)) return [lng, lat];
+            var dLat = transformLat(lng - 105.0, lat - 35.0);
+            var dLon = transformLon(lng - 105.0, lat - 35.0);
+            var radLat = lat / 180.0 * PI;
+            var magic = Math.sin(radLat);
+            magic = 1 - EE * magic * magic;
+            var sqrtMagic = Math.sqrt(magic);
+            dLat = (dLat * 180.0) / ((A * (1 - EE)) / (magic * sqrtMagic) * PI);
+            dLon = (dLon * 180.0) / (A / sqrtMagic * Math.cos(radLat) * PI);
+            return [lng + dLon, lat + dLat];
+        }
+
+        function markerLatLng(p) {
+            var pos = wgs84ToGcj02(p.lon, p.lat);
+            return [pos[1], pos[0]];
+        }
+
+        function esc(text) {
+            return String(text == null ? '' : text)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function switchView(view) {
+            currentView = view;
+            document.getElementById('viewMap').classList.toggle('active', view === 'map');
+            document.getElementById('viewTimeline').classList.toggle('active', view === 'timeline');
+            document.getElementById('tabMap').classList.toggle('active', view === 'map');
+            document.getElementById('tabTimeline').classList.toggle('active', view === 'timeline');
+            if (view === 'map') {
+                setTimeout(function () { if (map) map.invalidateSize(); }, 120);
+            } else if (view === 'timeline') {
+                renderTimeline();
+            }
+        }
+
+        function categoryLabel(key) {
+            var c = DATA.categories[key];
+            return c ? c.label : key;
+        }
+
+        function categoryColor(key) {
+            var c = DATA.categories[key];
+            return c ? c.color : '#00b894';
+        }
+
+        function renderChips() {
+            var box = document.getElementById('categoryChips');
+            var keys = ['all'].concat(Object.keys(DATA.categories));
+            box.innerHTML = keys.map(function (key) {
+                var label = key === 'all' ? '全部' : categoryLabel(key);
+                return '<button class="chip' + (key === activeCat ? ' active' : '') +
+                    '" data-cat="' + esc(key) + '" onclick="setCategory(this)">' + esc(label) + '</button>';
+            }).join('');
+        }
+
+        function setCategory(el) {
+            activeCat = el.getAttribute('data-cat');
+            renderChips();
+            renderMarkers();
+        }
+
+        function visiblePois() {
+            var q = document.getElementById('searchInput').value.trim().toLowerCase();
+            return DATA.pois.filter(function (p) {
+                if (activeCat !== 'all' && p.cat !== activeCat) return false;
+                if (!q) return true;
+                return String(p.name + ' ' + (p.note || '')).toLowerCase().indexOf(q) >= 0;
+            });
+        }
+
+        function renderMarkers() {
+            if (!map || !markerLayer) return;
+            markerLayer.clearLayers();
+            var list = visiblePois();
+            list.forEach(function (p) {
+                if (typeof p.lat !== 'number' || typeof p.lon !== 'number') return;
+                var color = categoryColor(p.cat);
+                var glyph = (DATA.categories[p.cat] && DATA.categories[p.cat].glyph) || '•';
+                var icon = L.divIcon({
+                    className: '',
+                    html: '<div style="width:26px;height:26px;border-radius:50%;background:' + color +
+                        ';color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;' +
+                        'border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.22)">' + glyph + '</div>',
+                    iconSize: [26, 26],
+                    iconAnchor: [13, 13]
+                });
+                var marker = L.marker(markerLatLng(p), { icon: icon }).addTo(markerLayer);
+                marker.on('click', function () { showPoi(p); });
+                marker.bindPopup('<b>' + esc(p.name) + '</b><br><span style="font-size:11px;color:#888;">' +
+                    esc(p.note || categoryLabel(p.cat)) + '</span>');
+            });
+            if (list.length === 1) {
+                map.setView(markerLatLng(list[0]), 17);
+            }
+        }
+
+        function showPoi(p) {
+            var building = DATA.buildings.find(function (b) { return b.name === p.name || b.id === p.id; });
+            var html = '<b>' + esc(p.name) + '</b><br>' +
+                '分类：' + esc(categoryLabel(p.cat)) + '<br>' +
+                (p.note ? '说明：' + esc(p.note) : '');
+            if (building) {
+                html += '<br>年代：' + esc(building.year) + ' 年 · ' + esc(building.style) +
+                    '<br>' + esc(building.description);
+            }
+            document.getElementById('poiInfo').innerHTML = html;
+        }
+
+        function renderTimeline() {
+            var range = document.getElementById('yearRange');
+            var year = parseInt(range.value, 10);
+            document.getElementById('yearLabel').textContent = year;
+            var records = [];
+            DATA.events.forEach(function (e) {
+                if (e.year <= year) records.push({ year: e.year, text: e.label, kind: 'event' });
+            });
+            DATA.buildings.forEach(function (b) {
+                if (b.year <= year) records.push({ year: b.year, text: b.name + ' · ' + (b.style || '建筑'), kind: 'building' });
+            });
+            var seen = {};
+            records = records.filter(function (r) {
+                var key = r.year + '-' + r.text;
+                if (seen[key]) return false;
+                seen[key] = true;
+                return true;
+            }).sort(function (a, b) { return b.year - a.year; }).slice(0, 30);
+
+            document.getElementById('recordList').innerHTML = records.map(function (r) {
+                var color = r.kind === 'event' ? '#D4537E' : '#00b894';
+                return '<div class="record"><span class="dot" style="background:' + color + '"></span>' +
+                    '<span class="yr">' + r.year + '</span><span>' + esc(r.text) + '</span></div>';
+            }).join('') || '<div class="loading">这一年还没有记录</div>';
+        }
+
+        function renderBuildings() {
+            var list = DATA.buildings.slice().sort(function (a, b) { return a.year - b.year; });
+            document.getElementById('buildingList').innerHTML = list.map(function (b) {
+                return '<div class="building-card">' +
+                    '<h3>' + esc(b.name) + '</h3>' +
+                    '<div class="meta">' + esc(b.year) + ' · ' + esc(b.style) + '</div>' +
+                    '<div class="desc">' + esc(b.description) + '</div>' +
+                    '<div class="tags">' + (b.tags || []).map(function (t) {
+                        return '<span class="tag">' + esc(t) + '</span>';
+                    }).join('') + '</div>' +
+                    '</div>';
+            }).join('');
+        }
+
+        function renderBuildingMassing() {
+            if (!buildingLayer) return;
+            buildingLayer.clearLayers();
+            (DATA.model3d || []).forEach(function (b) {
+                if (typeof b.lon !== 'number' || typeof b.lat !== 'number') return;
+                var pos = wgs84ToGcj02(b.lon, b.lat);
+                var lat = b.lat;
+                var dLat = (Number(b.d || 20) / 2) / 111000;
+                var dLon = (Number(b.w || 30) / 2) / (96000 * Math.cos(lat * Math.PI / 180));
+                var corners = [
+                    [pos[1] + dLat, pos[0] - dLon],
+                    [pos[1] + dLat, pos[0] + dLon],
+                    [pos[1] - dLat, pos[0] + dLon],
+                    [pos[1] - dLat, pos[0] - dLon]
+                ];
+                var flat = b.shape === 'flat' || b.shape === 'field';
+                if (!flat) {
+                    var h = Number(b.h || 10);
+                    var offLat = h * 0.0000035;
+                    var offLon = h * 0.0000045;
+                    var shadow = corners.map(function (pt) {
+                        return [pt[0] - offLat, pt[1] + offLon];
+                    });
+                    L.polygon(shadow, {
+                        color: 'transparent', fillColor: '#94a59a',
+                        fillOpacity: 0.28, interactive: false
+                    }).addTo(buildingLayer);
+                }
+                var poly = L.polygon(corners, {
+                    color: flat ? 'transparent' : '#8f9c93',
+                    weight: flat ? 0 : 1,
+                    fillColor: b.color || '#b7c2d8',
+                    fillOpacity: flat ? 0.55 : 0.78
+                }).addTo(buildingLayer);
+                poly.bindTooltip(b.name, { direction: 'top', sticky: true });
+                poly.on('click', function () {
+                    document.getElementById('poiInfo').innerHTML =
+                        '<b>' + esc(b.name) + '</b><br>3D 建筑体量示意 · ' +
+                        (b.area === 'info18' ? '信息学部18舍' : '珞珈广场西侧');
+                });
+            });
+        }
+
+        function initMap() {
+            if (typeof L === 'undefined') {
+                document.getElementById('map').innerHTML =
+                    '<div class="loading" style="padding-top:120px;">地图组件加载失败，请联网后重试</div>';
+                return;
+            }
+            var center = wgs84ToGcj02(114.357, 30.538);
+            map = L.map('map', { zoomControl: true }).setView([center[1], center[0]], 15);
+            L.tileLayer('https://webrd0{s}.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=7&x={x}&y={y}&z={z}', {
+                subdomains: ['1', '2', '3', '4'],
+                maxZoom: 19,
+                attribution: '&copy; 高德地图'
+            }).addTo(map);
+            buildingLayer = L.layerGroup().addTo(map);
+            renderBuildingMassing();
+            markerLayer = L.layerGroup().addTo(map);
+            renderMarkers();
+        }
+
+        fetch('/api/luojiatime/data', { credentials: 'same-origin' })
+            .then(function (r) { return r.json(); })
+            .then(function (res) {
+                if (!res || res.code !== 200) return;
+                DATA = res;
+                document.getElementById('yearRange').min = res.timelineMin;
+                document.getElementById('yearRange').max = res.timelineMax;
+                document.getElementById('yearRange').value = res.timelineMax;
+                document.getElementById('minYear').textContent = res.timelineMin;
+                document.getElementById('maxYear').textContent = res.timelineMax;
+                renderChips();
+                renderBuildings();
+                renderTimeline();
+                initMap();
+            })
+            .catch(function () {
+                document.getElementById('poiInfo').textContent = '珞珈时光数据加载失败，请稍后重试。';
+            });
+    </script>
+</body>
+
+</html>

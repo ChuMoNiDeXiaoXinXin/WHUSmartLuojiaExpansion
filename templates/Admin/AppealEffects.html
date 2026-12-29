@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>执行回写队列</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+        }
+
+        body {
+            background: #f2f4f6;
+            color: #333;
+        }
+
+        .page-header {
+            background: #00b894;
+            color: #fff;
+            padding: 14px 20px;
+            display: flex;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 6;
+        }
+
+        .page-header a {
+            color: #fff;
+            text-decoration: none;
+            font-size: 22px;
+            margin-right: 12px;
+            font-weight: 700;
+        }
+
+        .page-header .page-title {
+            font-size: 17px;
+            font-weight: 600;
+        }
+
+        .page-header .who {
+            margin-left: 10px;
+            font-size: 12px;
+            opacity: .9;
+        }
+
+        .page-header .admin-link {
+            margin-left: auto;
+            margin-right: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #fff;
+            text-decoration: none;
+            padding: 4px 9px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, .16);
+        }
+
+        .wrap {
+            padding: 16px 20px 30px;
+        }
+
+        .stats {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 14px;
+        }
+
+        .stat {
+            background: #fff;
+            border-radius: 10px;
+            padding: 12px 18px;
+            min-width: 120px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, .04);
+        }
+
+        .stat b {
+            display: block;
+            font-size: 20px;
+            color: #00b894;
+        }
+
+        .stat span {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .stat.alert b {
+            color: #e4393c;
+        }
+
+        .filters {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+        }
+
+        .filters select,
+        .filters button {
+            border: 1px solid #e0e0e0;
+            background: #fff;
+            border-radius: 8px;
+            padding: 8px 12px;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .filters button.on {
+            background: #00b894;
+            border-color: #00b894;
+            color: #fff;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #fff;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, .05);
+        }
+
+        th,
+        td {
+            padding: 11px 12px;
+            font-size: 12px;
+            text-align: left;
+            border-bottom: 1px solid #f2f2f2;
+            vertical-align: top;
+        }
+
+        th {
+            background: #fafafa;
+            color: #888;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        td.code {
+            font-family: Consolas, monospace;
+            color: #666;
+            font-size: 11px;
+            word-break: break-all;
+        }
+
+        .act {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 10px;
+            background: #eef2ff;
+            color: #4361ee;
+            font-size: 11px;
+            white-space: nowrap;
+        }
+
+        .st {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 11px;
+        }
+
+        .st.pending {
+            background: #fff6e6;
+            color: #f5a623;
+        }
+
+        .st.done {
+            background: #e8f7f2;
+            color: #00b894;
+        }
+
+        .btn {
+            border: none;
+            border-radius: 7px;
+            padding: 6px 12px;
+            font-size: 12px;
+            cursor: pointer;
+            background: #00b894;
+            color: #fff;
+        }
+
+        .btn:disabled {
+            background: #ddd;
+            cursor: default;
+        }
+
+        .empty {
+            text-align: center;
+            color: #999;
+            font-size: 13px;
+            padding: 50px 0;
+            background: #fff;
+            border-radius: 12px;
+        }
+
+        .hint {
+            font-size: 12px;
+            color: #999;
+            margin-top: 12px;
+            line-height: 1.6;
+        }
+
+        @media (max-width: 720px) {
+            table {
+                display: block;
+                overflow-x: auto;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="page-header">
+        <a href="/adminIndex">←</a>
+        <span class="page-title">申诉执行回写</span>
+        <a class="admin-link" href="/Admin/AppealDesk">申诉处理台</a>
+        <span class="who" id="whoami"></span>
+    </div>
+
+    <div class="wrap">
+        <div class="stats" id="stats"></div>
+
+        <div class="filters">
+            <select id="fStatus" onchange="load()">
+                <option value="">全部状态</option>
+                <option value="pending">待执行</option>
+                <option value="done">已执行</option>
+            </select>
+            <select id="fLine" onchange="load()">
+                <option value="">全部业务线</option>
+            </select>
+            <button onclick="load()">刷新</button>
+        </div>
+
+        <div id="tableBox"></div>
+
+        <div class="hint">
+            撤销 / 变更不会直接修改业务数据，而是写入本队列由业务模块消费。<br>
+            业务侧执行完成后点击「标记已执行」，便于统计结论是否真正落地。
+        </div>
+    </div>
+
+    <script>
+        var RULES = null;
+        var ROWS = [];
+        var SHOW_DONE = '';
+
+        async function api(url, options) {
+            var opt = Object.assign({ credentials: 'same-origin' }, options || {});
+            if (opt.body && typeof opt.body !== 'string') {
+                opt.headers = Object.assign({ 'Content-Type': 'application/json' }, opt.headers || {});
+                opt.body = JSON.stringify(opt.body);
+            }
+            var res = await fetch(url, opt);
+            var data = await res.json().catch(function () { return {}; });
+            if (!res.ok || (data && data.code && data.code !== 200)) {
+                throw new Error((data && (data.msg || data.message)) || ('请求失败（' + res.status + '）'));
+            }
+            return data;
+        }
+
+        function esc(s) {
+            return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+                return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+            });
+        }
+
+        (async function boot() {
+            try {
+                var me = await (await fetch('/api/current_user', { credentials: 'same-origin' })).json();
+                document.getElementById('whoami').textContent = '当前账号：' + (me.user_id || '未登录');
+                if (!me.user_id) { location.href = '/login'; return; }
+            } catch (e) { }
+
+            RULES = (await api('/api/appeal/rules')).data;
+            var line = document.getElementById('fLine');
+            Object.keys(RULES.business_lines).forEach(function (k) {
+                line.innerHTML += '<option value="' + k + '">' + esc(RULES.business_lines[k]) + '</option>';
+            });
+            await load();
+        })();
+
+        async function load() {
+            var qs = [];
+            var status = document.getElementById('fStatus').value;
+            var line = document.getElementById('fLine').value;
+            if (status) qs.push('status=' + encodeURIComponent(status));
+            if (line) qs.push('business_line=' + encodeURIComponent(line));
+
+            try {
+                var data = await api('/api/appeal/effects' + (qs.length ? '?' + qs.join('&') : ''));
+                ROWS = data.data || [];
+            } catch (e) {
+                document.getElementById('tableBox').innerHTML =
+                    '<div class="empty">加载失败：' + esc(e.message) + '</div>';
+                return;
+            }
+            render();
+            loadStats();
+        }
+
+        async function loadStats() {
+            try {
+                var all = (await api('/api/appeal/effects')).data || [];
+                var pending = all.filter(function (x) { return x.status === 'pending'; }).length;
+                document.getElementById('stats').innerHTML =
+                    '<div class="stat"><b>' + all.length + '</b><span>回写动作总数</span></div>' +
+                    '<div class="stat alert"><b>' + pending + '</b><span>待执行</span></div>' +
+                    '<div class="stat"><b>' + (all.length - pending) + '</b><span>已执行</span></div>';
+            } catch (e) { }
+        }
+
+        function render() {
+            var box = document.getElementById('tableBox');
+            if (!ROWS.length) { box.innerHTML = '<div class="empty">队列为空</div>'; return; }
+
+            var h = '<table><thead><tr>' +
+                '<th>动作</th><th>申诉工单</th><th>业务线</th><th>对象</th>' +
+                '<th>参数</th><th>状态</th><th>创建时间</th><th>操作</th>' +
+                '</tr></thead><tbody>';
+
+            ROWS.forEach(function (r) {
+                h += '<tr>' +
+                    '<td><span class="act">' + esc(r.action) + '</span></td>' +
+                    '<td class="code">' + esc(r.appeal_id) + '</td>' +
+                    '<td>' + esc((RULES.business_lines || {})[r.business_line] || r.business_line) + '</td>' +
+                    '<td class="code">' + esc(r.target_type) + '/' + esc(r.target_id) + '</td>' +
+                    '<td class="code">' + esc(JSON.stringify(r.payload)) + '</td>' +
+                    '<td><span class="st ' + esc(r.status) + '">' +
+                    (r.status === 'done' ? '已执行' : '待执行') + '</span></td>' +
+                    '<td class="code">' + esc((r.created_at || '').slice(0, 16)) + '</td>' +
+                    '<td>' + (r.status === 'done'
+                        ? '<span style="color:#bbb;font-size:11px">' + esc(r.executed_by || '') + '</span>'
+                        : '<button class="btn" onclick="markDone(\'' + r.id + '\')">标记已执行</button>') +
+                    '</td></tr>';
+            });
+
+            h += '</tbody></table>';
+            box.innerHTML = h;
+        }
+
+        async function markDone(id) {
+            var note = prompt('执行说明（选填）：', '');
+            if (note === null) return;
+            try {
+                await api('/api/appeal/effects/' + id + '/done',
+                    { method: 'POST', body: { note: note } });
+                await load();
+            } catch (e) { alert(e.message); }
+        }
+    </script>
+</body>
+
+</html>

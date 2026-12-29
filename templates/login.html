@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>登录</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+        }
+
+        body {
+            background: #00b894;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .login-header {
+            color: #fff;
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .login-header .logo {
+            font-size: 48px;
+            margin-bottom: 12px;
+        }
+
+        .login-header h1 {
+            font-size: 26px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .login-header p {
+            font-size: 14px;
+            opacity: .85;
+            margin-top: 6px;
+        }
+
+        .login-card {
+            background: #fff;
+            width: 100%;
+            max-width: 400px;
+            border-radius: 16px;
+            padding: 32px 26px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, .15);
+        }
+
+        .input-group {
+            margin-bottom: 18px;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .input-wrap {
+            display: flex;
+            align-items: center;
+            border: 1px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 0 14px;
+            background: #fafafa;
+            transition: border-color .2s;
+        }
+
+        .input-wrap:focus-within {
+            border-color: #00b894;
+            background: #fff;
+        }
+
+        .input-wrap .in-icon {
+            font-size: 18px;
+            color: #aaa;
+            margin-right: 10px;
+        }
+
+        .input-wrap input {
+            flex: 1;
+            height: 48px;
+            border: none;
+            outline: none;
+            background: transparent;
+            font-size: 15px;
+            color: #333;
+        }
+
+        .toggle-pwd {
+            cursor: pointer;
+            font-size: 13px;
+            color: #00b894;
+            user-select: none;
+            padding: 6px;
+        }
+
+        .tip-msg {
+            font-size: 12px;
+            color: #e4393c;
+            min-height: 18px;
+            margin: 4px 0 14px;
+        }
+
+        .login-btn {
+            width: 100%;
+            height: 48px;
+            border: none;
+            border-radius: 10px;
+            background: #00b894;
+            color: #fff;
+            font-size: 16px;
+            font-weight: 600;
+            letter-spacing: 4px;
+            cursor: pointer;
+            transition: background .2s, transform .1s;
+        }
+
+        .login-btn:active {
+            transform: scale(.98);
+            background: #00a383;
+        }
+
+        .register-link {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 14px;
+            color: #999;
+        }
+
+        .register-link a {
+            color: #00b894;
+            text-decoration: none;
+            font-weight: 600;
+            margin-left: 4px;
+        }
+
+        .back-index {
+            display: block;
+            text-align: center;
+            margin-top: 18px;
+            color: #fff;
+            opacity: .85;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .back-index:hover {
+            opacity: 1;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="login-header">
+        <div class="logo">🍽️</div>
+        <h1>智慧珞珈</h1>
+        <p>欢迎登录智慧珞珈，享受便捷校园生活</p>
+    </div>
+
+    <div class="login-card">
+        <!-- 后端渲染错误信息（若有） -->
+        {% if error %}
+        <div class="tip-msg">{{ error }}</div>
+        {% endif %}
+
+        <form id="loginForm" method="POST" action="/login_submit" onsubmit="return formSubmit()">
+            <div class="input-group">
+                <label>账号</label>
+                <div class="input-wrap">
+                    <span class="in-icon">👤</span>
+                    <input type="text" id="account" name="id" placeholder="请输入4～13位数字账号"
+                        inputmode="numeric" maxlength="13" pattern="[0-9]{4,13}" autocomplete="username">
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label>密码</label>
+                <div class="input-wrap">
+                    <span class="in-icon">🔒</span>
+                    <input type="password" id="password" name="password" placeholder="请输入密码"
+                        autocomplete="current-password">
+                    <span class="toggle-pwd" id="togglePwd">显示</span>
+                </div>
+            </div>
+
+            <div class="tip-msg" id="tipMsg"></div>
+            <button type="submit" class="login-btn">登 录</button>
+        </form>
+
+        <div class="register-link">
+            还没有账号？<a href="register">立即注册</a>
+        </div>
+
+    </div>
+
+    <script>
+        // ===== 密码明文/密文切换 =====
+        document.getElementById('togglePwd').addEventListener('click', function () {
+            var pwd = document.getElementById('password');
+            if (pwd.type === 'password') { pwd.type = 'text'; this.textContent = '隐藏'; }
+            else { pwd.type = 'password'; this.textContent = '显示'; }
+        });
+
+        // ===== 回车触发登录 =====
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') document.getElementById('loginForm').submit();
+        });
+
+        // ===== 异步提交登录 =====
+        function formSubmit(e) {
+            if (e && e.preventDefault) e.preventDefault();
+
+            var tip = document.getElementById('tipMsg');
+            var account = document.getElementById('account').value.trim();
+            var pwd = document.getElementById('password').value;
+
+            if (!account) { tip.textContent = '请输入数字账号'; return false; }
+            if (!/^[0-9]{4,13}$/.test(account)) {
+                tip.textContent = '账号必须为4～13位数字';
+                return false;
+            }
+            if (!pwd) { tip.textContent = '请输入密码'; return false; }
+
+            tip.textContent = '登录中...';
+
+            fetch('/login_submit', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ id: account, password: pwd })
+            })
+                .then(function (res) { return res.json(); })
+                .then(function (data) {
+                    if (data && data.success) {
+                        // ===== 登录成功后与后端 session 保持同一个 id =====
+                        localStorage.setItem('wuhanId', data.id);
+                        sessionStorage.setItem('wuhanId', data.id);
+                        if (Array.isArray(data.roles)) {
+                            localStorage.setItem('canteen_roles', JSON.stringify(data.roles));
+                        }
+                        // ===== 按后端返回的身份跳转 =====
+                        location.href = data.redirect || '/Student';
+                    } else {
+                        tip.textContent = (data && data.message) ? data.message : '账号或密码错误';
+                    }
+                })
+                .catch(function () {
+                    tip.textContent = '网络错误，请重试';
+                });
+
+            return false;
+        }
+    </script>
+    <script src="/static/js/auth.js"></script>
+</body>
+
+</html>

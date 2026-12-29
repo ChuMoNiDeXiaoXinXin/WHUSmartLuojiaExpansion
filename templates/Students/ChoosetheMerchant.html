@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>商家列表</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+        }
+
+        body {
+            background: #f5f5f5;
+            padding-bottom: 80px;
+        }
+
+        .page-header {
+            background: #00b894;
+            color: #fff;
+            padding: 14px 16px;
+            position: sticky;
+            top: 0;
+            z-index: 5;
+            display: flex;
+            align-items: center;
+        }
+
+        .page-header a {
+            color: #fff;
+            text-decoration: none;
+            font-size: 22px;
+            margin-right: 12px;
+            font-weight: 700;
+        }
+
+        .page-header span:last-child {
+            font-size: 17px;
+            font-weight: 600;
+        }
+
+        .merchant-list {
+            background: #fff;
+            margin: 12px 16px;
+            border-radius: 12px;
+        }
+
+        .merchant {
+            display: flex;
+            padding: 14px 16px;
+            border-top: 1px solid #f0f0f0;
+            cursor: pointer;
+            transition: background .15s;
+        }
+
+        .merchant:first-child {
+            border-top: none;
+        }
+
+        .merchant:hover {
+            background: #f7fffd;
+        }
+
+        .m-logo {
+            width: 70px;
+            height: 70px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, #00b894, #5fd4b5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-size: 12px;
+            font-weight: 700;
+            flex-shrink: 0;
+            text-align: center;
+        }
+
+        .merchant:nth-child(2) .m-logo {
+            background: linear-gradient(135deg, #00d2a0, #3be1c0);
+        }
+
+        .merchant:nth-child(3) .m-logo {
+            background: linear-gradient(135deg, #0abf62, #3fd68e);
+        }
+
+        .merchant:nth-child(4) .m-logo {
+            background: linear-gradient(135deg, #00c2a8, #4dd8c6);
+        }
+
+        .merchant:nth-child(5) .m-logo {
+            background: linear-gradient(135deg, #10a881, #3fd6b0);
+        }
+
+        .merchant:nth-child(6) .m-logo {
+            background: linear-gradient(135deg, #7bbf3a, #9fd68e);
+        }
+
+        .m-info {
+            margin-left: 12px;
+            flex: 1;
+        }
+
+        .m-merchantname {
+            font-size: 15px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .m-tags {
+            margin-top: 3px;
+        }
+
+        .m-tags span {
+            font-size: 11px;
+            color: #fff;
+            background: #00b894;
+            padding: 1px 6px;
+            border-radius: 3px;
+            margin-right: 4px;
+        }
+
+        .m-meta {
+            display: flex;
+            align-items: center;
+            font-size: 12px;
+            color: #888;
+            margin-top: 6px;
+        }
+
+        .m-meta .rate {
+            color: #00b894;
+            font-weight: 600;
+            font-size: 13px;
+            margin-right: 6px;
+        }
+
+        .m-meta .divider {
+            margin: 0 6px;
+            color: #ddd;
+        }
+
+        .m-bottom {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: #888;
+            margin-top: 6px;
+        }
+
+        .m-arrow {
+            color: #ccc;
+            font-size: 16px;
+            align-self: center;
+        }
+
+        .empty-info {
+            text-align: center;
+            color: #999;
+            padding: 60px 0;
+        }
+
+        /* 底部导航 */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 60px;
+            background: #fff;
+            border-top: 1px solid #eee;
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            box-shadow: 0 -2px 10px rgba(0, 0, 0, .05);
+            z-index: 10;
+        }
+
+        .nav-item {
+            text-align: center;
+            font-size: 11px;
+            color: #999;
+            cursor: pointer;
+        }
+
+        .nav-item .nicon {
+            font-size: 22px;
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        .nav-item.active {
+            color: #00b894;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="page-header">
+        <a class="back" href="javascript:history.back()">←</a>
+        <span id="pageTitle">商家列表</span>
+    </div>
+
+    <div id="merchantList"></div>
+
+    <!-- 底部导航 -->
+    <div class="bottom-nav">
+        <div class="nav-item" onclick="location.href='/smartcanteenIndex'"><span class="nicon">🏠</span>首页</div>
+        <div class="nav-item" onclick="location.href='/allmerchants'"><span class="nicon">🏪</span>商家</div>
+        <div class="nav-item" onclick="location.href='/MyMenu'"><span class="nicon">📋</span>订单</div>
+        <div class="nav-item" onclick="location.href='/ShoppingCar'">
+            <span class="nicon">🛒<span id="cartBadge"
+                style="display:none;position:absolute;margin-left:-10px;margin-top:-5px;background:#e4393c;color:#fff;border-radius:50%;font-size:10px;width:16px;height:16px;line-height:16px;text-align:center;"></span></span>
+            购物车
+        </div>
+        <div class="nav-item" onclick="location.href='/Student'"><span class="nicon">👤</span>我的</div>
+    </div>
+
+    <script>
+        //以下的两个值为jinja2的模板，如有报错，请忽略。
+        const rawMerchants = {{ merchants | tojson }};
+        const merchants = rawMerchants.map(m => ({
+            merchantname: m.merchantname,   // 前端 name，取自后端 merchantname
+            id: m.id,
+            rate: m.rate,           // 评分
+            sales: m.sales,         // 月销售量
+            time: m.time,           // 配送时长
+            from: m.from,           // 起送价
+            loc: m.address,         // 前端 loc（地址），取自后端 address
+            tags: m.tags            // 标签
+        }));
+
+        function goMenu(merchantId) {
+            window.location.href = '/menu/' + merchantId;   // merchantId 取自该商家的 id 字段
+        }
+
+        function render() {
+            const list = merchants;
+            const box = document.getElementById('merchantList');
+            if (list.length === 0) {
+                box.innerHTML = '<div class="empty-info">该分类暂无商家，敬请期待～</div>';
+                return;
+            }
+            let html = '<div class="merchant-list">';
+            list.forEach(m => {
+                html += `
+                    <div class="merchant" onclick="goMenu('${m.id}')">
+                    <div class="m-logo">${m.merchantname}</div>
+                    <div class="m-info">
+                        <div class="m-merchantname">${m.merchantname}</div>
+                        <div class="m-tags">${m.tags.map(t => `<span>${t}</span>`).join('')}</div>
+                        <div class="m-meta"><span class="rate">★ ${m.rate}</span>月售 ${m.sales}<span class="divider">|</span>${m.time}</div>
+                        <div class="m-bottom"><span>${m.from}</span><span>${m.loc}</span></div>
+                    </div>
+                    <span class="m-arrow">›</span>
+                </div>`;
+            });
+            html += '</div>';
+            box.innerHTML = html;
+        }
+        render();
+
+        //goCart：跳转到第一个有货商家的点单页
+        function goCart() {
+            fetch('/cart/api/list', { credentials: 'same-origin' })
+                .then(r => r.json())
+                .then(res => {
+                    const carts = (res.data || []).filter(c => c && c.items && Object.keys(c.items).length > 0);
+                    if (carts.length === 0) {
+                        alert('购物车是空的，先去点单吧～');
+                        return;
+                    }
+                    // 跳转到第一个商家（柜主家对柜主家）
+                    const first = carts[0];
+                    window.location.href = 'choose.html?store=' + encodeURIComponent(first.merchantid);
+                })
+                .catch(() => alert('加载购物车失败，请稍后再试'));
+        }
+
+        // 页面加载时更新购物车角标（跨所有商家的总件数）
+        function updateBadge() {
+            fetch('/cart/api/list', { credentials: 'same-origin' })
+                .then(r => r.json())
+                .then(res => {
+                    const carts = res.data || [];
+                    let total = 0;
+                    carts.forEach(c => {
+                        if (c && c.items) {
+                            Object.values(c.items).forEach(i => total += (i.qty || 0));
+                        }
+                    });
+                    const badge = document.getElementById('cartBadge');
+                    if (total > 0) {
+                        badge.style.display = 'inline-block';
+                        badge.textContent = total > 99 ? '99+' : total;
+                    } else {
+                        badge.style.display = 'none';
+                    }
+                })
+                .catch(() => {
+                    const badge = document.getElementById('cartBadge');
+                    if (badge) badge.style.display = 'none';
+                });
+        }
+        updateBadge();
+    </script>
+    <script src="/static/js/message-badge.js"></script>
+</body>
+
+</html>

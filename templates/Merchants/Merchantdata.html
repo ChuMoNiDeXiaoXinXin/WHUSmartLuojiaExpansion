@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>数据报表</title>
+    <style>
+        :root {
+            --primary: #07c160;
+            --primary-dark: #06ad56;
+            --primary-light: #e6f8ee;
+            --orange: #ff9430;
+            --red: #fa5151;
+            --blue: #4a8cff;
+            --purple: #8b5cf6;
+            --gray-bg: #f6f7f9;
+            --text-main: #222;
+            --text-sub: #999;
+            --text-light: #bbb;
+            --card-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            min-height: 100%;
+            font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+            background: var(--gray-bg);
+            color: var(--text-main);
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .header {
+            background: var(--primary);
+            padding: 14px 16px;
+            padding-top: calc(14px + env(safe-area-inset-top));
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .header .back {
+            color: #fff;
+            text-decoration: none;
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        .header .title {
+            flex: 1;
+            font-size: 17px;
+            font-weight: 700;
+        }
+
+        .header .refresh {
+            border: 1px solid rgba(255, 255, 255, .65);
+            background: rgba(255, 255, 255, .15);
+            color: #fff;
+            font-size: 13px;
+            padding: 6px 12px;
+            border-radius: 16px;
+            cursor: pointer;
+        }
+
+        .page-wrap {
+            padding: 12px 16px 30px;
+        }
+
+        .section-title {
+            font-size: 15px;
+            font-weight: 700;
+            margin: 14px 2px 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .section-title .sub {
+            font-size: 12px;
+            font-weight: 400;
+            color: var(--text-sub);
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        .summary-card {
+            background: #fff;
+            border-radius: 14px;
+            padding: 14px;
+            box-shadow: var(--card-shadow);
+        }
+
+        .summary-card .label {
+            font-size: 12px;
+            color: var(--text-sub);
+            margin-bottom: 6px;
+        }
+
+        .summary-card .value {
+            font-size: 22px;
+            font-weight: 800;
+        }
+
+        .value.green {
+            color: var(--primary);
+        }
+
+        .value.orange {
+            color: var(--orange);
+        }
+
+        .value.red {
+            color: var(--red);
+        }
+
+        .value.blue {
+            color: var(--blue);
+        }
+
+        .value.purple {
+            color: var(--purple);
+        }
+
+        .mini-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .mini-stat {
+            background: #fff;
+            border-radius: 12px;
+            padding: 12px 8px;
+            text-align: center;
+            box-shadow: var(--card-shadow);
+        }
+
+        .mini-stat .value {
+            font-size: 17px;
+            font-weight: 700;
+            margin-bottom: 2px;
+        }
+
+        .mini-stat .label {
+            font-size: 11px;
+            color: var(--text-sub);
+        }
+
+        .chart-card {
+            background: #fff;
+            border-radius: 14px;
+            box-shadow: var(--card-shadow);
+            padding: 16px 12px 10px;
+        }
+
+        .chart {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 6px;
+            height: 150px;
+        }
+
+        .chart .col {
+            flex: 1;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .chart .bar-wrap {
+            width: 100%;
+            height: 118px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+        }
+
+        .chart .bar {
+            width: 60%;
+            min-height: 2px;
+            border-radius: 6px 6px 0 0;
+            background: linear-gradient(180deg, #34d399, var(--primary));
+            transition: height .3s ease;
+        }
+
+        .chart .col.today .bar {
+            background: linear-gradient(180deg, #ffb86b, var(--orange));
+        }
+
+        .chart .bar-value {
+            font-size: 10px;
+            color: var(--text-sub);
+            height: 14px;
+        }
+
+        .chart .bar-label {
+            font-size: 10px;
+            color: var(--text-light);
+        }
+
+        .list-card {
+            background: #fff;
+            border-radius: 14px;
+            box-shadow: var(--card-shadow);
+            overflow: hidden;
+        }
+
+        .rank-row,
+        .status-row {
+            display: flex;
+            align-items: center;
+            padding: 12px 14px;
+            border-bottom: 1px solid #f5f5f5;
+            font-size: 14px;
+        }
+
+        .rank-row:last-child,
+        .status-row:last-child {
+            border-bottom: none;
+        }
+
+        .rank-no {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #f2f3f5;
+            color: var(--text-sub);
+            font-size: 12px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 10px;
+            flex-shrink: 0;
+        }
+
+        .rank-no.top {
+            background: #fff5e6;
+            color: var(--orange);
+        }
+
+        .rank-name {
+            flex: 1;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .rank-qty {
+            color: var(--text-sub);
+            font-size: 12px;
+            margin-right: 10px;
+        }
+
+        .rank-amount {
+            color: var(--orange);
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .status-name {
+            flex: 1;
+        }
+
+        .status-count {
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .empty-tip {
+            text-align: center;
+            color: var(--text-light);
+            font-size: 13px;
+            padding: 28px 0;
+        }
+
+        .toast {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.75);
+            color: #fff;
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-size: 14px;
+            z-index: 1000;
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header">
+        <a class="back" href="/Merchant">←</a>
+        <span class="title">数据报表</span>
+        <button class="refresh" onclick="loadReport()">刷新</button>
+    </div>
+
+    <div class="page-wrap">
+        <div class="section-title">
+            <span>今日经营</span>
+            <span class="sub" id="shopName"></span>
+        </div>
+        <div class="summary-grid">
+            <div class="summary-card">
+                <div class="label">今日订单</div>
+                <div class="value green" id="todayOrders">0</div>
+            </div>
+            <div class="summary-card">
+                <div class="label">今日营业额</div>
+                <div class="value orange">¥<span id="todayRevenue">0.00</span></div>
+            </div>
+            <div class="summary-card">
+                <div class="label">待处理订单</div>
+                <div class="value red" id="pendingOrders">0</div>
+            </div>
+            <div class="summary-card">
+                <div class="label">账户余额</div>
+                <div class="value blue">¥<span id="balance">0.00</span></div>
+            </div>
+        </div>
+
+        <div class="mini-stats">
+            <div class="mini-stat">
+                <div class="value" id="totalOrders">0</div>
+                <div class="label">累计订单</div>
+            </div>
+            <div class="mini-stat">
+                <div class="value" id="monthRevenue">¥0.00</div>
+                <div class="label">本月营业额</div>
+            </div>
+            <div class="mini-stat">
+                <div class="value" id="avgOrder">¥0.00</div>
+                <div class="label">平均客单价</div>
+            </div>
+        </div>
+
+        <div class="section-title">
+            <span>近 7 天营业额</span>
+            <span class="sub" id="weekTotal">合计 ¥0.00</span>
+        </div>
+        <div class="chart-card">
+            <div class="chart" id="chart"></div>
+        </div>
+
+        <div class="section-title">
+            <span>热销菜品 Top 5</span>
+            <span class="sub">按下单数量</span>
+        </div>
+        <div class="list-card" id="topItems"></div>
+
+        <div class="section-title">
+            <span>订单状态分布</span>
+            <span class="sub">累计订单</span>
+        </div>
+        <div class="list-card" id="statusList"></div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        (function () {
+            try {
+                var serverRoles = {{ canteen_roles | tojson | safe }} || [];
+                if (Array.isArray(serverRoles)) {
+                    localStorage.setItem('canteen_roles', JSON.stringify(serverRoles));
+                }
+            } catch (e) { }
+            try {
+                var uid = {{ user_id | tojson | safe }};
+                if (uid) localStorage.setItem('merchant_id', uid);
+            } catch (e) { }
+        })();
+
+        function showToast(msg) {
+            var t = document.getElementById('toast');
+            t.textContent = msg;
+            t.style.display = 'block';
+            clearTimeout(showToast._timer);
+            showToast._timer = setTimeout(function () { t.style.display = 'none'; }, 1600);
+        }
+
+        function money(n) {
+            return Number(n || 0).toFixed(2);
+        }
+
+        function loadReport() {
+            fetch('/api/merchant/report', { credentials: 'same-origin' })
+                .then(function (r) { return r.json(); })
+                .then(function (res) {
+                    if (!res || res.code !== 200) {
+                        showToast((res && res.msg) || '报表加载失败');
+                        return;
+                    }
+                    render(res);
+                })
+                .catch(function () { showToast('网络错误，报表加载失败'); });
+        }
+
+        function render(res) {
+            var s = res.summary || {};
+            document.getElementById('shopName').textContent = res.shop_name || '';
+            document.getElementById('todayOrders').textContent = s.today_orders || 0;
+            document.getElementById('todayRevenue').textContent = money(s.today_revenue);
+            document.getElementById('pendingOrders').textContent = s.pending || 0;
+            document.getElementById('balance').textContent = money(res.balance);
+            document.getElementById('totalOrders').textContent = s.total_orders || 0;
+            document.getElementById('monthRevenue').textContent = '¥' + money(s.month_revenue);
+            document.getElementById('avgOrder').textContent = '¥' + money(s.avg_order);
+
+            renderChart(res.days || [], Number(res.max_revenue || 1));
+            renderTopItems(res.top_items || []);
+            renderStatuses(res.status_counts || []);
+        }
+
+        function renderChart(days, maxRevenue) {
+            var box = document.getElementById('chart');
+            var weekTotal = 0;
+            var todayStr = new Date().toISOString().slice(0, 10);
+
+            box.innerHTML = days.map(function (d) {
+                weekTotal += Number(d.revenue || 0);
+                var height = maxRevenue > 0 ? Math.max((Number(d.revenue || 0) / maxRevenue) * 100, 2) : 2;
+                var isToday = d.date === todayStr;
+                return '' +
+                    '<div class="col' + (isToday ? ' today' : '') + '">' +
+                    '<div class="bar-value">' + (d.revenue > 0 ? '¥' + Number(d.revenue).toFixed(0) : '') + '</div>' +
+                    '<div class="bar-wrap"><div class="bar" style="height:' + height + '%"></div></div>' +
+                    '<div class="bar-label">' + d.label + '</div>' +
+                    '</div>';
+            }).join('');
+
+            document.getElementById('weekTotal').textContent = '合计 ¥' + weekTotal.toFixed(2);
+        }
+
+        function renderTopItems(items) {
+            var box = document.getElementById('topItems');
+            if (!items.length) {
+                box.innerHTML = '<div class="empty-tip">暂无销售数据</div>';
+                return;
+            }
+            box.innerHTML = items.map(function (it, i) {
+                return '' +
+                    '<div class="rank-row">' +
+                    '<div class="rank-no' + (i < 3 ? ' top' : '') + '">' + (i + 1) + '</div>' +
+                    '<div class="rank-name">' + escapeHtml(it.name) + '</div>' +
+                    '<div class="rank-qty">×' + Number(it.qty || 0) + '</div>' +
+                    '<div class="rank-amount">¥' + money(it.amount) + '</div>' +
+                    '</div>';
+            }).join('');
+        }
+
+        function renderStatuses(statuses) {
+            var box = document.getElementById('statusList');
+            if (!statuses.length) {
+                box.innerHTML = '<div class="empty-tip">暂无订单</div>';
+                return;
+            }
+            box.innerHTML = statuses.map(function (s) {
+                return '' +
+                    '<div class="status-row">' +
+                    '<div class="status-name">' + escapeHtml(s.status) + '</div>' +
+                    '<div class="status-count">' + Number(s.count || 0) + ' 单</div>' +
+                    '</div>';
+            }).join('');
+        }
+
+        function escapeHtml(text) {
+            var div = document.createElement('div');
+            div.textContent = text == null ? '' : String(text);
+            return div.innerHTML;
+        }
+
+        loadReport();
+    </script>
+    <script src="/static/js/auth.js"></script>
+</body>
+
+</html>

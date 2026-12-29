@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>管理员工作台</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+        }
+
+        body {
+            background: #f4f6f7;
+            color: #222;
+            padding-bottom: 30px;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #00b894, #00a383);
+            color: #fff;
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .header a {
+            color: #fff;
+            text-decoration: none;
+            font-size: 22px;
+        }
+
+        .header h1 {
+            font-size: 17px;
+        }
+
+        .page {
+            padding: 14px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .stat-card {
+            background: #fff;
+            border-radius: 12px;
+            padding: 12px 8px;
+            text-align: center;
+            box-shadow: 0 4px 16px rgba(18, 45, 38, .05);
+        }
+
+        .stat-card b {
+            display: block;
+            font-size: 20px;
+            color: #00b894;
+            margin-bottom: 3px;
+        }
+
+        .stat-card span {
+            font-size: 11px;
+            color: #999;
+        }
+
+        .card {
+            background: #fff;
+            border-radius: 14px;
+            padding: 14px;
+            margin-bottom: 12px;
+            box-shadow: 0 4px 16px rgba(18, 45, 38, .06);
+        }
+
+        .card h2 {
+            font-size: 15px;
+            margin-bottom: 10px;
+        }
+
+        .links {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+        }
+
+        .link {
+            background: #f6f9f8;
+            border-radius: 10px;
+            padding: 11px;
+            font-size: 13px;
+            color: #333;
+            text-decoration: none;
+        }
+
+        .link span {
+            display: block;
+            font-size: 10px;
+            color: #999;
+            margin-top: 3px;
+        }
+
+        .row {
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 8px 0;
+            border-bottom: 1px solid #f3f5f5;
+            font-size: 12px;
+        }
+
+        .row:last-child {
+            border-bottom: none;
+        }
+
+        .muted {
+            color: #999;
+        }
+
+        .tag {
+            display: inline-block;
+            border-radius: 7px;
+            padding: 2px 6px;
+            background: #e8f7f2;
+            color: #008a6e;
+            font-size: 10px;
+        }
+
+        .tag.off {
+            background: #f0f0f0;
+            color: #888;
+        }
+
+        .tag.warn {
+            background: #fff3e6;
+            color: #d97800;
+        }
+
+        .scroll {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .empty {
+            color: #bbb;
+            font-size: 12px;
+            padding: 12px 0;
+            text-align: center;
+        }
+
+        .toast {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, .76);
+            color: #fff;
+            padding: 10px 18px;
+            border-radius: 9px;
+            font-size: 14px;
+            display: none;
+            z-index: 100;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header">
+        <h1>管理员工作台</h1>
+    </div>
+
+    <div class="page">
+        <div class="card" id="weatherCard" style="display:none;">
+            <h2>当前天气</h2>
+            <div id="weatherBox"></div>
+        </div>
+
+        <div class="card" id="weatherMsgCard" style="display:none;">
+            <h2>天气待确认消息</h2>
+            <div class="scroll" id="weatherMsgs"></div>
+        </div>
+
+        <div class="stats" id="stats"></div>
+
+        <div class="card">
+            <h2>管理入口</h2>
+            <div class="links">
+                <a class="link" href="/Admin/AppealDesk">申诉处理台<span>查看和复核申诉</span></a>
+                <a class="link" href="/Admin/AppealEffects">申诉执行回写<span>执行结果与差额</span></a>
+                <a class="link" href="/Admin/DeliveryWeather">配送天气确认<span>天气抓取与二次确认</span></a>
+                <a class="link" href="/allmerchants">全部商家<span>查看商家列表</span></a>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>其他身份入口</h2>
+            <div class="links">
+                {% if 'student' in (all_roles or []) %}
+                <a class="link" href="javascript:void(0)" onclick="switchRole('student','/smartcanteenIndex')">学生端<span>点餐 / 订单 / 地址</span></a>
+                {% endif %}
+                {% if 'merchant' in (all_roles or []) %}
+                <a class="link" href="javascript:void(0)" onclick="switchRole('merchant','/MerchantIndex2')">闲置物品商家端<span>商家实际主页</span></a>
+                {% endif %}
+                {% if 'delivery' in (all_roles or []) %}
+                <a class="link" href="javascript:void(0)" onclick="switchRole('delivery','/deliveryIndex')">配送端<span>接单 / 配送</span></a>
+                {% endif %}
+            </div>
+            {% if not ('student' in (all_roles or []) or 'merchant' in (all_roles or []) or 'delivery' in (all_roles or [])) %}
+            <div class="empty">当前账号只有管理员身份</div>
+            {% endif %}
+        </div>
+
+        <div class="card">
+            <h2>配送员状态</h2>
+            <div class="scroll" id="riders"></div>
+        </div>
+
+        <div class="card">
+            <h2>最近订单</h2>
+            <div class="scroll" id="orders"></div>
+        </div>
+
+        <div class="card">
+            <h2>调度概况</h2>
+            <div id="dispatch"></div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        function $(id) { return document.getElementById(id); }
+
+        function esc(text) {
+            return String(text == null ? '' : text)
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function showToast(msg) {
+            var t = $('toast');
+            t.textContent = msg;
+            t.style.display = 'block';
+            clearTimeout(showToast._timer);
+            showToast._timer = setTimeout(function () { t.style.display = 'none'; }, 1600);
+        }
+
+        function statsCard(value, label) {
+            return '<div class="stat-card"><b>' + esc(value) + '</b><span>' + esc(label) + '</span></div>';
+        }
+
+        function loadStats() {
+            fetch('/api/admin/stats', { credentials: 'same-origin' })
+                .then(function (r) { return r.json(); })
+                .then(function (res) {
+                    if (!res || res.code !== 200) {
+                        showToast((res && res.msg) || '统计加载失败');
+                        return;
+                    }
+                    var d = res.data || {};
+                    $('stats').innerHTML =
+                        statsCard(d.users, '用户总数') +
+                        statsCard(d.students, '学生') +
+                        statsCard(d.merchants, '商家') +
+                        statsCard(d.riders, '配送员') +
+                        statsCard(d.orders, '普通订单') +
+                        statsCard(d.secondhandOrders, '闲置订单') +
+                        statsCard(d.onlineRiders, '在线配送员') +
+                        statsCard(d.messages, '消息') +
+                        statsCard(d.appeals, '申诉');
+                })
+                .catch(function () { showToast('网络错误，统计加载失败'); });
+        }
+
+        function loadRiders() {
+            fetch('/api/admin/riders', { credentials: 'same-origin' })
+                .then(function (r) { return r.json(); })
+                .then(function (res) {
+                    var list = (res && res.data) || [];
+                    if (!list.length) {
+                        $('riders').innerHTML = '<div class="empty">暂无配送员</div>';
+                        return;
+                    }
+                    $('riders').innerHTML = list.map(function (r) {
+                        return '<div class="row">' +
+                            '<span><b>' + esc(r.name || r.id) + '</b><br><span class="muted">' +
+                            esc(r.area || '') + ' · ' + esc(r.vehicle || '') + '</span></span>' +
+                            '<span class="tag ' + (r.online ? '' : 'off') + '">' +
+                            (r.online ? '在线' : '休息') + ' · ' + esc(r.status || '') + '</span>' +
+                            '</div>';
+                    }).join('');
+                })
+                .catch(function () { $('riders').innerHTML = '<div class="empty">配送员加载失败</div>'; });
+        }
+
+        function loadOrders() {
+            fetch('/api/admin/orders', { credentials: 'same-origin' })
+                .then(function (r) { return r.json(); })
+                .then(function (res) {
+                    var list = (res && res.data) || [];
+                    if (!list.length) {
+                        $('orders').innerHTML = '<div class="empty">暂无订单</div>';
+                        return;
+                    }
+                    $('orders').innerHTML = list.slice(0, 20).map(function (o) {
+                        return '<div class="row">' +
+                            '<span><b>' + esc(o.orderId) + '</b><br><span class="muted">' +
+                            esc(o.type) + ' · ' + esc(o.merchant || '') + '</span></span>' +
+                            '<span>¥' + Number(o.value || 0).toFixed(2) + '<br>' +
+                            '<span class="tag">' + esc(o.status || '') + '</span></span>' +
+                            '</div>';
+                    }).join('');
+                })
+                .catch(function () { $('orders').innerHTML = '<div class="empty">订单加载失败</div>'; });
+        }
+
+        function loadDispatch() {
+            fetch('/api/admin/dispatch', { credentials: 'same-origin' })
+                .then(function (r) { return r.json(); })
+                .then(function (res) {
+                    var d = (res && res.data) || {};
+                    var assignments = d.assignments || [];
+                    var unassigned = d.unassigned || [];
+                    var routes = d.routes || {};
+                    var activeRoutes = Object.keys(routes).filter(function (id) {
+                        return (routes[id].orders || []).length > 0;
+                    }).length;
+                    $('dispatch').innerHTML =
+                        '<div class="row"><span>高峰时段</span><span>' + (d.peak ? '是' : '否') + '</span></div>' +
+                        '<div class="row"><span>待派订单</span><span>' + assignments.length + '</span></div>' +
+                        '<div class="row"><span>未分配</span><span>' + unassigned.length + '</span></div>' +
+                        '<div class="row"><span>有路线配送员</span><span>' + activeRoutes + '</span></div>';
+                })
+                .catch(function () { $('dispatch').innerHTML = '<div class="empty">调度概况加载失败</div>'; });
+        }
+
+        function switchRole(role, target) {
+            fetch('/api/switch_role', {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ role: role })
+            })
+                .then(function (r) { return r.json(); })
+                .then(function (data) {
+                    if (!data || !data.success) {
+                        showToast((data && data.message) || '切换身份失败');
+                        return;
+                    }
+                    try {
+                        localStorage.setItem('canteen_roles', JSON.stringify(data.roles || []));
+                    } catch (e) { }
+                    location.href = data.redirect || target;
+                })
+                .catch(function () { showToast('网络错误，切换身份失败'); });
+        }
+
+        function loadWeather() {
+            fetch('/api/weather/summary', { credentials: 'same-origin' })
+                .then(function (r) { return r.json(); })
+                .then(function (res) {
+                    if (!res || res.code !== 200) return;
+                    var w = res.data || {};
+                    var parts = [];
+                    if (w.condition) parts.push(w.condition);
+                    if (w.temperature != null) parts.push('温度 ' + w.temperature + '℃');
+                    if (w.apparentTemperature != null) parts.push('体感 ' + w.apparentTemperature + '℃');
+                    if (w.rainLevel) parts.push('降雨 ' + w.rainLevel);
+                    if (w.windLevel) parts.push('风力 ' + w.windLevel + ' 级');
+                    if (Number(w.extraMinutes || 0) > 0) parts.push('加时 ' + w.extraMinutes + ' 分钟');
+                    if (Number(w.subsidy || 0) > 0) parts.push('补贴 ¥' + Number(w.subsidy).toFixed(2));
+                    if (w.blockOrders) parts.push('⚠ ' + (w.extremeReason || '极端天气') + '，已暂停下单');
+                    if (!parts.length) return;
+                    $('weatherBox').innerHTML = '<div class="row"><span>实况</span><span>' +
+                        esc(parts.join(' · ')) + '</span></div>' +
+                        '<div class="row"><span>抓取一致率</span><span>' +
+                        Math.round(Number(w.ratio || 0) * 100) + '%</span></div>' +
+                        '<div class="row"><span>待确认</span><span>' +
+                        esc((res.confirmations || 0) + ' / ' + (res.required || 4) + ' 位管理员') +
+                        '</span></div>';
+                    $('weatherCard').style.display = 'block';
+                })
+                .catch(function () { });
+        }
+
+        function loadWeatherMessages() {
+            fetch('/api/admin/weather/messages', { credentials: 'same-origin' })
+                .then(function (r) { return r.json(); })
+                .then(function (res) {
+                    var list = (res && res.data) || [];
+                    if (!list.length) return;
+                    $('weatherMsgs').innerHTML = list.map(function (m) {
+                        return '<div class="row"><span><b>' + esc(m.title) + '</b><br>' +
+                            '<span class="muted">' + esc(m.content) + '</span></span>' +
+                            '<span class="tag warn">' + esc((m.time || '').slice(11, 16)) + '</span></div>';
+                    }).join('');
+                    $('weatherMsgCard').style.display = 'block';
+                })
+                .catch(function () { });
+        }
+
+        loadStats();
+        loadRiders();
+        loadOrders();
+        loadDispatch();
+        loadWeather();
+        loadWeatherMessages();
+    </script>
+</body>
+
+</html>

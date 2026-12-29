@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>闲置订单消息</title>
+    <link rel="stylesheet" href="/static/css/send-message.css">
+</head>
+
+<body>
+    <div class="page-header">
+        <a href="/Merchant2">←</a>
+        <span class="title">闲置订单消息</span>
+    </div>
+
+    <div class="page">
+        <div class="order-picker">
+            <label>选择闲置订单</label>
+            <select id="orderSelect"></select>
+        </div>
+
+        <div class="chat-card">
+            <div class="chat-head" id="chatTitle">闲置订单消息</div>
+            <div class="chat-list" id="chatList">
+                <div class="chat-empty">正在加载…</div>
+            </div>
+            <div class="send-box">
+                <textarea id="msgInput" maxlength="500" placeholder="输入要发送给买家的消息"></textarea>
+                <button class="send-btn" id="sendBtn">发送</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        window.SEND_MESSAGE_CONFIG = { role: 'merchant', scope: 'secondhand' };
+    </script>
+    <script src="/static/js/send-message.js"></script>
+    <script src="/static/js/auth.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,1565 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>配送员工作台</title>
+    <style>
+        :root {
+            --primary: #00b894;
+            --primary-dark: #00997f;
+            --green-soft: #e8f7f2;
+            --orange: #ff8a00;
+            --orange-soft: #fff3e6;
+            --red: #e4393c;
+            --blue: #4a8cff;
+            --purple: #7b5cff;
+            --gray-bg: #f4f6f7;
+            --text-main: #222;
+            --text-sub: #888;
+            --text-light: #bbb;
+            --card-shadow: 0 4px 16px rgba(18, 45, 38, .06);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: var(--gray-bg);
+            color: var(--text-main);
+            padding-bottom: 78px;
+        }
+
+        /* ===== 顶部配送员信息 ===== */
+        .topbar {
+            background: linear-gradient(135deg, #00b894, #00a383);
+            color: #fff;
+            padding: 16px 16px 44px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            border-radius: 0 0 22px 22px;
+        }
+
+        .courier {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+        }
+
+        .courier .avatar {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, .25);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            overflow: hidden;
+            flex-shrink: 0;
+            border: 2px solid rgba(255, 255, 255, .45);
+        }
+
+        .courier .avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: none;
+        }
+
+        .courier .name {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 3px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .courier .sub {
+            font-size: 12px;
+            opacity: .9;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .courier .sub::before {
+            content: "";
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #b8ffe9;
+            animation: pulse 1.8s ease infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: .3;
+            }
+        }
+
+        .status-btn {
+            border: 1px solid rgba(255, 255, 255, .7);
+            background: rgba(255, 255, 255, .16);
+            color: #fff;
+            border-radius: 18px;
+            padding: 7px 14px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all .2s;
+        }
+
+        .status-btn.off {
+            background: rgba(0, 0, 0, .18);
+            border-color: rgba(255, 255, 255, .4);
+            opacity: .85;
+        }
+
+        .top-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .msg-bell {
+            position: relative;
+            color: #fff;
+            text-decoration: none;
+            font-size: 20px;
+            line-height: 1;
+            padding: 6px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, .14);
+            border: 1px solid rgba(255, 255, 255, .35);
+        }
+
+        .msg-bell .msg-badge {
+            position: absolute;
+            top: -5px;
+            right: -6px;
+            min-width: 16px;
+            height: 16px;
+            line-height: 16px;
+            padding: 0 4px;
+            background: #e4393c;
+            color: #fff;
+            border-radius: 9px;
+            font-size: 10px;
+            font-weight: 700;
+            text-align: center;
+        }
+
+        /* ===== 主内容 ===== */
+        .page {
+            padding: 0 14px;
+            margin-top: -30px;
+        }
+
+        /* ===== 今日收入卡片 ===== */
+        .hero {
+            background: #fff;
+            border-radius: 18px;
+            padding: 16px;
+            box-shadow: var(--card-shadow);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::after {
+            content: "🛵";
+            position: absolute;
+            right: 12px;
+            bottom: -14px;
+            font-size: 76px;
+            opacity: .07;
+        }
+
+        .hero-row {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .hero-label {
+            font-size: 13px;
+            color: var(--text-sub);
+            margin-bottom: 4px;
+        }
+
+        .hero-income {
+            font-size: 34px;
+            font-weight: 800;
+            color: var(--primary);
+            letter-spacing: .5px;
+        }
+
+        .hero-income small {
+            font-size: 17px;
+            font-weight: 600;
+            margin-right: 2px;
+        }
+
+        .hero-tag {
+            font-size: 11px;
+            color: var(--orange);
+            background: var(--orange-soft);
+            padding: 4px 9px;
+            border-radius: 10px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .hero-stats {
+            display: flex;
+            margin-top: 14px;
+            padding-top: 12px;
+            border-top: 1px dashed #eef1f2;
+        }
+
+        .hero-stats > div {
+            flex: 1;
+            text-align: center;
+            border-right: 1px solid #f2f4f5;
+        }
+
+        .hero-stats > div:last-child {
+            border-right: none;
+        }
+
+        .hero-stats b {
+            display: block;
+            font-size: 18px;
+            color: var(--text-main);
+            margin-bottom: 2px;
+        }
+
+        .hero-stats span {
+            font-size: 11px;
+            color: var(--text-sub);
+        }
+
+        /* ===== 快捷卡片 ===== */
+        .quick-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .quick-card {
+            background: #fff;
+            border-radius: 14px;
+            padding: 13px 10px;
+            box-shadow: var(--card-shadow);
+            cursor: pointer;
+            transition: transform .15s;
+        }
+
+        .quick-card:active {
+            transform: scale(.96);
+        }
+
+        .quick-card .qi {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 17px;
+            margin-bottom: 8px;
+        }
+
+        .quick-card b {
+            display: block;
+            font-size: 18px;
+            margin-bottom: 1px;
+        }
+
+        .quick-card span {
+            font-size: 11px;
+            color: var(--text-sub);
+        }
+
+        .bg-green {
+            background: var(--green-soft);
+        }
+
+        .bg-orange {
+            background: var(--orange-soft);
+        }
+
+        .bg-blue {
+            background: #eaf1ff;
+        }
+
+        /* ===== 区块标题 ===== */
+        .section {
+            margin-top: 18px;
+        }
+
+        .section-head {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .section-head h2 {
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .demo-tag {
+            font-size: 10px;
+            color: var(--orange);
+            background: var(--orange-soft);
+            border-radius: 8px;
+            padding: 2px 7px;
+            font-weight: 700;
+        }
+
+        .section-head .spacer {
+            flex: 1;
+        }
+
+        .link-btn {
+            border: none;
+            background: transparent;
+            color: var(--primary);
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        /* ===== 订单标签页 ===== */
+        .tabs {
+            background: #fff;
+            border-radius: 12px;
+            padding: 4px;
+            display: flex;
+            box-shadow: var(--card-shadow);
+            margin-bottom: 10px;
+        }
+
+        .tab {
+            flex: 1;
+            border: none;
+            background: transparent;
+            padding: 9px 0;
+            border-radius: 9px;
+            font-size: 13px;
+            color: var(--text-sub);
+            cursor: pointer;
+            font-weight: 600;
+            transition: all .2s;
+        }
+
+        .tab.active {
+            background: var(--primary);
+            color: #fff;
+            box-shadow: 0 3px 10px rgba(0, 184, 148, .35);
+        }
+
+        .tab b {
+            font-size: 11px;
+            margin-left: 2px;
+        }
+
+        /* ===== 订单卡片 ===== */
+        .order-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .order-card {
+            background: #fff;
+            border-radius: 16px;
+            box-shadow: var(--card-shadow);
+            overflow: hidden;
+            animation: slideIn .25s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(6px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .oc-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 11px 14px;
+            background: #fbfcfc;
+            border-bottom: 1px solid #f3f5f5;
+        }
+
+        .oc-head .no {
+            font-size: 12px;
+            color: var(--text-sub);
+        }
+
+        .oc-head .fee {
+            font-size: 18px;
+            font-weight: 800;
+            color: var(--orange);
+        }
+
+        .oc-head .fee small {
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .route {
+            padding: 13px 14px 6px;
+        }
+
+        .route-row {
+            display: flex;
+            gap: 10px;
+            position: relative;
+            padding-bottom: 14px;
+        }
+
+        .route-row:last-child {
+            padding-bottom: 0;
+        }
+
+        .route-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            flex-shrink: 0;
+            margin-top: 4px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .route-dot.pick {
+            background: var(--primary);
+            box-shadow: 0 0 0 4px var(--green-soft);
+        }
+
+        .route-dot.drop {
+            background: var(--orange);
+            box-shadow: 0 0 0 4px var(--orange-soft);
+        }
+
+        .route-row.line::before {
+            content: "";
+            position: absolute;
+            left: 5px;
+            top: 16px;
+            bottom: 0;
+            width: 1.5px;
+            background: repeating-linear-gradient(to bottom, #d8e0dd 0 4px, transparent 4px 8px);
+        }
+
+        .route-main {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .route-main .title {
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 3px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .route-main .addr {
+            font-size: 12px;
+            color: var(--text-sub);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .oc-meta {
+            padding: 10px 14px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+            border-top: 1px dashed #f1f3f3;
+            margin-top: 6px;
+        }
+
+        .chip {
+            font-size: 11px;
+            color: #667;
+            background: #f4f6f7;
+            border-radius: 9px;
+            padding: 4px 8px;
+        }
+
+        .chip.hot {
+            color: var(--orange);
+            background: var(--orange-soft);
+        }
+
+        .oc-foot {
+            display: flex;
+            gap: 9px;
+            padding: 11px 14px 13px;
+        }
+
+        .btn {
+            flex: 1;
+            border: none;
+            border-radius: 11px;
+            padding: 10px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .btn.primary {
+            background: var(--primary);
+            color: #fff;
+            box-shadow: 0 4px 12px rgba(0, 184, 148, .28);
+        }
+
+        .btn.primary:active {
+            background: var(--primary-dark);
+        }
+
+        .btn.ghost {
+            background: #f2f4f5;
+            color: #555;
+        }
+
+        .btn.done {
+            background: var(--green-soft);
+            color: var(--primary-dark);
+        }
+
+        .btn:disabled {
+            opacity: .5;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .status-line {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            color: var(--primary-dark);
+            background: var(--green-soft);
+            border-radius: 9px;
+            padding: 5px 9px;
+            font-weight: 600;
+        }
+
+        .empty {
+            background: #fff;
+            border-radius: 14px;
+            padding: 40px 16px;
+            text-align: center;
+            color: var(--text-light);
+            font-size: 13px;
+            box-shadow: var(--card-shadow);
+        }
+
+        .empty .icon {
+            font-size: 40px;
+            margin-bottom: 8px;
+        }
+
+        /* ===== 收益区 ===== */
+        .earn-card {
+            background: #fff;
+            border-radius: 16px;
+            padding: 15px;
+            box-shadow: var(--card-shadow);
+        }
+
+        .earn-top {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            padding-bottom: 12px;
+            border-bottom: 1px dashed #f0f2f2;
+        }
+
+        .earn-total {
+            font-size: 30px;
+            font-weight: 800;
+            color: var(--primary);
+        }
+
+        .earn-total small {
+            font-size: 16px;
+        }
+
+        .earn-caption {
+            font-size: 12px;
+            color: var(--text-sub);
+            margin-top: 2px;
+        }
+
+        .earn-parts {
+            display: flex;
+            gap: 16px;
+            text-align: right;
+        }
+
+        .earn-parts b {
+            display: block;
+            font-size: 15px;
+        }
+
+        .earn-parts span {
+            font-size: 11px;
+            color: var(--text-sub);
+        }
+
+        .earn-list {
+            margin-top: 10px;
+        }
+
+        .earn-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 0;
+            border-bottom: 1px solid #f6f7f7;
+        }
+
+        .earn-row:last-child {
+            border-bottom: none;
+        }
+
+        .earn-ico {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            background: var(--green-soft);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+
+        .earn-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .earn-info .t {
+            font-size: 13px;
+            font-weight: 600;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .earn-info .s {
+            font-size: 11px;
+            color: var(--text-light);
+            margin-top: 2px;
+        }
+
+        .earn-amt {
+            font-size: 14px;
+            font-weight: 800;
+            color: var(--primary);
+        }
+
+        /* ===== 底部导航 ===== */
+        .bottom-nav {
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: #fff;
+            display: flex;
+            border-top: 1px solid #eef1f1;
+            z-index: 20;
+            padding-bottom: env(safe-area-inset-bottom);
+            box-shadow: 0 -4px 18px rgba(0, 0, 0, .04);
+        }
+
+        .nav-item {
+            flex: 1;
+            border: none;
+            background: transparent;
+            text-align: center;
+            padding: 8px 0 7px;
+            color: var(--text-sub);
+            font-size: 11px;
+            cursor: pointer;
+        }
+
+        .nav-item .nicon {
+            display: block;
+            font-size: 21px;
+            margin-bottom: 2px;
+            transition: transform .2s;
+        }
+
+        .nav-item.active {
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        .nav-item.active .nicon {
+            transform: translateY(-2px);
+        }
+
+        /* ===== 我的面板 ===== */
+        .sheet-mask {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, .42);
+            display: none;
+            align-items: flex-end;
+            z-index: 50;
+        }
+
+        .sheet-mask.show {
+            display: flex;
+        }
+
+        .sheet {
+            width: 100%;
+            background: #fff;
+            border-radius: 20px 20px 0 0;
+            padding: 10px 18px calc(20px + env(safe-area-inset-bottom));
+            animation: sheetUp .25s ease;
+        }
+
+        @keyframes sheetUp {
+            from {
+                transform: translateY(100%);
+            }
+
+            to {
+                transform: translateY(0);
+            }
+        }
+
+        .sheet-handle {
+            width: 38px;
+            height: 4px;
+            border-radius: 2px;
+            background: #e5e8e8;
+            margin: 0 auto 14px;
+        }
+
+        .profile-head {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid #f2f4f4;
+        }
+
+        .profile-avatar {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: var(--green-soft);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 27px;
+            overflow: hidden;
+        }
+
+        .profile-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: none;
+        }
+
+        .profile-name {
+            font-size: 17px;
+            font-weight: 700;
+            margin-bottom: 3px;
+        }
+
+        .profile-sub {
+            font-size: 12px;
+            color: var(--text-sub);
+        }
+
+        .profile-info {
+            padding: 12px 0;
+        }
+
+        .profile-info > div {
+            display: flex;
+            justify-content: space-between;
+            padding: 9px 0;
+            font-size: 14px;
+        }
+
+        .profile-info span {
+            color: var(--text-sub);
+        }
+
+        .sheet-btn {
+            width: 100%;
+            border: none;
+            border-radius: 12px;
+            padding: 12px;
+            font-size: 15px;
+            font-weight: 700;
+            margin-top: 8px;
+            cursor: pointer;
+            background: #f3f5f5;
+            color: #444;
+        }
+
+        .sheet-btn.danger {
+            background: #ffecec;
+            color: var(--red);
+        }
+
+        /* ===== 轻提示 ===== */
+        .toast {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, .76);
+            color: #fff;
+            padding: 10px 18px;
+            border-radius: 9px;
+            font-size: 14px;
+            z-index: 100;
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- 顶部配送员信息 -->
+    <header class="topbar">
+        <div class="courier">
+            <div class="avatar" id="avatarBox">
+                <span id="avatarEmoji">🛵</span>
+                <img id="avatarImg" alt="" />
+            </div>
+            <div>
+                <div class="name" id="courierName">{{ deliveryname or '配送员' }}</div>
+                <div class="sub" id="courierSub">珞珈校园配送工作台</div>
+            </div>
+        </div>
+        <div class="top-actions">
+            <a class="msg-bell" href="/DeliveryMessage" title="消息">💬<span class="msg-badge" id="deliveryMsgBadge" style="display:none;"></span></a>
+            <button class="status-btn" id="statusBtn" onclick="toggleStatus()">接单中</button>
+        </div>
+    </header>
+
+    <main class="page">
+        <div id="weatherBar" style="display:none;margin-bottom:10px;padding:10px 12px;border-radius:12px;background:#e8f7f2;color:#007a5e;font-size:13px;"></div>
+
+        <!-- 今日收入 -->
+        <section class="hero">
+            <div class="hero-row">
+                <div>
+                    <div class="hero-label">今日收入</div>
+                    <div class="hero-income"><small>¥</small><span id="todayIncome">0.00</span></div>
+                </div>
+                <div class="hero-tag">🛵 今日配送</div>
+            </div>
+            <div class="hero-stats">
+                <div>
+                    <b id="doneCount">0</b>
+                    <span>今日完成</span>
+                </div>
+                <div>
+                    <b id="heroOnline">0.0h</b>
+                    <span>在线时长</span>
+                </div>
+                <div>
+                    <b id="heroOnTime">100%</b>
+                    <span>准时率</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- 快捷入口 -->
+        <section class="quick-grid">
+            <div class="quick-card" onclick="scrollToOrders('available')">
+                <div class="qi bg-orange">📦</div>
+                <b id="quickAvailable">0</b>
+                <span>可接订单</span>
+            </div>
+            <div class="quick-card" onclick="scrollToOrders('ongoing')">
+                <div class="qi bg-green">🛵</div>
+                <b id="quickOngoing">0</b>
+                <span>配送中</span>
+            </div>
+            <div class="quick-card" onclick="('/Revenue')">
+                <div class="qi bg-blue">💰</div>
+                <b>¥<span id="quickIncome">0.00</span></b>
+                <span>今日收益</span>
+            </div>
+        </section>
+
+        <!-- 订单大厅 -->
+        <section class="section" id="ordersSection">
+            <div class="section-head">
+                <h2>订单大厅</h2>
+                <span class="spacer"></span>
+                <button class="link-btn" onclick="refreshOrders()">刷新</button>
+            </div>
+
+            <div class="tabs">
+                <button class="tab active" data-tab="available" onclick="switchTab('available')">
+                    待接单 <b id="tabAvailable">0</b>
+                </button>
+                <button class="tab" data-tab="ongoing" onclick="switchTab('ongoing')">
+                    配送中 <b id="tabOngoing">0</b>
+                </button>
+                <button class="tab" data-tab="done" onclick="switchTab('done')">
+                    已完成 <b id="tabDone">0</b>
+                </button>
+            </div>
+
+            <div class="order-list" id="orderList"></div>
+        </section>
+
+        <!-- 今日收益 -->
+        <section class="section" id="earningsSection">
+            <div class="section-head">
+                <h2>今日收益</h2>
+            </div>
+            <div class="earn-card">
+                <div class="earn-top">
+                    <div>
+                        <div class="earn-total"><small>¥</small><span id="earnTotal">0.00</span></div>
+                        <div class="earn-caption">今日配送收入</div>
+                    </div>
+                    <div class="earn-parts">
+                        <div>
+                            <b>¥<span id="earnFee">0.00</span></b>
+                            <span>配送费</span>
+                        </div>
+                        <div>
+                            <b><span id="earnOrders">0</span> 单</b>
+                            <span>今日完成</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="earn-list" id="earnList"></div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 底部导航 -->
+    <nav class="bottom-nav">
+        <button class="nav-item active" id="navHome" onclick="location.href='/deliveryIndex'">
+            <span class="nicon">🏠</span>首页
+        </button>
+        <button class="nav-item" id="navOrders" onclick="scrollToOrders('available')">
+            <span class="nicon">📦</span>订单
+        </button>
+        <button class="nav-item" id="navEarnings" onclick="location.href='/Revenue'">
+            <span class="nicon">💰</span>收益
+        </button>
+        <button class="nav-item" id="navProfile" onclick="location.href='/Delivery'">
+            <span class="nicon">👤</span>我的
+        </button>
+    </nav>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // ===== Flask 注入 =====
+        (function () {
+            try {
+                var serverRoles = {{ canteen_roles | tojson | safe }} || [];
+                if (Array.isArray(serverRoles)) {
+                    localStorage.setItem('canteen_roles', JSON.stringify(serverRoles));
+                }
+            } catch (e) { }
+        })();
+
+        var courierName = {{ (deliveryname or '配送员') | tojson | safe }};
+        var courierId = {{ (user_id or '') | tojson | safe }};
+
+        // ===== 状态 =====
+        var state = {
+            online: false,
+            currentTab: 'available',
+            available: [],
+            ongoing: [],
+            done: [],
+            suspendReason: '',
+            summary: { count: 0, total_income: 0, balance: 0, today_count: 0, today_income: 0 }
+        };
+
+        // ===== 工具 =====
+        function $(id) {
+            return document.getElementById(id);
+        }
+
+        function showToast(msg) {
+            var t = $('toast');
+            t.textContent = msg;
+            t.style.display = 'block';
+            clearTimeout(showToast._timer);
+            showToast._timer = setTimeout(function () { t.style.display = 'none'; }, 1800);
+        }
+
+        function escapeHtml(text) {
+            var div = document.createElement('div');
+            div.textContent = text == null ? '' : String(text);
+            return div.innerHTML;
+        }
+
+        function money(n) {
+            return Number(n || 0).toFixed(2);
+        }
+
+        function itemsText(items) {
+            if (!Array.isArray(items) || !items.length) return '暂无明细';
+            return items.map(function (it) {
+                return (it.name || '菜品') + ' ×' + Number(it.quantity || 0);
+            }).join('、');
+        }
+
+        function shortNo(orderId) {
+            var s = String(orderId || '');
+            return s.length > 4 ? s.slice(-4) : s;
+        }
+
+        function statusText(type) {
+            if (type === 'done') return '已完成';
+            if (type === 'ongoing') return '运输中';
+            return '等待配送员接单';
+        }
+
+        // ===== 订单卡片 =====
+        function orderCard(order, type) {
+            var action = '';
+            if (type === 'available') {
+                var blocked = !!order.deliveryError;
+                var disabled = !state.online || blocked;
+                var btnText = !state.online ? '休息中' : (blocked ? '不可接' : '立即接单');
+                action =
+                    '<button class="btn ghost" onclick="previewOrder(\'' + escapeHtml(order.orderId) + '\')">查看详情</button>' +
+                    '<button class="btn ghost" onclick="printDeliveryOrder(\'' + escapeHtml(order.orderId) + '\')">打印</button>' +
+                    '<button class="btn primary" ' + (disabled ? 'disabled' : '') +
+                    ' onclick="acceptOrder(\'' + escapeHtml(order.orderId) + '\',\'' + escapeHtml(order.merchantId) + '\')">' +
+                    btnText + '</button>';
+            } else if (type === 'ongoing') {
+                var failBtn = order.type === 'secondhand' ? '' :
+                    '<button class="btn ghost" onclick="failOrder(\'' + escapeHtml(order.orderId) + '\',\'' + escapeHtml(order.merchantId) + '\')">上报失败</button>';
+                action =
+                    '<button class="btn ghost" onclick="printDeliveryOrder(\'' + escapeHtml(order.orderId) + '\')">打印</button>' +
+                    failBtn +
+                    '<button class="btn done" onclick="completeOrder(\'' + escapeHtml(order.orderId) + '\',\'' + escapeHtml(order.merchantId) + '\')">确认送达</button>';
+            } else {
+                action = '<button class="btn ghost" onclick="previewOrder(\'' + escapeHtml(order.orderId) + '\')">查看详情</button>';
+            }
+
+            var stageHtml = '';
+            if (type === 'ongoing') {
+                stageHtml = '<div class="status-line">🛵 已接单，请前往商家取餐</div>';
+            } else if (type === 'done') {
+                stageHtml = '<div class="status-line">✅ 订单已完成</div>';
+            }
+
+            var meta = '<span class="chip">订单 ¥' + money(order.total) + '</span>' +
+                '<span class="chip">' + escapeHtml(itemsText(order.items)) + '</span>';
+            if (order.etaMinutes != null && order.etaMinutes !== '') {
+                meta += '<span class="chip">预计 ' + Number(order.etaMinutes).toFixed(0) + ' 分钟</span>';
+            }
+            if (Number(order.distanceMeters || 0) > 0) {
+                meta += '<span class="chip">路程 ' + Math.round(Number(order.distanceMeters)) + ' 米</span>';
+            }
+            if (Number(order.crossAreaFee || 0) > 0) {
+                meta += '<span class="chip">跨区费 ¥' + money(order.crossAreaFee) + '</span>';
+            }
+            if (Number(order.weatherSubsidy || 0) > 0) {
+                meta += '<span class="chip hot">天气补贴 ¥' + money(order.weatherSubsidy) + '</span>';
+            }
+            if (order.algorithmNote) {
+                meta += '<span class="chip hot">' + escapeHtml(order.algorithmNote) + '</span>';
+            }
+            if (order.deliveryError) {
+                meta += '<span class="chip hot">' + escapeHtml(order.deliveryError) + '</span>';
+            }
+            if (order.addons) {
+                meta += '<span class="chip hot">备注：' + escapeHtml(order.addons) + '</span>';
+            }
+
+            var shopName = order.shopName || ('商家 #' + order.merchantId);
+            var shopAddr = order.shopAddr || '';
+            var customer = order.customer || '同学';
+
+            return '' +
+                '<div class="order-card">' +
+                '<div class="oc-head">' +
+                '<span class="no">取餐号 ' + escapeHtml(shortNo(order.orderId)) + ' · ' + statusText(type) + '</span>' +
+                '<span class="fee"><small>¥</small>' + money(order.income) + '</span>' +
+                '</div>' +
+                '<div class="route">' +
+                '<div class="route-row line">' +
+                '<span class="route-dot pick"></span>' +
+                '<div class="route-main">' +
+                '<div class="title">🏪 ' + escapeHtml(shopName) + '</div>' +
+                '<div class="addr">' + escapeHtml(shopAddr || '商家地址') + '</div>' +
+                '</div>' +
+                '</div>' +
+                '<div class="route-row">' +
+                '<span class="route-dot drop"></span>' +
+                '<div class="route-main">' +
+                '<div class="title">📍 ' + escapeHtml(order.address || '配送地址') + ' · ' + escapeHtml(customer) + '</div>' +
+                '<div class="addr">' + escapeHtml(order.phone || '') + '</div>' +
+                '</div>' +
+                '</div>' +
+                '</div>' +
+                '<div class="oc-meta">' + meta + '</div>' +
+                (stageHtml ? '<div style="padding:0 14px 10px;">' + stageHtml + '</div>' : '') +
+                '<div class="oc-foot">' + action + '</div>' +
+                '</div>';
+        }
+
+        function renderOrders() {
+            var list = state[state.currentTab] || [];
+            var box = $('orderList');
+
+            if (!state.online && state.currentTab === 'available') {
+                box.innerHTML = '<div class="empty"><div class="icon">😴</div>当前为休息状态，点击右上角切换为「接单中」</div>';
+                return;
+            }
+
+            if (state.currentTab === 'available' && state.suspendReason) {
+                box.innerHTML = '<div class="empty"><div class="icon">⚠️</div>' +
+                    escapeHtml(state.suspendReason) + '，暂停派发新订单；手中订单请继续配送</div>';
+                return;
+            }
+
+            if (!list.length) {
+                var tip = state.currentTab === 'available' ? '暂无商家已接单的待配送订单' :
+                    (state.currentTab === 'ongoing' ? '暂无配送中的订单' : '今天还没有完成的订单');
+                box.innerHTML = '<div class="empty"><div class="icon">📭</div>' + tip + '</div>';
+                return;
+            }
+
+            box.innerHTML = list.map(function (o) {
+                return orderCard(o, state.currentTab);
+            }).join('');
+        }
+
+        function updateStats() {
+            var summary = state.summary || {};
+
+            $('tabAvailable').textContent = state.available.length;
+            $('tabOngoing').textContent = state.ongoing.length;
+            $('tabDone').textContent = state.done.length;
+            $('quickAvailable').textContent = state.available.length;
+            $('quickOngoing').textContent = state.ongoing.length;
+            $('todayIncome').textContent = money(summary.today_income);
+            $('quickIncome').textContent = money(summary.today_income);
+            $('earnTotal').textContent = money(summary.today_income);
+            $('earnFee').textContent = money(summary.today_income);
+            $('earnOrders').textContent = Number(summary.today_count || 0);
+            $('doneCount').textContent = Number(summary.today_count || 0);
+        }
+
+        function renderEarnings() {
+            var recent = state.done.slice(0, 5);
+            var box = $('earnList');
+
+            if (!recent.length) {
+                box.innerHTML = '<div class="empty" style="box-shadow:none;padding:22px 0;background:transparent;">暂无配送收入</div>';
+                return;
+            }
+
+            box.innerHTML = recent.map(function (o) {
+                var time = (o.createTime || '').slice(11, 16);
+                return '' +
+                    '<div class="earn-row">' +
+                    '<div class="earn-ico">🛵</div>' +
+                    '<div class="earn-info">' +
+                    '<div class="t">' + escapeHtml(o.shopName || ('商家 #' + o.shopId)) + ' → ' + escapeHtml(o.address || '') + '</div>' +
+                    '<div class="s">' + escapeHtml(time) + ' · 配送完成</div>' +
+                    '</div>' +
+                    '<div class="earn-amt">+¥' + money(o.income) + '</div>' +
+                    '</div>';
+            }).join('');
+        }
+
+        function render() {
+            renderOrders();
+            updateStats();
+            renderEarnings();
+            document.querySelectorAll('.tab').forEach(function (t) {
+                t.classList.toggle('active', t.getAttribute('data-tab') === state.currentTab);
+            });
+
+            // 供「我的」页面判断是否还有配送中的订单
+            try {
+                sessionStorage.setItem('deliveryActiveOrders', String(state.ongoing.length));
+            } catch (e) { }
+        }
+
+        // ===== 加载订单 =====
+        function fetchJson(url) {
+            return fetch(url, { credentials: 'same-origin' }).then(function (r) { return r.json(); });
+        }
+
+        function loadOrders(silent) {
+            return Promise.all([
+                fetchJson('/api/delivery/available'),
+                fetchJson('/api/delivery/ongoing'),
+                fetchJson('/api/delivery/orders')
+            ])
+                .then(function (results) {
+                    var available = results[0];
+                    var ongoing = results[1];
+                    var done = results[2];
+
+                    if (available && available.code === 200) {
+                        state.available = available.data || [];
+                        state.suspendReason = available.suspendReason || '';
+                    }
+                    if (ongoing && ongoing.code === 200) {
+                        state.ongoing = ongoing.data || [];
+                    }
+                    if (done && done.code === 200) {
+                        state.done = done.data || [];
+                        state.summary = done.summary || state.summary;
+                    }
+                    render();
+                })
+                .catch(function () {
+                    if (!silent) showToast('网络错误，订单加载失败');
+                });
+        }
+
+        // ===== 操作 =====
+        function switchTab(tab) {
+            state.currentTab = tab;
+            render();
+        }
+
+        function acceptOrder(orderId, merchantId) {
+            if (!state.online) {
+                showToast('请先切换为接单中');
+                return;
+            }
+
+            fetch('/api/delivery/accept', {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ orderId: orderId, merchantId: merchantId })
+            })
+                .then(function (r) { return r.json(); })
+                .then(function (res) {
+                    if (!res || res.code !== 200) {
+                        showToast((res && res.msg) || '接单失败');
+                        return;
+                    }
+                    state.currentTab = 'ongoing';
+                    showToast('接单成功，请前往商家取餐');
+                    loadOrders();
+                })
+                .catch(function () { showToast('网络错误，接单失败'); });
+        }
+
+        function completeOrder(orderId, merchantId) {
+            fetch('/api/delivery/orders/complete', {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ orderId: orderId, merchantId: merchantId })
+            })
+                .then(function (r) { return r.json(); })
+                .then(function (res) {
+                    if (!res || res.code !== 200) {
+                        showToast((res && res.msg) || '配送完成失败');
+                        return;
+                    }
+                    if (res.duplicate) {
+                        showToast('该订单的收益已记录过');
+                    } else {
+                        showToast('订单已送达，配送费 +¥' + money(res.income));
+                    }
+                    loadOrders();
+                })
+                .catch(function () { showToast('网络错误，配送完成失败'); });
+        }
+
+        function printDeliveryOrder(orderId) {
+            var all = [].concat(state.available || [], state.ongoing || [], state.done || []);
+            var o = all.find(function (x) { return String(x.orderId) === String(orderId); });
+            if (!o) { showToast('订单不存在'); return; }
+            var w = window.open('', '_blank', 'width=360,height=600');
+            if (!w) { showToast('浏览器阻止了打印窗口'); return; }
+            w.document.write(
+                '<html><head><meta charset="utf-8"><title>配送单 ' + orderId + '</title>' +
+                '<style>body{font-family:-apple-system,"Microsoft YaHei",sans-serif;padding:16px;font-size:13px;}' +
+                'h2{font-size:16px;margin-bottom:10px}hr{border:none;border-top:1px dashed #999;margin:10px 0}' +
+                '.row{display:flex;justify-content:space-between;padding:3px 0}</style></head><body>' +
+                '<h2>配送单</h2>' +
+                '<div class="row"><span>订单号</span><span>' + orderId + '</span></div>' +
+                '<div class="row"><span>商家</span><span>' + (o.shopName || '') + '</span></div>' +
+                '<hr>' +
+                '<div class="row"><span>收货人</span><span>' + (o.customerMasked || '') + '</span></div>' +
+                '<div class="row"><span>联系方式</span><span>' + (o.phoneMasked || '') + '</span></div>' +
+                '<div class="row"><span>地址</span><span>' + (o.address || '') + '</span></div>' +
+                (o.reservationTime ? '<div class="row"><span>预约时间</span><span>' + o.reservationTime + '</span></div>' : '') +
+                '<div class="row"><span>商品</span><span>' + itemsText(o.items) + '</span></div>' +
+                '<hr><div class="row"><span>配送收入</span><span>¥' + money(o.income) + '</span></div>' +
+                '</body></html>'
+            );
+            w.document.close();
+            w.focus();
+            w.print();
+        }
+
+        function failOrder(orderId, merchantId) {
+            var reason = prompt('请填写配送失败原因（提交后进入申诉流程）：');
+            if (!reason) return;
+            fetch('/api/delivery/orders/fail', {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ orderId: orderId, merchantId: merchantId, reason: reason })
+            })
+                .then(function (r) { return r.json(); })
+                .then(function (res) {
+                    if (!res || res.code !== 200) {
+                        showToast((res && res.msg) || '上报失败');
+                        return;
+                    }
+                    showToast(res.msg || '已上报配送失败');
+                    loadOrders();
+                })
+                .catch(function () { showToast('网络错误，上报失败'); });
+        }
+
+        function previewOrder(orderId) {
+            showToast('订单详情：' + orderId);
+        }
+
+        function contactCustomer(phone) {
+            showToast(phone ? '顾客电话：' + phone : '暂无顾客电话');
+        }
+
+        function refreshOrders() {
+            var box = $('orderList');
+            box.style.opacity = '0';
+            loadOrders(true).then(function () {
+                box.style.transition = 'opacity .25s';
+                box.style.opacity = '1';
+                showToast('订单已刷新');
+            });
+        }
+
+        function applyOnlineState(online) {
+            state.online = !!online;
+            var btn = $('statusBtn');
+            if (!btn) return;
+            btn.textContent = state.online ? '接单中' : '休息中';
+            btn.classList.toggle('off', !state.online);
+        }
+
+        function showRiderMetrics(res) {
+            var sub = $('courierSub');
+            if (!sub || !res) return;
+            var rate = Number(res.on_time_rate != null ? res.on_time_rate : 100).toFixed(1);
+            var rating = Number(res.rating != null ? res.rating : 5).toFixed(1);
+            var maxOrders = Number(res.max_orders != null ? res.max_orders : 5);
+            var onlineHours = Number(res.online_hours != null ? res.online_hours : 0).toFixed(1);
+            sub.textContent = '准时率 ' + rate + '% · 评分 ' + rating + ' · 最大接单 ' + maxOrders;
+            var heroOnline = $('heroOnline');
+            var heroOnTime = $('heroOnTime');
+            if (heroOnline) heroOnline.textContent = onlineHours + 'h';
+            if (heroOnTime) heroOnTime.textContent = rate + '%';
+        }
+
+        function loadWeather() {
+            return fetch('/api/delivery/weather', { credentials: 'same-origin' })
+                .then(function (r) { return r.json(); })
+                .then(function (res) {
+                    var bar = $('weatherBar');
+                    if (!bar || !res || res.code !== 200) return false;
+                    var weather = res.weather || {};
+                    if (!weather.confirmed) {
+                        bar.style.display = 'none';
+                        return false;
+                    }
+                    var parts = [];
+                    if (weather.condition) parts.push('当前天气：' + weather.condition);
+                    if (Number(weather.extraMinutes || 0) > 0) {
+                        parts.push('全体配送加时 ' + Number(weather.extraMinutes).toFixed(0) + ' 分钟');
+                    }
+                    if (weather.blockWalking) {
+                        parts.push('步行配送员暂停接单');
+                    }
+                    if (weather.blockOrders) {
+                        parts.push((weather.extremeReason || '极端天气') + '：暂停派单，送完剩余订单后强制休息');
+                    }
+                    if (weather.freezingRain) {
+                        parts.push('冻雨加时 10 分钟 / 补贴 ¥4');
+                    }
+                    if (weather.cooldownUntil) {
+                        parts.push('雨停加时持续至 ' + weather.cooldownUntil.slice(11, 16));
+                    }
+                    if (!parts.length) {
+                        bar.style.display = 'none';
+                        return false;
+                    }
+                    bar.textContent = '🌦 ' + parts.join(' · ');
+                    var danger = weather.blockWalking || weather.blockOrders;
+                    bar.style.background = danger ? '#ffecec' : '#e8f7f2';
+                    bar.style.color = danger ? '#b23a3a' : '#007a5e';
+                    bar.style.display = 'block';
+                    return true;
+                })
+                .catch(function () { return false; });
+        }
+
+        function loadStatus() {
+            return fetch('/api/delivery/status', { credentials: 'same-origin' })
+                .then(function (r) { return r.json(); })
+                .then(function (res) {
+                    if (!res || !res.success) return false;
+                    applyOnlineState(res.online);
+                    showRiderMetrics(res);
+                    return true;
+                })
+                .catch(function () { return false; });
+        }
+
+        function toggleStatus() {
+            var nextOnline = !state.online;
+            var btn = $('statusBtn');
+            if (btn) btn.disabled = true;
+
+            fetch('/api/delivery/status', {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ online: nextOnline })
+            })
+                .then(function (r) { return r.json(); })
+                .then(function (res) {
+                    if (btn) btn.disabled = false;
+                    if (!res || !res.success) {
+                        showToast((res && res.message) || '状态切换失败');
+                        return;
+                    }
+                    applyOnlineState(res.online);
+                    showRiderMetrics(res);
+                    render();
+                    showToast(state.online ? '已开始接单' : '已切换为休息状态');
+                })
+                .catch(function () {
+                    if (btn) btn.disabled = false;
+                    showToast('网络错误，状态切换失败');
+                });
+        }
+        // ===== 导航 =====
+        function setActiveNav(target) {
+            ['navHome', 'navOrders', 'navEarnings', 'navProfile'].forEach(function (id) {
+                $(id).classList.toggle('active', id === target);
+            });
+        }
+
+        function goHome() {
+            setActiveNav('navHome');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function scrollToOrders(tab) {
+            setActiveNav('navOrders');
+            if (tab) switchTab(tab);
+            $('ordersSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function scrollToEarnings() {
+            setActiveNav('navEarnings');
+            $('earningsSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        // ===== 头像 / 退出 =====
+        function setAvatar(url) {
+            var img = $('avatarImg');
+            var emoji = $('avatarEmoji');
+
+            if (!url) return;
+            if (url.startsWith('http') || url.startsWith('data:image') || url.startsWith('/')) {
+                img.src = url;
+                img.style.display = 'block';
+                emoji.style.display = 'none';
+            } else {
+                img.style.display = 'none';
+                emoji.style.display = '';
+                emoji.textContent = url;
+            }
+        }
+
+        function loadAvatar() {
+            if (!courierId) return;
+            fetch('/api/avatar?id=' + encodeURIComponent(courierId))
+                .then(function (r) { return r.json(); })
+                .then(function (data) {
+                    if (data && data.avatar) setAvatar(data.avatar);
+                })
+                .catch(function () { });
+        }
+
+        async function logout() {
+            if (!confirm('确定要退出登录吗？')) return;
+            try {
+                await fetch('/logout', { method: 'POST', credentials: 'same-origin' });
+            } catch (e) { }
+            localStorage.removeItem('wuhanId');
+            sessionStorage.removeItem('wuhanId');
+            localStorage.removeItem('canteen_roles');
+            location.href = '/login';
+        }
+
+        // ===== 初始化 =====
+        loadStatus().then(function () { loadOrders(); });
+        loadWeather();
+        loadAvatar();
+    </script>
+    <script src="/static/js/auth.js"></script>
+    <script src="/static/js/message-badge.js"></script>
+</body>
+
+</html>

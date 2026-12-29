@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>商品管理</title>
+    <style>
+        :root {
+            --primary: #00b894;
+            --primary-dark: #00997f;
+            --orange: #ff8a00;
+            --red: #e4393c;
+            --gray-bg: #f4f6f7;
+            --text-main: #222;
+            --text-sub: #888;
+            --text-light: #bbb;
+            --card-shadow: 0 4px 16px rgba(18, 45, 38, .06);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: var(--gray-bg);
+            color: var(--text-main);
+            padding-bottom: 30px;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #00b894, #00a383);
+            color: #fff;
+            padding: 14px 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            position: sticky;
+            top: 0;
+            z-index: 20;
+        }
+
+        .header a {
+            color: #fff;
+            text-decoration: none;
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        .header .title {
+            flex: 1;
+            font-size: 17px;
+            font-weight: 700;
+        }
+
+        .header .add {
+            border: 1px solid rgba(255, 255, 255, .65);
+            background: rgba(255, 255, 255, .15);
+            color: #fff;
+            padding: 6px 12px;
+            border-radius: 16px;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .page {
+            padding: 12px 14px;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .stat {
+            background: #fff;
+            border-radius: 12px;
+            padding: 13px;
+            text-align: center;
+            box-shadow: var(--card-shadow);
+        }
+
+        .stat b {
+            display: block;
+            font-size: 20px;
+            margin-bottom: 2px;
+            color: var(--primary);
+        }
+
+        .stat span {
+            font-size: 11px;
+            color: var(--text-sub);
+        }
+
+        .product-card {
+            background: #fff;
+            border-radius: 14px;
+            padding: 12px;
+            margin-bottom: 10px;
+            display: flex;
+            gap: 12px;
+            box-shadow: var(--card-shadow);
+        }
+
+        .thumb {
+            width: 80px;
+            height: 80px;
+            border-radius: 12px;
+            background: #f3f5f7;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            color: var(--primary);
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .thumb img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .name {
+            font-size: 15px;
+            font-weight: 700;
+            margin-bottom: 4px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .desc {
+            font-size: 12px;
+            color: var(--text-sub);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            margin-bottom: 5px;
+        }
+
+        .meta {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            color: var(--text-sub);
+        }
+
+        .price {
+            color: var(--orange);
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .badge {
+            padding: 1px 7px;
+            border-radius: 9px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .badge.on {
+            color: var(--primary);
+            background: #e8f7f2;
+        }
+
+        .badge.off {
+            color: var(--text-sub);
+            background: #f0f0f0;
+        }
+
+        .badge.sold {
+            color: var(--red);
+            background: #ffecec;
+        }
+
+        .actions {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .mini {
+            border: none;
+            border-radius: 10px;
+            padding: 5px 10px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            background: #f2f4f5;
+            color: #444;
+        }
+
+        .mini.edit {
+            background: #e8f7f2;
+            color: var(--primary-dark);
+        }
+
+        .mini.danger {
+            background: #ffecec;
+            color: var(--red);
+        }
+
+        .empty {
+            background: #fff;
+            border-radius: 14px;
+            padding: 50px 16px;
+            text-align: center;
+            color: var(--text-light);
+            font-size: 14px;
+            box-shadow: var(--card-shadow);
+        }
+
+        .empty a {
+            display: inline-block;
+            margin-top: 12px;
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .modal-mask {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, .42);
+            display: none;
+            align-items: flex-end;
+            z-index: 50;
+        }
+
+        .modal-mask.show {
+            display: flex;
+        }
+
+        .modal {
+            width: 100%;
+            background: #fff;
+            border-radius: 20px 20px 0 0;
+            padding: 18px 16px calc(18px + env(safe-area-inset-bottom));
+            max-height: 88vh;
+            overflow-y: auto;
+        }
+
+        .modal h2 {
+            font-size: 17px;
+            text-align: center;
+            margin-bottom: 14px;
+        }
+
+        .field {
+            margin-bottom: 12px;
+        }
+
+        .field label {
+            display: block;
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .field input,
+        .field textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #e3e6e6;
+            border-radius: 9px;
+            font-size: 15px;
+            outline: none;
+            background: #fafafa;
+            font-family: inherit;
+        }
+
+        .btns {
+            display: flex;
+            gap: 10px;
+            margin-top: 14px;
+        }
+
+        .btns button {
+            flex: 1;
+            border: none;
+            border-radius: 11px;
+            padding: 12px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .btn-cancel {
+            background: #f2f4f5;
+            color: #444;
+        }
+
+        .btn-save {
+            background: var(--primary);
+            color: #fff;
+        }
+
+        .toast {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, .76);
+            color: #fff;
+            padding: 10px 18px;
+            border-radius: 9px;
+            font-size: 14px;
+            z-index: 100;
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header">
+        <a href="/Merchant2">←</a>
+        <span class="title">商品管理</span>
+        <button class="add" onclick="location.href='/TakeOrders2'">＋ 发布</button>
+    </div>
+
+    <div class="page">
+        <div class="stats">
+            <div class="stat">
+                <b id="totalCount">0</b>
+                <span>商品总数</span>
+            </div>
+            <div class="stat">
+                <b id="onSaleCount">0</b>
+                <span>在售商品</span>
+            </div>
+        </div>
+        <div id="productList"></div>
+    </div>
+
+    <div class="modal-mask" id="modalMask" onclick="closeModal(event)">
+        <div class="modal" onclick="event.stopPropagation()">
+            <h2>编辑商品</h2>
+            <input type="hidden" id="editId" />
+            <div class="field">
+                <label>商品名称</label>
+                <input type="text" id="editName" maxlength="40" />
+            </div>
+            <div class="field">
+                <label>价格（元）</label>
+                <input type="number" id="editPrice" min="0.01" step="0.01" />
+            </div>
+            <div class="field">
+                <label>库存</label>
+                <input type="number" id="editStock" min="0" step="1" />
+            </div>
+            <div class="field">
+                <label>商品描述</label>
+                <textarea id="editDescription" rows="3" maxlength="200"></textarea>
+            </div>
+            <div class="field">
+                <label>图片链接</label>
+                <input type="text" id="editImage" placeholder="/static/Images/... 或图片链接" />
+            </div>
+            <div class="btns">
+                <button class="btn-cancel" onclick="closeModal()">取消</button>
+                <button class="btn-save" onclick="saveEdit()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        var products = [];
+
+        function showToast(msg) {
+            var t = document.getElementById('toast');
+            t.textContent = msg;
+            t.style.display = 'block';
+            clearTimeout(showToast._timer);
+            showToast._timer = setTimeout(function () { t.style.display = 'none'; }, 1600);
+        }
+
+        function esc(text) {
+            var d = document.createElement('div');
+            d.textContent = text == null ? '' : String(text);
+            return d.innerHTML;
+        }
+
+        function statusInfo(p) {
+            if (p.status === 'on_sale') return { cls: 'on', text: '在售' };
+            if (p.status === 'sold_out') return { cls: 'sold', text: '已售罄' };
+            return { cls: 'off', text: '已下架' };
+        }
+
+        async function loadProducts() {
+            try {
+                var res = await fetch('/api/secondhand/products?mine=1', { credentials: 'same-origin' });
+                var data = await res.json();
+                if (!data || data.code !== 200) {
+                    showToast((data && data.msg) || '商品加载失败');
+                    return;
+                }
+                products = data.data || [];
+                render();
+            } catch (e) {
+                showToast('网络错误，商品加载失败');
+            }
+        }
+
+        function render() {
+            var box = document.getElementById('productList');
+            var onSale = products.filter(function (p) {
+                return p.status === 'on_sale' && Number(p.stock || 0) > 0;
+            }).length;
+            document.getElementById('totalCount').textContent = products.length;
+            document.getElementById('onSaleCount').textContent = onSale;
+
+            if (!products.length) {
+                box.innerHTML = '<div class="empty">还没有发布商品<br><a href="/TakeOrders2">去发布闲置 →</a></div>';
+                return;
+            }
+
+            box.innerHTML = products.map(function (p) {
+                var st = statusInfo(p);
+                var thumb = p.image_url
+                    ? '<img src="' + esc(p.image_url) + '" alt="">'
+                    : esc((p.name || '♻').slice(0, 1));
+                var toggleText = p.status === 'on_sale' ? '下架' : '上架';
+                var toggleDisabled = p.status === 'sold_out';
+                return '' +
+                    '<div class="product-card">' +
+                    '<div class="thumb">' + thumb + '</div>' +
+                    '<div class="info">' +
+                    '<div class="name">' + esc(p.name) + '</div>' +
+                    '<div class="desc">' + esc(p.description || '暂无描述') + '</div>' +
+                    '<div class="meta">' +
+                    '<span class="price">¥' + Number(p.price || 0) + '</span>' +
+                    '<span>库存 ' + Number(p.stock || 0) + '</span>' +
+                    '<span class="badge ' + st.cls + '">' + st.text + '</span>' +
+                    '</div>' +
+                    '</div>' +
+                    '<div class="actions">' +
+                    '<button class="mini edit" onclick="openEdit(\'' + esc(p.id) + '\')">编辑</button>' +
+                    '<button class="mini" ' + (toggleDisabled ? 'disabled' : '') +
+                    ' onclick="toggleStatus(\'' + esc(p.id) + '\')">' + toggleText + '</button>' +
+                    '<button class="mini danger" onclick="deleteProduct(\'' + esc(p.id) + '\')">删除</button>' +
+                    '</div>' +
+                    '</div>';
+            }).join('');
+        }
+
+        function openEdit(id) {
+            var p = products.find(function (x) { return String(x.id) === String(id); });
+            if (!p) return;
+            document.getElementById('editId').value = p.id;
+            document.getElementById('editName').value = p.name || '';
+            document.getElementById('editPrice').value = p.price || '';
+            document.getElementById('editStock').value = p.stock != null ? p.stock : 0;
+            document.getElementById('editDescription').value = p.description || '';
+            document.getElementById('editImage').value = p.image || '';
+            document.getElementById('modalMask').classList.add('show');
+        }
+
+        function closeModal(event) {
+            if (event && event.target !== document.getElementById('modalMask')) return;
+            document.getElementById('modalMask').classList.remove('show');
+        }
+
+        async function saveEdit() {
+            var id = document.getElementById('editId').value;
+            var payload = {
+                name: document.getElementById('editName').value.trim(),
+                price: document.getElementById('editPrice').value,
+                stock: document.getElementById('editStock').value,
+                description: document.getElementById('editDescription').value.trim(),
+                image: document.getElementById('editImage').value.trim()
+            };
+            if (!payload.name) { showToast('商品名称不能为空'); return; }
+
+            try {
+                var res = await fetch('/api/secondhand/products/' + encodeURIComponent(id), {
+                    method: 'PUT',
+                    credentials: 'same-origin',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                var data = await res.json();
+                if (data.code !== 200) {
+                    showToast(data.msg || '保存失败');
+                    return;
+                }
+                closeModal();
+                showToast('已保存');
+                loadProducts();
+            } catch (e) {
+                showToast('网络错误，保存失败');
+            }
+        }
+
+        async function toggleStatus(id) {
+            var p = products.find(function (x) { return String(x.id) === String(id); });
+            if (!p) return;
+            var newStatus = p.status === 'on_sale' ? 'off_shelf' : 'on_sale';
+            try {
+                var res = await fetch('/api/secondhand/products/' + encodeURIComponent(id), {
+                    method: 'PUT',
+                    credentials: 'same-origin',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ status: newStatus })
+                });
+                var data = await res.json();
+                if (data.code !== 200) {
+                    showToast(data.msg || '操作失败');
+                    return;
+                }
+                showToast(newStatus === 'on_sale' ? '已上架' : '已下架');
+                loadProducts();
+            } catch (e) {
+                showToast('网络错误，操作失败');
+            }
+        }
+
+        async function deleteProduct(id) {
+            if (!confirm('确定删除该商品吗？')) return;
+            try {
+                var res = await fetch('/api/secondhand/products/' + encodeURIComponent(id), {
+                    method: 'DELETE',
+                    credentials: 'same-origin'
+                });
+                var data = await res.json();
+                if (data.code !== 200) {
+                    showToast(data.msg || '删除失败');
+                    return;
+                }
+                showToast('已删除');
+                loadProducts();
+            } catch (e) {
+                showToast('网络错误，删除失败');
+            }
+        }
+
+        loadProducts();
+    </script>
+    <script src="/static/js/auth.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,37 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# 本地环境与密钥
+.env
+.env.*
+!.env.example
+token.txt
+
+# 编辑器 / 工具状态
+.markmira/
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# 前端依赖与 Next.js 构建产物
+node_modules/
+data/whu-campus-map-next/
+static/chunks/
+static/BuYy1kkGSCJ2cXawcMn_e/
+static/media/
+
+# 日志与临时文件
+*.log
+*.bak
+*.tmp

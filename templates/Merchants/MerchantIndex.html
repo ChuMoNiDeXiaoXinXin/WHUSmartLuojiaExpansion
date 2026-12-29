@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>商家首页</title>
+    <style>
+        :root {
+            --primary: #07c160;
+            --primary-dark: #06ad56;
+            --primary-light: #e6f8ee;
+            --orange: #ff9430;
+            --red: #fa5151;
+            --gray-bg: #f6f7f9;
+            --text-main: #222;
+            --text-sub: #999;
+            --text-light: #bbb;
+            --card-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            height: 100%;
+            font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+            background: var(--gray-bg);
+            color: var(--text-main);
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .new-order-banner {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 999;
+            background: linear-gradient(90deg, var(--orange), #ffb957);
+            color: #fff;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transform: translateY(-100%);
+            transition: transform 0.4s ease;
+            box-shadow: 0 2px 10px rgba(255, 148, 48, 0.4);
+        }
+
+        .new-order-banner.show {
+            transform: translateY(0);
+        }
+
+        .new-order-banner .nb-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.25);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+            animation: bell-shake 0.8s ease infinite;
+        }
+
+        @keyframes bell-shake {
+
+            0%,
+            100% {
+                transform: rotate(0);
+            }
+
+            25% {
+                transform: rotate(12deg);
+            }
+
+            75% {
+                transform: rotate(-12deg);
+            }
+        }
+
+        .new-order-banner .nb-text {
+            flex: 1;
+            font-size: 16px;
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+
+        .new-order-banner .nb-close {
+            font-size: 20px;
+            opacity: 0.8;
+            cursor: pointer;
+            padding: 4px;
+        }
+
+        .header {
+            background: var(--primary);
+            padding: 14px 16px;
+            padding-top: calc(14px + env(safe-area-inset-top));
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .header .shop-avatar {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            overflow: hidden;
+            background: rgba(255, 255, 255, 0.25);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            flex-shrink: 0;
+        }
+
+        .header .shop-info {
+            flex: 1;
+        }
+
+        .header .shop-name {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 3px;
+        }
+
+        .header .shop-status {
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            opacity: 0.9;
+        }
+
+        .header .status-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #fff;
+            animation: pulse 1.6s ease infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.4;
+            }
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            padding: 16px;
+            margin-top: -22px;
+            position: relative;
+            z-index: 5;
+        }
+
+        .stat-card {
+            background: #fff;
+            border-radius: 12px;
+            padding: 14px 10px;
+            text-align: center;
+            box-shadow: var(--card-shadow);
+        }
+
+        .stat-card .stat-value {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .stat-card .stat-value.green {
+            color: var(--primary);
+        }
+
+        .stat-card .stat-value.orange {
+            color: var(--orange);
+        }
+
+        .stat-card .stat-value.red {
+            color: var(--red);
+        }
+
+        .stat-card .stat-label {
+            font-size: 12px;
+            color: var(--text-sub);
+        }
+
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            padding: 0 16px 12px;
+        }
+
+        .quick-item {
+            background: #fff;
+            border-radius: 12px;
+            padding: 14px 4px;
+            text-align: center;
+            box-shadow: var(--card-shadow);
+            cursor: pointer;
+            transition: transform 0.15s;
+        }
+
+        .quick-item:active {
+            transform: scale(0.95);
+        }
+
+        .quick-item .qi-icon {
+            width: 40px;
+            height: 40px;
+            margin: 0 auto 6px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .quick-item .qi-icon.g1 {
+            background: var(--primary-light);
+        }
+
+        .quick-item .qi-icon.g2 {
+            background: #fff5e6;
+        }
+
+        .quick-item .qi-icon.g3 {
+            background: #eef2ff;
+        }
+
+        .quick-item .qi-icon.g4 {
+            background: #f5e9ff;
+        }
+
+        .quick-item .qi-label {
+            font-size: 12px;
+            color: var(--text-main);
+        }
+
+        .order-section {
+            padding: 4px 16px 16px;
+        }
+
+        .order-section-title {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin: 12px 0 10px;
+        }
+
+        .order-section-title .ost-left {
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .order-section-title .ost-right {
+            font-size: 13px;
+            color: var(--text-sub);
+            cursor: pointer;
+        }
+
+        .order-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .order-card {
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: var(--card-shadow);
+            overflow: hidden;
+        }
+
+        .order-card .oc-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 14px;
+            border-bottom: 1px solid #f5f5f5;
+        }
+
+        .oc-header .oc-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .oc-header .oc-time {
+            font-size: 12px;
+            color: var(--text-light);
+        }
+
+        .oc-header .oc-no {
+            font-size: 12px;
+            color: var(--text-sub);
+        }
+
+        .oc-status {
+            font-size: 12px;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-weight: 600;
+        }
+
+        .oc-status.new {
+            color: var(--orange);
+            background: #fff5e6;
+        }
+
+        .oc-status.preparing {
+            color: var(--primary);
+            background: var(--primary-light);
+        }
+
+        .oc-status.done {
+            color: var(--text-sub);
+            background: #f5f5f5;
+        }
+
+        .order-card .oc-body {
+            padding: 12px 14px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .oc-body .oc-food-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: #f7f7f7;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+
+        .oc-body .oc-info {
+            flex: 1;
+        }
+
+        .oc-info .oc-items {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 4px;
+            line-height: 1.4;
+        }
+
+        .oc-info .oc-remark {
+            font-size: 12px;
+            color: var(--text-sub);
+            background: #fafafa;
+            padding: 4px 8px;
+            border-radius: 6px;
+            display: inline-block;
+            margin-top: 4px;
+        }
+
+        .order-card .oc-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 14px;
+            border-top: 1px solid #f5f5f5;
+        }
+
+        .oc-footer .oc-amount {
+            font-size: 14px;
+        }
+
+        .oc-footer .oc-amount .price {
+            color: var(--orange);
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .oc-footer .oc-btns {
+            display: flex;
+            gap: 8px;
+        }
+
+        .oc-btn {
+            border: none;
+            border-radius: 16px;
+            padding: 6px 16px;
+            font-size: 13px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .oc-btn.primary {
+            background: var(--primary);
+            color: #fff;
+        }
+
+        .oc-btn.primary:active {
+            background: var(--primary-dark);
+        }
+
+        .oc-btn.ghost {
+            background: #f2f3f5;
+            color: var(--text-main);
+        }
+
+        .oc-btn.reject {
+            background: #fff;
+            color: var(--red);
+            border: 1px solid #ffd3d3;
+        }
+
+        .empty-orders {
+            text-align: center;
+            padding: 48px 0;
+            color: var(--text-light);
+        }
+
+        .empty-orders .eo-icon {
+            font-size: 48px;
+            margin-bottom: 12px;
+        }
+
+        .empty-orders .eo-text {
+            font-size: 14px;
+        }
+
+        .bottom-nav {
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: #fff;
+            display: flex;
+            border-top: 1px solid #f0f0f0;
+            padding-bottom: env(safe-area-inset-bottom);
+        }
+
+        .bottom-nav .bn-item {
+            flex: 1;
+            text-align: center;
+            padding: 8px 0 6px;
+            color: var(--text-sub);
+            text-decoration: none;
+            font-size: 11px;
+            position: relative;
+        }
+
+        .bottom-nav .bn-item.active {
+            color: var(--primary);
+        }
+
+        .bottom-nav .bn-icon {
+            font-size: 22px;
+            position: relative;
+        }
+
+        .bottom-nav .badge {
+            position: absolute;
+            top: -4px;
+            right: -6px;
+            background: var(--red);
+            color: #fff;
+            font-size: 10px;
+            border-radius: 10px;
+            padding: 0 4px;
+            line-height: 16px;
+            min-width: 16px;
+        }
+
+        .page-wrap {
+            padding-bottom: 64px;
+        }
+
+        .toast {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.75);
+            color: #fff;
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-size: 14px;
+            z-index: 1000;
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- 新订单横幅 -->
+    <div class="new-order-banner" id="newOrderBanner">
+        <div class="nb-icon">🔔</div>
+        <div class="nb-text" id="bannerText">您有一笔新订单</div>
+        <div class="nb-close" onclick="hideBanner()">✕</div>
+    </div>
+
+    <div class="page-wrap">
+        <!-- 顶部栏 -->
+        <div class="header">
+            <div class="shop-avatar">🍜</div>
+            <div class="shop-info">
+                <div class="shop-name">{{ shop_name }}</div> <!-- 显示当前商户的 merchantname -->
+                <div class="shop-status">
+                    <span class="status-dot"></span>
+                    <span>营业中</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 天气信息 -->
+        <div id="weatherBar" style="display:none;margin:10px 0 0;padding:10px 12px;border-radius:12px;background:#e8f7f2;color:#007a5e;font-size:13px;"></div>
+
+        <!-- 统计卡片 -->
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-value green" id="todayOrders">0</div>
+                <div class="stat-label">今日订单</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value orange" id="pendingOrders">0</div>
+                <div class="stat-label">待处理</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value red" id="todayRevenue">¥0</div>
+                <div class="stat-label">今日流水</div>
+            </div>
+        </div>
+
+        <!-- 快捷操作 -->
+        <div class="quick-actions">
+            <div class="quick-item" onclick="location.href='Makeorders'">
+                <div class="qi-icon g1">📋</div>
+                <div class="qi-label">订单管理</div>
+            </div>
+            <div class="quick-item" onclick="location.href='/TakeOrders'">
+                <div class="qi-icon g2">🍽️</div>
+                <div class="qi-label">菜单管理</div>
+            </div>
+            <div class="quick-item" onclick="location.href='/MerchantSettings'">
+                <div class="qi-icon g3">⚙️</div>
+                <div class="qi-label">店铺设置</div>
+            </div>
+            <div class="quick-item" onclick="location.href='/Merchantdata'">
+                <div class="qi-icon g4">📊</div>
+                <div class="qi-label">数据报表</div>
+            </div>
+        </div>
+
+        <!-- 订单列表 -->
+        <div class="order-section">
+            <div class="order-section-title">
+                <span class="ost-left">📦 最新订单</span>
+                <span class="ost-right" onclick="location.href='Makeorders'">查看全部 ›</span>
+            </div>
+            <div class="order-list" id="orderList"></div>
+        </div>
+    </div>
+
+    <!-- 底部导航 -->
+    <nav class="bottom-nav">
+        <a class="bn-item active" href="MerchantIndex">
+            <div class="bn-icon">🏠</div>
+            <div class="bn-label">首页</div>
+        </a>
+        <a class="bn-item" href="/MerchantMessage">
+            <div class="bn-icon">💬<span class="badge" id="msgBadge" style="display:none"></span></div>
+            <div class="bn-label">消息</div>
+        </a>
+        <a class="bn-item" href="Merchant">
+            <div class="bn-icon">👤</div>
+            <div class="bn-label">我的</div>
+        </a>
+    </nav>
+
+    <!-- 音频播放器 -->
+    <audio id="orderSound" src="01.wav" preload="auto"></audio>
+    <!-- 轻提示 -->
+    <div class="toast" id="toast"></div>
+
+    <script>
+        (function () {
+            try {
+                // 后端已传入，确保不为 undefined，避免 tojson 崩溃
+                var serverRoles = {{ canteen_roles | tojson | safe
+            }} || [];
+        if (Array.isArray(serverRoles)) {
+            localStorage.setItem('canteen_roles', JSON.stringify(serverRoles));
+        }
+            } catch (e) { }
+
+        try {
+            var uid = {{ user_id | tojson | safe
+        }};
+        if (uid) {
+            localStorage.setItem('merchant_id', uid);
+        }
+            } catch (e) { }
+        }) ();
+    </script>
+
+    <script>
+        // ===== 全局状态 =====
+        let orders = [];                     // 订单列表（来自后端）
+        const notifiedOrders = new Set();    // 已提醒过的订单号（前端去重）
+
+        // ============ 后端 API 封装 ============
+        const API = {
+            // 获取全部订单
+            getOrders() {
+                return fetch('/api/merchant/orders').then(r => r.json());
+            },
+            // 轮询新订单（会消耗新订单标记）
+            getNewOrders() {
+                return fetch('/api/merchant/newOrders').then(r => r.json());
+            },
+            // 接单：new -> preparing
+            accept(no) {
+                return fetch(`/api/merchant/orders/${no}/accept`, { method: 'POST' })
+                    .then(r => r.json());
+            },
+            // 制作完成：preparing -> waiting rider
+            ready(no) {
+                return fetch(`/api/merchant/orders/${no}/ready`, { method: 'POST' })
+                    .then(r => r.json());
+            },
+            // 拒单：删除订单
+            reject(no) {
+                return fetch(`/api/merchant/orders/${no}/reject`, { method: 'POST' })
+                    .then(r => r.json());
+            },
+            // 今日统计
+            getStats() {
+                return fetch('/api/merchant/stats').then(r => r.json());
+            }
+        };
+
+        // ============ 渲染订单列表 ============
+        const statusText = {
+            new: '<span class="oc-status new">待接单</span>',
+            preparing: '<span class="oc-status preparing">制作中</span>',
+            done: '<span class="oc-status done">已完成</span>',
+            failed: '<span class="oc-status done">配送失败</span>',
+            cancelled: '<span class="oc-status done">已取消</span>'
+        };
+
+        function renderOrders() {
+            const list = document.getElementById('orderList');
+            if (!orders || orders.length === 0) {
+                list.innerHTML = `
+                    <div class="empty-orders">
+                        <div class="eo-icon">🛒</div>
+                        <div class="eo-text">暂无订单，休息一下吧</div>
+                    </div>`;
+                return;
+            }
+            list.innerHTML = orders.map(o => `
+                <div class="order-card">
+                    <div class="oc-header">
+                        <div class="oc-left">
+                            <span class="oc-no">取餐号 ${o.no_short}</span>
+                            <span>·</span>
+                            <span>${o.table}</span>
+                            <span class="oc-time">${o.time}</span>
+                        </div>
+                        <div class="oc-header-right">
+                            ${statusText[o.status] || ''}
+                            <span class="oc-no" style="margin-left:6px">#${o.no}</span>
+                        </div>
+                    </div>
+                    <div class="oc-body">
+                        <div class="oc-food-icon">${o.icon || '🍽️'}</div>
+                        <div class="oc-info">
+                            <div class="oc-items">${o.items}</div>
+                            ${o.remark ? `<div class="oc-remark">备注：${o.remark}</div>` : ''}
+                        </div>
+                    </div>
+                    <div class="oc-footer">
+                        <div class="oc-amount">
+                            ${o.table === '配送' ? '配送费 免费 · ' : ''}
+                            合计 <span class="price">¥${Number(o.subtotal).toFixed(2)}</span>
+                            <div style="font-size:11px;color:#bbb;margin-top:2px">
+                                ${o.time} 下单 · ${o.receiverNameMasked || ''} ${o.phoneMasked || o.phone || ''}
+                            </div>
+                        </div>
+                        <div class="oc-btns">
+                            <button class="oc-btn ghost" onclick="printOrder('${o.no}')">打印</button>
+                            ${o.status === 'new'
+                    ? `<button class="oc-btn primary" onclick="acceptOrder('${o.no}')">接单</button>
+                                   <button class="oc-btn reject" onclick="rejectOrder('${o.no}')">拒单</button>`
+                    : (o.status_text === '商家制作中'
+                        ? `<button class="oc-btn primary" onclick="readyOrder('${o.no}')">制作完成</button>
+                           <button class="oc-btn ghost" onclick="showToast('订单详情页（待开发）')">查看详情</button>`
+                        : `<button class="oc-btn ghost" onclick="showToast('订单详情页（待开发）')">查看详情</button>`)}
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // ============ 打印订单（隐私脱敏） ============
+        function printOrder(no) {
+            const o = (orders || []).find(x => String(x.no) === String(no));
+            if (!o) { showToast('订单不存在'); return; }
+            const w = window.open('', '_blank', 'width=360,height=600');
+            if (!w) { showToast('浏览器阻止了打印窗口'); return; }
+            w.document.write(
+                '<html><head><meta charset="utf-8"><title>订单 ' + no + '</title>' +
+                '<style>body{font-family:-apple-system,"Microsoft YaHei",sans-serif;padding:16px;font-size:13px;}' +
+                'h2{font-size:16px;margin-bottom:10px}hr{border:none;border-top:1px dashed #999;margin:10px 0}' +
+                '.row{display:flex;justify-content:space-between;padding:3px 0}</style></head><body>' +
+                '<h2>订单小票</h2>' +
+                '<div class="row"><span>订单号</span><span>' + o.no + '</span></div>' +
+                '<div class="row"><span>下单时间</span><span>' + (o.time || '') + '</span></div>' +
+                '<hr>' +
+                '<div class="row"><span>收货人</span><span>' + (o.receiverNameMasked || '') + '</span></div>' +
+                '<div class="row"><span>联系方式</span><span>' + (o.phoneMasked || '') + '</span></div>' +
+                '<div class="row"><span>商品</span><span>' + (o.items || '') + '</span></div>' +
+                (o.reservationTime ? '<div class="row"><span>预约时间</span><span>' + o.reservationTime + '</span></div>' : '') +
+                (o.remark ? '<div class="row"><span>备注</span><span>' + o.remark + '</span></div>' : '') +
+                '<hr><div class="row"><span>合计</span><span>¥' + Number(o.subtotal || 0).toFixed(2) + '</span></div>' +
+                '</body></html>'
+            );
+            w.document.close();
+            w.focus();
+            w.print();
+        }
+
+        // ============ 订单操作（调用后端） ============
+        async function acceptOrder(no) {
+            const res = await API.accept(no);
+            if (res.ok) {
+                showToast('已接单');
+                await loadAll();   // 重新拉取订单 + 统计
+            } else {
+                showToast(res.msg || '接单失败');
+            }
+        }
+
+        async function rejectOrder(no) {
+            if (!confirm('确定拒单吗？此订单将被删除')) return;
+            const res = await API.reject(no);
+            if (res.ok) {
+                showToast('已拒单');
+                await loadAll();
+            } else {
+                showToast(res.msg || '拒单失败');
+            }
+        }
+
+        async function readyOrder(no) {
+            const res = await API.ready(no);
+            if (res.ok) {
+                showToast('已标记制作完成，等待配送员接单');
+                await loadAll();
+            } else {
+                showToast(res.msg || '操作失败');
+            }
+        }
+
+        // ============ 统计 ============
+        async function updateStats() {
+            try {
+                const s = await API.getStats();
+                document.getElementById('todayOrders').textContent = s.today;
+                document.getElementById('pendingOrders').textContent = s.pending;
+                document.getElementById('todayRevenue').textContent = '¥' + Number(s.revenue).toFixed(1);
+            } catch (e) {
+                console.warn('统计拉取失败', e);
+            }
+        }
+
+        // ============ 加载订单 + 统计（统一刷新入口） ============
+        async function loadAll() {
+            try {
+                const data = await API.getOrders();
+                orders = data.orders || [];
+                // 当前列表中所有订单都记入"已提醒"集合（历史订单不重复提醒）
+                orders.forEach(o => notifiedOrders.add(o.no));
+                renderOrders();
+                updateStats();
+            } catch (e) {
+                console.warn('订单拉取失败', e);
+            }
+        }
+
+        // ============ 新订单轮询 + 声音 + 横幅 ============
+        const banner = document.getElementById('newOrderBanner');
+        const bannerText = document.getElementById('bannerText');
+        const sound = document.getElementById('orderSound');
+
+        async function checkNewOrders() {
+            try {
+                const data = await API.getNewOrders();
+                const fresh = (data.orders || [])
+                    .filter(o => o.is_new && !notifiedOrders.has(o.no));
+                if (fresh.length > 0) {
+                    fresh.forEach(o => notifiedOrders.add(o.no));
+                    bannerText.textContent = `您有 ${fresh.length} 笔新订单`;
+                    notifyNewOrder();
+                    await loadAll();  // 刷新列表与统计
+                }
+            } catch (e) {
+                console.warn('新订单轮询失败', e);
+            }
+        }
+
+        function notifyNewOrder() {
+            banner.classList.remove('show');
+            void banner.offsetWidth; // 重置动画
+            try {
+                sound.currentTime = 0;
+                const p = sound.play();
+                if (p !== undefined) p.catch(() => console.log('需用户先点击页面'));
+            } catch (e) { /* 忽略 */ }
+            banner.classList.add('show');
+            setTimeout(hideBanner, 5000);
+        }
+
+        function hideBanner() {
+            banner.classList.remove('show');
+        }
+
+        // ============ 轻提示 ============
+        let toastTimer = null;
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.style.display = 'block';
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => { t.style.display = 'none'; }, 1600);
+        }
+
+        // ============ 自动刷新 ============
+        function startAutoRefresh() {
+            // 启动后立即拉取一次订单，并每 10 秒轮询新订单
+            loadAll();
+            setInterval(checkNewOrders, 10000);
+        }
+
+        // ============ 天气信息 ============
+        function loadWeather() {
+            fetch('/api/weather/summary', { credentials: 'same-origin' })
+                .then(r => r.json())
+                .then(res => {
+                    const bar = document.getElementById('weatherBar');
+                    if (!bar || !res || res.code !== 200) return;
+                    const w = res.data || {};
+                    const parts = [];
+                    if (w.condition) parts.push(w.condition);
+                    if (w.temperature != null) parts.push(w.temperature + '℃');
+                    if (w.rainLevel) parts.push('降雨 ' + w.rainLevel);
+                    if (w.windLevel) parts.push('风力 ' + w.windLevel + ' 级');
+                    if (Number(w.extraMinutes || 0) > 0) parts.push('配送加时 ' + w.extraMinutes + ' 分钟');
+                    if (w.blockOrders) parts.push('⚠ 暂停下单');
+                    if (!parts.length) return;
+                    bar.textContent = '🌦 ' + parts.join(' · ');
+                    bar.style.display = 'block';
+                    if (w.blockOrders) {
+                        bar.style.background = '#ffecec';
+                        bar.style.color = '#b23a3a';
+                    }
+                })
+                .catch(() => {});
+        }
+
+        // ============ 初始化 ============
+        startAutoRefresh();
+        loadWeather();
+    </script>
+    <script src="/static/js/auth.js"></script>
+    <script src="/static/js/message-badge.js"></script>
+</body>
+
+</html>

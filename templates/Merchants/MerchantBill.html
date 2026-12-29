@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>商家账单</title>
+    <style>
+        :root {
+            --primary: #07c160;
+            --primary-dark: #06ad56;
+            --primary-light: #e6f8ee;
+            --orange: #ff9430;
+            --red: #fa5151;
+            --gray-bg: #f6f7f9;
+            --text-main: #222;
+            --text-sub: #999;
+            --text-light: #bbb;
+            --card-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            min-height: 100%;
+            font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+            background: var(--gray-bg);
+            color: var(--text-main);
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .header {
+            background: var(--primary);
+            padding: 14px 16px;
+            padding-top: calc(14px + env(safe-area-inset-top));
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .header .back {
+            color: #fff;
+            text-decoration: none;
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        .header .title {
+            flex: 1;
+            font-size: 17px;
+            font-weight: 700;
+        }
+
+        .header .withdraw {
+            border: 1px solid rgba(255, 255, 255, .65);
+            background: rgba(255, 255, 255, .15);
+            color: #fff;
+            font-size: 13px;
+            padding: 6px 12px;
+            border-radius: 16px;
+            cursor: pointer;
+        }
+
+        .page-wrap {
+            padding: 12px 16px 30px;
+        }
+
+        .summary {
+            background: #fff;
+            border-radius: 14px;
+            padding: 16px;
+            display: flex;
+            text-align: center;
+            box-shadow: var(--card-shadow);
+            margin-bottom: 12px;
+        }
+
+        .summary .item {
+            flex: 1;
+        }
+
+        .summary .item + .item {
+            border-left: 1px solid #f2f2f2;
+        }
+
+        .summary .lb {
+            font-size: 12px;
+            color: var(--text-sub);
+            margin-bottom: 5px;
+        }
+
+        .summary .val {
+            font-size: 18px;
+            font-weight: 800;
+        }
+
+        .summary .income .val {
+            color: var(--primary);
+        }
+
+        .summary .withdraw .val {
+            color: var(--orange);
+        }
+
+        .summary .money .val {
+            color: var(--primary-dark);
+        }
+
+        .tab-bar {
+            display: flex;
+            background: #fff;
+            border-radius: 12px;
+            overflow: hidden;
+            margin-bottom: 12px;
+            box-shadow: var(--card-shadow);
+        }
+
+        .tab-bar .tab {
+            flex: 1;
+            text-align: center;
+            padding: 11px 0;
+            font-size: 14px;
+            color: var(--text-sub);
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+        }
+
+        .tab-bar .tab.active {
+            color: var(--primary);
+            font-weight: 700;
+            border-bottom-color: var(--primary);
+        }
+
+        .record-item {
+            background: #fff;
+            border-radius: 12px;
+            padding: 14px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            box-shadow: var(--card-shadow);
+        }
+
+        .record-item .icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            margin-right: 12px;
+            flex-shrink: 0;
+        }
+
+        .record-item .info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .record-item .title {
+            font-size: 15px;
+            font-weight: 600;
+            margin-bottom: 3px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .record-item .time {
+            font-size: 12px;
+            color: var(--text-light);
+        }
+
+        .record-item .amount {
+            font-size: 17px;
+            font-weight: 800;
+        }
+
+        .record-item .amount.income {
+            color: var(--primary);
+        }
+
+        .record-item .amount.withdraw {
+            color: var(--orange);
+        }
+
+        .empty-tip {
+            text-align: center;
+            color: var(--text-light);
+            padding: 60px 0;
+            font-size: 14px;
+        }
+
+        .toast {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.75);
+            color: #fff;
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-size: 14px;
+            z-index: 1000;
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header">
+        <a class="back" href="/Merchant">←</a>
+        <span class="title">商家账单</span>
+        <button class="withdraw" onclick="location.href='/WithdrawFundsforMerchant'">提现</button>
+    </div>
+
+    <div class="page-wrap">
+        <div class="summary">
+            <div class="item income">
+                <div class="lb">累计收入</div>
+                <div class="val">¥<span id="totalIncome">0.00</span></div>
+            </div>
+            <div class="item withdraw">
+                <div class="lb">累计提现</div>
+                <div class="val">¥<span id="totalWithdraw">0.00</span></div>
+            </div>
+            <div class="item money">
+                <div class="lb">当前余额</div>
+                <div class="val">¥<span id="balanceNum">0.00</span></div>
+            </div>
+        </div>
+
+        <div class="tab-bar">
+            <div class="tab active" onclick="switchTab('all', this)">全部</div>
+            <div class="tab" onclick="switchTab('income', this)">收入</div>
+            <div class="tab" onclick="switchTab('withdraw', this)">提现</div>
+        </div>
+
+        <div id="recordList"></div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        (function () {
+            try {
+                var serverRoles = {{ canteen_roles | tojson | safe }} || [];
+                if (Array.isArray(serverRoles)) {
+                    localStorage.setItem('canteen_roles', JSON.stringify(serverRoles));
+                }
+            } catch (e) { }
+            try {
+                var uid = {{ user_id | tojson | safe }};
+                if (uid) localStorage.setItem('merchant_id', uid);
+            } catch (e) { }
+        })();
+
+        var allBills = [];
+        var currentFilter = 'all';
+
+        function showToast(msg) {
+            var t = document.getElementById('toast');
+            t.textContent = msg;
+            t.style.display = 'block';
+            clearTimeout(showToast._timer);
+            showToast._timer = setTimeout(function () { t.style.display = 'none'; }, 1600);
+        }
+
+        function escapeHtml(text) {
+            var div = document.createElement('div');
+            div.textContent = text == null ? '' : String(text);
+            return div.innerHTML;
+        }
+
+        function loadBills() {
+            fetch('/api/merchant/bills', { credentials: 'same-origin' })
+                .then(function (r) { return r.json(); })
+                .then(function (res) {
+                    if (!res || res.code !== 200) {
+                        showToast((res && res.msg) || '账单加载失败');
+                        return;
+                    }
+                    allBills = Array.isArray(res.data) ? res.data : [];
+                    var summary = res.summary || {};
+                    document.getElementById('totalIncome').textContent = Number(summary.income || 0).toFixed(2);
+                    document.getElementById('totalWithdraw').textContent = Number(summary.withdraw || 0).toFixed(2);
+                    document.getElementById('balanceNum').textContent = Number(res.money || 0).toFixed(2);
+                    render();
+                })
+                .catch(function () { showToast('网络错误，账单加载失败'); });
+        }
+
+        function switchTab(filter, el) {
+            currentFilter = filter;
+            document.querySelectorAll('.tab').forEach(function (t) {
+                t.classList.remove('active');
+            });
+            if (el) el.classList.add('active');
+            render();
+        }
+
+        function render() {
+            var box = document.getElementById('recordList');
+            var list = currentFilter === 'all'
+                ? allBills
+                : allBills.filter(function (b) { return b.type === currentFilter; });
+
+            if (!list.length) {
+                box.innerHTML = '<div class="empty-tip">暂无账单记录</div>';
+                return;
+            }
+
+            box.innerHTML = list.map(function (b) {
+                var isIncome = b.type === 'income';
+                var icon = isIncome ? '💰' : '🏦';
+                var bg = isIncome ? '#e6f8ee' : '#fff5e6';
+                var amount = Number(b.amount || 0).toFixed(2);
+                return '' +
+                    '<div class="record-item">' +
+                    '<div class="icon" style="background:' + bg + '">' + icon + '</div>' +
+                    '<div class="info">' +
+                    '<div class="title">' + escapeHtml(b.title || (isIncome ? '订单收入' : '提现')) + '</div>' +
+                    '<div class="time">' + escapeHtml(b.time || '') + '</div>' +
+                    '</div>' +
+                    '<div class="amount ' + (isIncome ? 'income' : 'withdraw') + '">' +
+                    (isIncome ? '+' : '-') + '¥' + amount +
+                    '</div>' +
+                    '</div>';
+            }).join('');
+        }
+
+        loadBills();
+    </script>
+    <script src="/static/js/auth.js"></script>
+</body>
+
+</html>

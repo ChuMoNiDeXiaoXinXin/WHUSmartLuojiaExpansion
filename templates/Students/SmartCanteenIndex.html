@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>智慧珞珈点餐与购物系统首页</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+
+    body {
+      background: #f5f5f5;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #00b894, #00d2a0);
+      padding: 12px 16px 20px;
+    }
+
+    .location-bar {
+      color: #fff;
+      font-size: 15px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .location-bar .geo {
+      margin-right: 4px;
+    }
+
+    .location-bar .arrow {
+      margin-left: auto;
+      font-size: 12px;
+      opacity: .9;
+    }
+
+    .search-box {
+      background: #fff;
+      margin: 0 16px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      padding: 10px 14px;
+    }
+
+    .search-box .icon {
+      color: #bbb;
+      margin-right: 8px;
+      font-size: 16px;
+    }
+
+    .search-link {
+      display: block;
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .search-link .search-box {
+      cursor: pointer;
+    }
+
+    .search-link input {
+      cursor: pointer;
+    }
+
+    .search-box input {
+      border: none;
+      outline: none;
+      flex: 1;
+      font-size: 14px;
+      color: #999;
+    }
+
+    .banner {
+      margin: 16px;
+      border-radius: 12px;
+      width: 100%;
+      height: 500px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .banner-slides,
+    .banner-slides img {
+      width: 100%;
+      height: 100%;
+    }
+
+    .banner-slides img {
+      position: absolute;
+      inset: 0;
+      object-fit: contain;
+      opacity: 0;
+      transition: opacity 0.5s ease;
+    }
+
+    .banner img {
+      width: 100%;
+      display: block;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .banner-note {
+      position: absolute;
+      bottom: 8px;
+      left: 12px;
+      color: #fff;
+      background: rgba(0, 180, 148, .7);
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+    }
+
+    .banner-slides img.active {
+      opacity: 1;
+    }
+
+    .banner-btn {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      border: 0;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      background: rgb(0 0 0 / 45%);
+      color: #fff;
+      font-size: 28px;
+      cursor: pointer;
+    }
+
+    .banner-btn.prev { left: 12px; }
+    .banner-btn.next { right: 12px; }
+
+    .banner-dots {
+      position: absolute;
+      left: 50%;
+      bottom: 14px;
+      display: flex;
+      gap: 8px;
+      transform: translateX(-50%);
+    }
+
+    .banner-dots button {
+      width: 9px;
+      height: 9px;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: rgb(255 255 255 / 60%);
+      cursor: pointer;
+    }
+
+    .banner-dots button.active {
+      background: #fff;
+    }
+
+    .categories {
+      background: #fff;
+      margin: 0 16px;
+      border-radius: 12px;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 18px 8px;
+    }
+
+    .cat-item {
+      text-align: center;
+      cursor: pointer;
+      transition: transform .15s;
+    }
+
+    .cat-item:hover {
+      transform: scale(1.06);
+    }
+
+    .cat-item .circle {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      margin: 0 auto 6px;
+      background: #e6faf5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+    }
+
+    .cat-item .label {
+      font-size: 12px;
+      color: #333;
+    }
+
+    .section-title {
+      background: #fff;
+      margin: 16px 16px 0;
+      border-radius: 12px 12px 0 0;
+      padding: 14px 16px;
+      font-size: 16px;
+      font-weight: 700;
+      color: #333;
+    }
+
+    /* ===== 闲置物品 ===== */
+    .secondhand-section {
+      display: none;
+      background: #fff;
+      margin: 14px 16px 0;
+      border-radius: 12px;
+      padding: 14px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, .04);
+    }
+
+    .secondhand-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .secondhand-head h2 {
+      font-size: 16px;
+      color: #333;
+    }
+
+    .secondhand-head span {
+      font-size: 11px;
+      color: #ff8a00;
+      background: #fff3e6;
+      padding: 3px 8px;
+      border-radius: 8px;
+    }
+
+    .secondhand-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .sh-card {
+      border: 1px solid #f0f2f2;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .sh-img {
+      height: 110px;
+      background: #f3f5f7;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 34px;
+      color: #00b894;
+      overflow: hidden;
+    }
+
+    .sh-img img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .sh-body {
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+    }
+
+    .sh-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: #333;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .sh-seller {
+      font-size: 11px;
+      color: #999;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .sh-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: auto;
+      padding-top: 6px;
+    }
+
+    .sh-price {
+      color: #e4393c;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .sh-price small {
+      font-size: 11px;
+    }
+
+    .sh-add {
+      border: none;
+      border-radius: 12px;
+      padding: 5px 10px;
+      background: #00b894;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .merchant-list {
+      background: #fff;
+      margin: 0 16px 80px;
+      border-radius: 0 0 12px 12px;
+    }
+
+    .merchant {
+      display: flex;
+      padding: 14px 16px;
+      border-top: 1px solid #f0f0f0;
+      cursor: pointer;
+    }
+
+    .merchant:first-child {
+      border-top: none;
+    }
+
+    .merchant:hover {
+      background: #f7fffd;
+    }
+
+    .m-logo {
+      width: 70px;
+      height: 70px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #00b894, #5fd4b5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      flex-shrink: 0;
+      text-align: center;
+    }
+
+    .merchant:nth-child(2) .m-logo {
+      background: linear-gradient(135deg, #00d2a0, #3be1c0);
+    }
+
+    .merchant:nth-child(3) .m-logo {
+      background: linear-gradient(135deg, #0abf62, #3fd68e);
+    }
+
+    .merchant:nth-child(4) .m-logo {
+      background: linear-gradient(135deg, #00c2a8, #4dd8c6);
+    }
+
+    .merchant:nth-child(5) .m-logo {
+      background: linear-gradient(135deg, #10a881, #3fd6b0);
+    }
+
+    .m-info {
+      margin-left: 12px;
+      flex: 1;
+    }
+
+    .m-name {
+      font-size: 15px;
+      font-weight: 600;
+      color: #333;
+    }
+
+    .m-tags {
+      margin-top: 3px;
+    }
+
+    .m-tags span {
+      font-size: 11px;
+      color: #fff;
+      background: #00b894;
+      padding: 1px 6px;
+      border-radius: 3px;
+      margin-right: 4px;
+    }
+
+    .m-meta {
+      display: flex;
+      align-items: center;
+      font-size: 12px;
+      color: #888;
+      margin-top: 6px;
+    }
+
+    .m-meta .rate {
+      color: #00b894;
+      font-weight: 600;
+      font-size: 13px;
+      margin-right: 6px;
+    }
+
+    .m-meta .divider {
+      margin: 0 6px;
+      color: #ddd;
+    }
+
+    .m-bottom {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #888;
+      margin-top: 6px;
+    }
+
+    .m-arrow {
+      color: #ccc;
+      font-size: 16px;
+      align-self: center;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 60px;
+      background: #fff;
+      border-top: 1px solid #eee;
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      box-shadow: 0 -2px 10px rgba(0, 0, 0, .05);
+      z-index: 10;
+    }
+
+    .nav-item {
+      text-align: center;
+      font-size: 11px;
+      color: #999;
+      cursor: pointer;
+    }
+
+    .nav-item .nicon {
+      font-size: 22px;
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .nav-item.active {
+      color: #00b894;
+    }
+  </style>
+</head>
+
+<body>
+  <!-- 顶部：定位+搜索 -->
+  <div class="header">
+    <div class="location-bar" onclick="location.href='/MyAddress'">
+      <span class="geo">📍</span>
+      <span id="userAddressText">{{ selected_address or '请选择地址' }}</span>
+      <span class="arrow">▾</span>
+    </div>
+  </div>
+
+  <!-- 天气信息 -->
+  <div id="weatherBar" style="display:none;margin:12px 16px 0;padding:10px 12px;border-radius:12px;background:#e8f7f2;color:#007a5e;font-size:13px;"></div>
+
+  <!-- 搜索框 -->
+  <a class="search-link" href="/search">
+    <div class="search-box">
+      <span class="icon">🔍</span>
+      <input type="text" placeholder="搜索美食/店铺" readonly aria-label="搜索美食或店铺">
+    </div>
+  </a>
+
+  <!-- 轮播图 -->
+  <div class="banner">
+    <div class="banner-slides" id="bannerSlides"></div>
+
+    <button class="banner-btn prev" type="button" aria-label="上一张">‹</button>
+    <button class="banner-btn next" type="button" aria-label="下一张">›</button>
+
+    <div class="banner-dots" aria-label="轮播图页码"></div>
+    <span class="banner-note">🔥 本周最受欢迎 / 新店特惠</span>
+  </div>
+  <!-- 分类图标（点击跳转对应分类商家页） -->
+  <div class="categories">
+    <div class="cat-item" onclick="goCat('美食')">
+      <div class="circle">🍜</div>
+      <div class="label">美食</div>
+    </div>
+    <div class="cat-item" onclick="goCat('甜点饮品')">
+      <div class="circle">🍰</div>
+      <div class="label">甜点饮品</div>
+    </div>
+    <div class="cat-item" onclick="goCat('超市便利')">
+      <div class="circle">🏪</div>
+      <div class="label">超市便利</div>
+    </div>
+    <div class="cat-item" onclick="goCat('生鲜果蔬')">
+      <div class="circle">🥬</div>
+      <div class="label">生鲜果蔬</div>
+    </div>
+    <div class="cat-item" onclick="location.href='/AllIdleItems'">
+      <div class="circle">♻️</div>
+      <div class="label">闲置物品</div>
+    </div>
+  </div>
+
+  <!-- 推荐商家列表 -->
+  <div id="merchantList" class="merchant-list"></div>
+
+  <!-- 底部导航 -->
+  <div class="bottom-nav">
+    <div class="nav-item active" onclick="location.href='/smartcanteenIndex'"><span class="nicon">🏠</span>首页</div>
+    <div class="nav-item" onclick="location.href='/allmerchants'"><span class="nicon">🏪</span>商家</div>
+    <div class="nav-item" onclick="location.href='/MyMenu'"><span class="nicon">📋</span>订单</div>
+    <div class="nav-item" onclick="location.href='/ShoppingCar'">
+      <span class="nicon">🛒<span id="cartBadge"
+          style="display:none;position:absolute;margin-left:-10px;margin-top:-5px;background:#e4393c;color:#fff;border-radius:50%;font-size:10px;width:16px;height:16px;line-height:16px;text-align:center;"></span></span>
+      购物车
+    </div>
+    <div class="nav-item" onclick="location.href='/Student'"><span class="nicon">👤</span>我的</div>
+  </div>
+
+  <script>
+    // ===== Flask 注入：roles -> localStorage['canteen_roles'] =====
+    // 这一行是 Jinja2 模板，运行时由 Flask 替换成 JSON 数组，
+    // 编辑器里报 "Property assignment expected" 是静态误报，可忽略。
+    (function () {
+      try {
+        var serverRoles = {{ canteen_roles | tojson | safe }} || [];
+        if (Array.isArray(serverRoles)) {localStorage.setItem('canteen_roles', JSON.stringify(serverRoles));}
+      } catch (e) { /* 静态打开时忽略 */ }
+    }) ();
+  </script>
+  <script>
+    // 首页地址由后端注入：{{ selected_address or '' }}
+    (function () {
+      var addressText = document.getElementById('userAddressText');
+      if (addressText) {
+        addressText.textContent = {{ (selected_address or '请选择地址') | tojson | safe }};
+      }
+    })();
+  </script>
+  <script>
+    // 统一渲染推荐商家
+    async function renderRecommendations() {
+      const container = document.getElementById('merchantList');
+    if (!container) return;
+    try {
+      const res = await fetch('/api/student/merchants');
+      const json = await res.json();
+      const merchants = json.data;
+    if (!Array.isArray(merchants) || merchants.length === 0) {
+      container.innerHTML = '<div class="empty-info">暂无推荐商家</div>';
+      return;
+    }
+    // 后端已返回带 merchantname/category/loc/score/isNew 的完整字段
+    container.innerHTML = merchants.map(function (store) {
+      const name = escapeHtml(store.merchantname);
+      const merchantId = escapeHtml(store.id);
+      const category = escapeHtml(store.category || '');
+      const location = escapeHtml(store.loc || store.address || '');
+      const rate = escapeHtml(store.rate ?? 0);
+      const sales = escapeHtml(store.sales || '0');
+      const time = escapeHtml(store.time || '');
+      const from = escapeHtml(store.from || '');
+      const tags = Array.isArray(store.tags)
+        ? store.tags.map(tag => `<span>${escapeHtml(tag)}</span>`).join('')
+        : '';
+      let logoHtml;
+      if (store.merchantlogo) {
+        logoHtml = `<img class="m-logo-img" src="${escapeHtml(store.merchantlogo)}" alt="${name}">`;
+      } else {
+        logoHtml = escapeHtml(store.name || '商家');
+      }
+      return `
+        <div class="merchant" data-store-id="${merchantId}" onclick="goMenu(this.dataset.storeId)">
+          <div class="m-logo">${logoHtml}</div>
+          <div class="m-info">
+            <div class="m-name">
+              ${name}
+              ${store.isNew ? '<span class="new-badge">【新店】</span>' : ''}
+            </div>
+            ${tags ? `<div class="m-tags">${tags}</div>` : ''}
+            <div class="m-meta">
+              <span class="rate">${rate}分</span>
+              <span>月售 ${sales}</span>
+              ${category ? `<span class="divider">|</span><span>${category}</span>` : ''}
+            </div>
+            <div class="m-bottom">
+              <span>${location}</span>
+              <span>${time}${time && from ? ' · ' : ''}${from}</span>
+            </div>
+          </div>
+          <div class="m-arrow">›</div>
+        </div>
+        `;
+      }).join('');
+    } catch (err) {
+      console.error('商家加载失败', err);
+    container.innerHTML = '<div class="empty-info">商家数据加载失败</div>';
+      }
+    }
+
+    // 轮播图加载
+    async function loadBanners() {
+      try {
+        const res = await fetch('/api/student/banners');
+        const json = await res.json();
+        const slidesBox = document.getElementById('bannerSlides');
+        slidesBox.innerHTML = (json.data || []).map(b =>
+          `<img src="${escapeHtml(b.img)}" alt="${escapeHtml(b.alt)}">`
+          ).join('');
+        initBanner(); // 原轮播初始化逻辑放到这个函数里
+      } catch (e) {
+        console.error('轮播图加载失败', e);
+      }
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? '').replace(/[&<>"']/g, function (char) {
+      const entities = {
+        '&': '&amp;', '<': '&lt;', '>': '&gt;',
+        '"': '&quot;', "'": '&#39;'
+      };
+      return entities[char];
+      });
+    }
+
+    // —— 原轮播初始化逻辑，抽取为 initBanner() ——
+    function initBanner() {
+      const banner = document.querySelector(".banner");
+      const slides = banner.querySelectorAll(".banner-slides img");
+      const dotsContainer = banner.querySelector(".banner-dots");
+      let currentIndex = 0;
+      let timer;
+
+      dotsContainer.innerHTML = ''; // 清空旧 dots
+      slides.forEach((_, index) => {
+        const dot = document.createElement("button");
+        dot.type = "button";
+        dot.setAttribute("aria-label", `切换到第 ${index + 1} 张`);
+        dot.addEventListener("click", () => showSlide(index));
+        dotsContainer.appendChild(dot);
+      });
+      const dots = dotsContainer.querySelectorAll("button");
+
+      function showSlide(index) {
+        currentIndex = (index + slides.length) % slides.length;
+        slides.forEach((slide, i) => {
+          slide.classList.toggle("active", i === currentIndex);
+        if (dots[i]) dots[i].classList.toggle("active", i === currentIndex);
+        });
+      }
+      function startAutoPlay() {
+        timer = setInterval(() => showSlide(currentIndex + 1), 3000);
+      }
+
+      banner.querySelector(".prev").addEventListener("click", () => showSlide(currentIndex - 1));
+      banner.querySelector(".next").addEventListener("click", () => showSlide(currentIndex + 1));
+      banner.addEventListener("mouseenter", () => clearInterval(timer));
+      banner.addEventListener("mouseleave", startAutoPlay);
+
+      if (slides.length > 0) {
+        showSlide(0);
+        startAutoPlay();
+      }
+    }
+
+    // 天气信息（学生端首页）
+    function loadWeather() {
+      fetch('/api/weather/summary', { credentials: 'same-origin' })
+        .then(function (r) { return r.json(); })
+        .then(function (res) {
+          var bar = document.getElementById('weatherBar');
+          if (!bar || !res || res.code !== 200) return;
+          var w = res.data || {};
+          var parts = [];
+          if (w.condition) parts.push(w.condition);
+          if (w.temperature != null) parts.push(w.temperature + '℃');
+          if (w.rainLevel) parts.push('降雨 ' + w.rainLevel);
+          if (w.windLevel) parts.push('风力 ' + w.windLevel + ' 级');
+          if (Number(w.extraMinutes || 0) > 0) parts.push('配送加时 ' + w.extraMinutes + ' 分钟');
+          if (w.blockOrders) parts.push('⚠ 暂停下单');
+          if (!parts.length) return;
+          bar.textContent = '🌦 ' + parts.join(' · ');
+          bar.style.display = 'block';
+          if (w.blockOrders) {
+            bar.style.background = '#ffecec';
+            bar.style.color = '#b23a3a';
+          }
+        })
+        .catch(function () { });
+    }
+
+    // 页面加载完成：先加载商家，再加载轮播图
+    document.addEventListener('DOMContentLoaded', function () {
+        renderRecommendations();
+        loadBanners();
+        loadWeather();
+    });
+
+    // 跳转到分类商家列表页
+    function goCat(cat) {
+      window.location.href = '/ChoosetheMerchant?cat=' + encodeURIComponent(cat);
+    }
+
+    // ===== 存储当前商家 id 到 localStorage，供子页面读取 =====
+    function setStoreId(merchantId) {
+      localStorage.setItem('currentMerchantId', merchantId);
+    }
+
+    // 点击商家跳转到该商家菜单页
+    function goMenu(merchantId) {
+      setStoreId(merchantId); 
+      window.location.href = '/menu/' + merchantId;   // merchantId 取自该商家的 id 字段
+    }
+
+    function goCart() {
+      fetch('/cart/api/list', { credentials: 'same-origin' })
+        .then(r => r.json())
+        .then(res => {
+          const carts = (res.data || []).filter(c => c && c.items && Object.keys(c.items).length > 0);
+          if (carts.length === 0) {
+            alert('购物车是空的，先去点单吧～');
+            return;
+          }
+          // 跳转到第一个商家（柜主家对柜主家）
+          const first = carts[0];
+          window.location.href = 'choose.html?store=' + encodeURIComponent(first.merchantid);
+        })
+        .catch(() => alert('加载购物车失败，请稍后再试'));
+    }
+
+    // 页面加载时更新购物车角标（跨所有商家的总件数）
+    function updateBadge() {
+      fetch('/cart/api/list', { credentials: 'same-origin' })
+        .then(r => r.json())
+        .then(res => {
+          const carts = res.data || [];
+          let total = 0;
+          carts.forEach(c => {
+            if (c && c.items) {
+              Object.values(c.items).forEach(i => total += (i.qty || 0));
+            }
+          });
+          const badge = document.getElementById('cartBadge');
+          if (total > 0) {
+            badge.style.display = 'inline-block';
+            badge.textContent = total > 99 ? '99+' : total;
+          } else {
+            badge.style.display = 'none';
+          }
+        })
+        .catch(() => {
+          const badge = document.getElementById('cartBadge');
+          if (badge) badge.style.display = 'none';
+        });
+    }
+    updateBadge();
+</script>
+<script src="/static/js/auth.js"></script>
+<script src="/static/js/message-badge.js"></script>
+</body>
+</html>

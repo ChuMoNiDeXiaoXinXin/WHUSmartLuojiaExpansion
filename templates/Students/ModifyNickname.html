@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="zh">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>修改昵称和头像</title>
+
+    <!-- 引入 Clipic.js（移动端圆形裁剪插件） -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/clipic/dist/clipic.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/clipic/dist/clipic.min.js"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+        }
+
+        body {
+            background: #f5f5f5;
+        }
+
+        .page-header {
+            background: #00b894;
+            color: #fff;
+            padding: 14px 16px;
+            display: flex;
+            align-items: center;
+        }
+
+        .page-header a {
+            color: #fff;
+            text-decoration: none;
+            font-size: 22px;
+            margin-right: 12px;
+            font-weight: 700;
+        }
+
+        .page-header span:last-child {
+            font-size: 17px;
+            font-weight: 600;
+        }
+
+        .avatar-box {
+            text-align: center;
+            padding: 24px 16px;
+            background: #fff;
+            border-bottom: 1px solid #eee;
+        }
+
+        .avatar {
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            margin: 0 auto 12px;
+            background: #f0f0f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 44px;
+            overflow: hidden;
+            border: 2px solid #e0e0e0;
+        }
+
+        .avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: none;
+        }
+
+        .form {
+            background: #fff;
+            padding: 16px;
+        }
+
+        .form label {
+            display: block;
+            font-size: 14px;
+            color: #888;
+            margin: 14px 0 6px;
+        }
+
+        .form input[type="text"] {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 15px;
+            box-sizing: border-box;
+        }
+
+        .emoji-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .emoji-list span {
+            width: 42px;
+            height: 42px;
+            font-size: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid transparent;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .emoji-list span.sel {
+            border-color: #00b894;
+            background: #e8f7f2;
+        }
+
+        .btn-upload {
+            display: inline-block;
+            margin-top: 10px;
+            padding: 8px 14px;
+            font-size: 14px;
+            color: #00b894;
+            border: 1px solid #00b894;
+            border-radius: 8px;
+            cursor: pointer;
+            background: #fff;
+        }
+
+        .save-btn {
+            width: calc(100% - 32px);
+            margin: 20px 16px;
+            padding: 13px;
+            font-size: 16px;
+            color: #fff;
+            background: #00b894;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="page-header"><a class="back" href="javascript:history.back()">←</a>
+        <span>修改昵称和头像</span></div>
+
+    <!-- 头像预览区 -->
+    <div class="avatar-box">
+        <!-- 用户点会弹出圆形裁剪框 -->
+        <div class="avatar" id="avatarPreview">
+            <span id="avatarEmoji">👤</span>
+        </div>
+        <label class="btn-upload" id="uploadBtn"><span>上传图片</span></label>
+        <div style="font-size:12px;color:#999;margin-top:6px;">上传后可在圆形选区中移动/缩放</div>
+    </div>
+
+
+    <!-- 昵称输入 -->
+    <div class="form">
+        <label>昵称</label>
+        <input type="text" id="nickInput" placeholder="请输入昵称" maxlength="20" />
+
+        <label>或选择表情头像</label>
+        <div class="emoji-list" id="emojiList">
+            <span>👤</span><span>😀</span><span>😄</span><span>🥰</span><span>😎</span>
+            <span>🤓</span><span>🐱</span><span>🐶</span><span>🐰</span><span>🦊</span>
+            <span>🐼</span><span>🐯</span><span>🦁</span><span>🐸</span><span>🍉</span>
+            <span>⚽</span><span>🎮</span><span>🎸</span><span>🚀</span><span>💪</span>
+        </div>
+    </div>
+
+    <button class="save-btn" onclick="saveProfile()">保存</button>
+
+    <script>
+        var currentAvatar = '';
+
+        window.addEventListener('DOMContentLoaded', function () {
+            var nickInput = document.getElementById('nickInput');
+            nickInput.value = localStorage.getItem('wuhanUser') || '';
+            currentAvatar = localStorage.getItem('wuhanAvatar') || '';
+            renderPreview();
+
+            // 给 emoji 绑定点击
+            document.querySelectorAll('#emojiList span').forEach(function (sp) {
+                sp.addEventListener('click', function () {
+                    document.querySelectorAll('#emojiList span').forEach(function (x) { x.classList.remove('sel'); });
+                    sp.classList.add('sel');
+                    currentAvatar = sp.textContent;
+                    renderPreview();
+                });
+            });
+
+            // 从后端读取当前用户最新的昵称和头像
+            fetch('/api/profile', { credentials: 'same-origin' })
+                .then(function (r) { return r.json(); })
+                .then(function (data) {
+                    if (!data || !data.success) return;
+                    if (data.username) nickInput.value = data.username;
+                    if (data.avatar) {
+                        currentAvatar = data.avatar;
+                        document.querySelectorAll('#emojiList span').forEach(function (x) {
+                            x.classList.toggle('sel', x.textContent === currentAvatar);
+                        });
+                        renderPreview();
+                    }
+                })
+                .catch(function () { /* 网络异常时保留 localStorage 的缓存值 */ });
+        });
+
+        function renderPreview() {
+            var box = document.getElementById('avatarPreview');
+            var span = document.getElementById('avatarEmoji');
+            var imgEl = document.getElementById('avatarImg');
+
+            // 图片预览节点只创建一次，避免覆盖掉 emoji 节点
+            if (!imgEl) {
+                imgEl = document.createElement('img');
+                imgEl.id = 'avatarImg';
+                imgEl.alt = '';
+                box.appendChild(imgEl);
+            }
+
+            var isImage = currentAvatar && (
+                currentAvatar.startsWith('data:image') ||
+                currentAvatar.startsWith('http') ||
+                currentAvatar.startsWith('/static/')
+            );
+
+            if (isImage) {
+                imgEl.src = currentAvatar;
+                imgEl.style.display = 'block';
+                span.style.display = 'none';
+            } else {
+                imgEl.style.display = 'none';
+                imgEl.removeAttribute('src');
+                span.style.display = '';
+                span.textContent = currentAvatar || '👤';
+            }
+        }
+
+        // ===== 圆形裁剪：Clipic.js =====
+        document.getElementById('uploadBtn').addEventListener('click', function (e) {
+            e.preventDefault();
+            if (!window.Clipic) { alert('裁剪组件加载失败，请检查网络并刷新'); return; }
+
+            // clipic 会自动创建 input[type=file]，选择后弹出圆形裁剪界面
+            window.Cl = new Clipic({
+                type: 'file',
+                size: 240,           // 裁剪后输出边长（圆形直径）
+                ratio: 1,            // 1:1 方形裁剪后再抠成圆形
+                output: 'base64',
+                quality: 0.8,
+                change: function (res) {
+                    // res.data：裁剪后的 base64 图片数据
+                    currentAvatar = res.data;
+                    document.querySelectorAll('#emojiList span').forEach(function (x) { x.classList.remove('sel'); });
+                    renderPreview();
+                },
+                click: function () { /* 可在此弹 loading */ },
+                success: function () { /* 完成 */ }
+            });
+            window.Cl.getImage();
+        });
+
+        function saveProfile() {
+            var nick = document.getElementById('nickInput').value.trim();
+            if (!nick) { alert('昵称不能为空'); return; }
+            if (!currentAvatar) { alert('请选择或上传一个头像'); return; }
+
+            // 交给后端写入 users.json
+            fetch('/api/change_nickname', {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ nickname: nick, avatar: currentAvatar })
+            })
+                .then(function (r) { return r.json(); })
+                .then(function (data) {
+                    if (!data || !data.success) {
+                        alert((data && data.message) || '保存失败');
+                        return;
+                    }
+                    // 本地缓存仅作显示镜像
+                    localStorage.setItem('wuhanUser', nick);
+                    localStorage.setItem('wuhanAvatar', data.avatar || currentAvatar);
+                    alert('保存成功');
+                    location.href = '/Student';
+                })
+                .catch(function () {
+                    alert('网络错误，保存失败');
+                });
+        }
+    </script>
+</body>
+
+</html>

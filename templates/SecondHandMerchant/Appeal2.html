@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>闲置交易申诉</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+        }
+
+        body {
+            background: #f5f5f5;
+            padding-bottom: 24px;
+        }
+
+        .page-header {
+            background: #00b894;
+            color: #fff;
+            padding: 14px 16px;
+            position: sticky;
+            top: 0;
+            z-index: 5;
+            display: flex;
+            align-items: center;
+        }
+
+        .page-header a {
+            color: #fff;
+            text-decoration: none;
+            font-size: 22px;
+            margin-right: 12px;
+            font-weight: 700;
+        }
+
+        .page-header .page-title {
+            font-size: 17px;
+            font-weight: 600;
+        }
+
+        .page-header .new-btn {
+            margin-left: auto;
+            margin-right: 0;
+            font-size: 14px;
+            font-weight: 600;
+            background: rgba(255, 255, 255, .22);
+            padding: 6px 12px;
+            border-radius: 16px;
+            cursor: pointer;
+        }
+
+        /* 状态筛选 */
+        .tabs {
+            display: flex;
+            background: #fff;
+            border-bottom: 1px solid #eee;
+            position: sticky;
+            top: 50px;
+            z-index: 4;
+        }
+
+        .tab {
+            flex: 1;
+            text-align: center;
+            padding: 11px 0;
+            font-size: 14px;
+            color: #666;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+        }
+
+        .tab.active {
+            color: #00b894;
+            font-weight: 600;
+            border-bottom-color: #00b894;
+        }
+
+        .list {
+            padding: 12px;
+        }
+
+        .card {
+            background: #fff;
+            border-radius: 12px;
+            padding: 14px;
+            margin-bottom: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, .04);
+            cursor: pointer;
+        }
+
+        .card .top {
+            display: flex;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .tag {
+            font-size: 11px;
+            padding: 2px 8px;
+            border-radius: 10px;
+            margin-right: 6px;
+            background: #eef2ff;
+            color: #4361ee;
+        }
+
+        .badge {
+            font-size: 11px;
+            padding: 2px 8px;
+            border-radius: 10px;
+            margin-left: auto;
+        }
+
+        .b-pending {
+            background: #fff6e6;
+            color: #f5a623;
+        }
+
+        .b-reviewing,
+        .b-reexamining {
+            background: #e6f0ff;
+            color: #2f6fed;
+        }
+
+        .b-supplement {
+            background: #fff0f0;
+            color: #e4393c;
+        }
+
+        .b-closed {
+            background: #e8f7f2;
+            color: #00b894;
+        }
+
+        .b-rejected,
+        .b-withdrawn {
+            background: #f2f2f2;
+            color: #999;
+        }
+
+        .card .reason {
+            font-size: 14px;
+            color: #333;
+            line-height: 1.5;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .card .foot {
+            display: flex;
+            align-items: center;
+            margin-top: 10px;
+            font-size: 12px;
+            color: #999;
+        }
+
+        .card .overdue {
+            color: #e4393c;
+            font-weight: 600;
+            margin-left: 8px;
+        }
+
+        .card .go {
+            margin-left: auto;
+            color: #00b894;
+        }
+
+        .empty {
+            text-align: center;
+            color: #999;
+            font-size: 14px;
+            padding: 60px 0;
+            display: none;
+        }
+
+        /* 弹层 */
+        .mask {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, .45);
+            z-index: 20;
+            display: none;
+            align-items: flex-end;
+        }
+
+        .mask.show {
+            display: flex;
+        }
+
+        .sheet {
+            background: #fff;
+            width: 100%;
+            max-height: 88vh;
+            border-radius: 16px 16px 0 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sheet-head {
+            display: flex;
+            align-items: center;
+            padding: 14px 16px;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .sheet-head a {
+            margin-left: auto;
+            color: #999;
+            text-decoration: none;
+            font-size: 18px;
+            cursor: pointer;
+        }
+
+        .sheet-body {
+            padding: 14px 16px 24px;
+            overflow-y: auto;
+        }
+
+        .sheet-body label {
+            display: block;
+            font-size: 13px;
+            color: #666;
+            margin: 12px 0 6px;
+        }
+
+        .sheet-body input,
+        .sheet-body select,
+        .sheet-body textarea {
+            width: 100%;
+            border: 1px solid #e5e5e5;
+            border-radius: 8px;
+            padding: 10px;
+            font-size: 14px;
+            background: #fafafa;
+        }
+
+        .sheet-body textarea {
+            resize: vertical;
+        }
+
+        .row {
+            display: flex;
+            gap: 8px;
+        }
+
+        .row>* {
+            flex: 1;
+        }
+
+        .primary {
+            width: 100%;
+            margin-top: 18px;
+            background: #00b894;
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            padding: 13px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .ghost {
+            width: 100%;
+            margin-top: 10px;
+            background: #fff;
+            color: #e4393c;
+            border: 1px solid #ffd6d6;
+            border-radius: 10px;
+            padding: 12px;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        /* 详情 */
+        .kv {
+            display: flex;
+            padding: 8px 0;
+            border-bottom: 1px solid #f5f5f5;
+            font-size: 14px;
+        }
+
+        .kv .k {
+            width: 92px;
+            color: #999;
+            flex-shrink: 0;
+        }
+
+        .kv .v {
+            flex: 1;
+            color: #333;
+            word-break: break-all;
+        }
+
+        .timeline {
+            margin-top: 8px;
+            padding-left: 4px;
+        }
+
+        .tl-item {
+            position: relative;
+            padding: 0 0 14px 18px;
+            border-left: 2px solid #e8f7f2;
+            font-size: 13px;
+        }
+
+        .tl-item:last-child {
+            border-left-color: transparent;
+            padding-bottom: 0;
+        }
+
+        .tl-item::before {
+            content: "";
+            position: absolute;
+            left: -5px;
+            top: 5px;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #00b894;
+        }
+
+        .tl-item .t {
+            color: #999;
+            font-size: 11px;
+        }
+
+        .tl-item .a {
+            color: #333;
+            margin: 2px 0;
+        }
+
+        .tl-item .n {
+            color: #666;
+            font-size: 12px;
+        }
+
+        .section-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+            margin: 18px 0 6px;
+        }
+
+        .warn {
+            background: #fff6e6;
+            color: #c47f00;
+            font-size: 12px;
+            padding: 10px;
+            border-radius: 8px;
+            line-height: 1.5;
+            margin-top: 12px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="page-header">
+        <a href="/Merchant2">←</a>
+        <span class="page-title">闲置交易申诉</span>
+        <span class="new-btn" onclick="openCreate()">＋ 申诉</span>
+    </div>
+
+    <div class="tabs" id="tabs">
+        <div class="tab active" data-status="">全部</div>
+        <div class="tab" data-status="pending">待受理</div>
+        <div class="tab" data-status="reviewing">复核中</div>
+        <div class="tab" data-status="closed">已结案</div>
+    </div>
+
+    <div class="list" id="list"></div>
+    <div class="empty" id="empty">暂无申诉记录</div>
+
+    <!-- 提交申诉 -->
+    <div class="mask" id="createMask">
+        <div class="sheet">
+            <div class="sheet-head"><span>提交申诉</span><a onclick="closeCreate()">✕</a></div>
+            <div class="sheet-body">
+                <label>业务类型 *</label>
+                <select id="fLine"></select>
+
+                <label>申诉类型 *</label>
+                <select id="fType"></select>
+
+                <label>申诉请求 *</label>
+                <select id="fRequest"></select>
+
+                <label>处理对象 / 订单号 / 商品 ID</label>
+                <input id="fTarget" placeholder="如订单号、商品 ID、店铺 ID">
+
+                <label>原处理人 ID（用于回避校验，选填）</label>
+                <input id="fHandler" maxlength="13" inputmode="numeric" placeholder="作出处理的账号 ID（4～13位数字）">
+
+                <label>原处理等级</label>
+                <select id="fLevel">
+                    <option value="">未填</option>
+                    <option value="L1">L1 提示</option>
+                    <option value="L2">L2 下架</option>
+                    <option value="L3">L3 限制</option>
+                    <option value="L4">L4 封禁 / 关店</option>
+                </select>
+
+                <label>原处理措施</label>
+                <div class="row">
+                    <select id="fActionType">
+                        <option value="">未填</option>
+                        <option value="score_deduction">扣信用分</option>
+                        <option value="money_deduction">扣款</option>
+                        <option value="restriction">限制功能</option>
+                        <option value="delist">下架商品</option>
+                        <option value="close_shop">关店</option>
+                        <option value="ban">封禁账号</option>
+                    </select>
+                </div>
+                <div class="row" style="margin-top:8px;">
+                    <input id="fScore" type="number" placeholder="扣分值">
+                    <input id="fMoney" type="number" placeholder="扣款金额">
+                    <input id="fDays" type="number" placeholder="限制天数">
+                </div>
+
+                <label>事实与理由 *</label>
+                <textarea id="fReason" rows="4" placeholder="请具体说明，不少于 5 个字"></textarea>
+
+                <label>证据（每行一条，选填）</label>
+                <textarea id="fEvidence" rows="2" placeholder="如：备案凭证.jpg"></textarea>
+
+                <button class="primary" onclick="submitCreate()">提交申诉</button>
+                <div class="warn">申诉应自收到处理通知之日起 7 日内提出。材料不全时我们会一次性告知需补正的内容。</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 申诉详情 -->
+    <div class="mask" id="detailMask">
+        <div class="sheet">
+            <div class="sheet-head"><span>申诉详情</span><a onclick="closeDetail()">✕</a></div>
+            <div class="sheet-body" id="detailBody"></div>
+        </div>
+    </div>
+
+    <script>
+        var RULES = null;
+        var CURRENT = [];
+        var currentStatus = '';
+        var currentDetail = null;
+
+        // ===== 工具 =====
+        async function api(url, options) {
+            var opt = Object.assign({ credentials: 'same-origin' }, options || {});
+            if (opt.body && typeof opt.body !== 'string') {
+                opt.headers = Object.assign({ 'Content-Type': 'application/json' }, opt.headers || {});
+                opt.body = JSON.stringify(opt.body);
+            }
+            var res = await fetch(url, opt);
+            var data = await res.json().catch(function () { return {}; });
+            if (!res.ok || (data && data.code && data.code !== 200)) {
+                var msg = (data && (data.msg || data.message)) || ('请求失败（' + res.status + '）');
+                throw new Error(msg);
+            }
+            return data;
+        }
+
+        function esc(s) {
+            return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+                return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+            });
+        }
+
+        function fillSelect(el, map, placeholder) {
+            var html = placeholder ? '<option value="">' + placeholder + '</option>' : '';
+            Object.keys(map).forEach(function (k) {
+                html += '<option value="' + k + '">' + esc(map[k]) + '</option>';
+            });
+            el.innerHTML = html;
+        }
+
+        // ===== 初始化 =====
+        if (!localStorage.getItem('wuhanId')) {
+            location.href = '/login';
+        }
+
+        async function boot() {
+            try {
+                RULES = (await api('/api/appeal/rules')).data;
+            } catch (e) {
+                alert('规则加载失败：' + e.message);
+                return;
+            }
+            fillSelect(document.getElementById('fLine'), RULES.business_lines);
+            fillSelect(document.getElementById('fType'), RULES.types);
+            fillSelect(document.getElementById('fRequest'), RULES.requests);
+            var lineSelect = document.getElementById('fLine');
+            if (lineSelect) {
+                lineSelect.value = 'secondhand';
+                lineSelect.disabled = true;
+            }
+            await loadList();
+        }
+
+        async function loadList() {
+            var url = '/api/appeal/list?mine=1&business_line=secondhand';
+            if (currentStatus) url += '&status=' + encodeURIComponent(currentStatus);
+            try {
+                var data = await api(url);
+                CURRENT = data.data || [];
+                renderList();
+            } catch (e) {
+                document.getElementById('list').innerHTML =
+                    '<div class="empty" style="display:block">加载失败：' + esc(e.message) + '</div>';
+            }
+        }
+
+        function statusClass(s) {
+            return 'b-' + (s || 'pending');
+        }
+
+        function renderList() {
+            var list = document.getElementById('list');
+            var empty = document.getElementById('empty');
+            if (!CURRENT.length) {
+                list.innerHTML = '';
+                empty.style.display = 'block';
+                return;
+            }
+            empty.style.display = 'none';
+            list.innerHTML = CURRENT.map(function (a) {
+                return '<div class="card" onclick="openDetail(\'' + a.id + '\')">' +
+                    '<div class="top">' +
+                    '<span class="tag">' + esc(a.business_line_label || a.business_line) + '</span>' +
+                    '<span class="tag" style="background:#f5f5f5;color:#666">' + esc(a.type_label || a.type) + '</span>' +
+                    '<span class="badge ' + statusClass(a.status) + '">' + esc(a.status_label || a.status) + '</span>' +
+                    '</div>' +
+                    '<div class="reason">' + esc(a.reason || '') + '</div>' +
+                    '<div class="foot">' +
+                    '<span>' + esc((a.created_at || '').slice(0, 16)) + '</span>' +
+                    (a.overdue ? '<span class="overdue">已超时</span>' : '') +
+                    '<span class="go">查看 ›</span>' +
+                    '</div>' +
+                    '</div>';
+            }).join('');
+        }
+
+        // ===== 提交 =====
+        function openCreate() { document.getElementById('createMask').classList.add('show'); }
+        function closeCreate() { document.getElementById('createMask').classList.remove('show'); }
+
+        async function submitCreate() {
+            var reason = document.getElementById('fReason').value.trim();
+            if (reason.length < 5) { alert('请填写具体的事实与理由（不少于 5 字）'); return; }
+
+            var actionType = document.getElementById('fActionType').value;
+            var payload = {
+                business_line: document.getElementById('fLine').value,
+                type: document.getElementById('fType').value,
+                request: document.getElementById('fRequest').value,
+                target_type: '',
+                target_id: document.getElementById('fTarget').value.trim(),
+                original_handler: document.getElementById('fHandler').value.trim(),
+                original_level: document.getElementById('fLevel').value,
+                reason: reason,
+                evidence: document.getElementById('fEvidence').value.split('\n')
+                    .map(function (x) { return x.trim(); }).filter(Boolean)
+            };
+            if (actionType) {
+                payload.original_action = {
+                    type: actionType,
+                    level: document.getElementById('fLevel').value || '',
+                    score: Number(document.getElementById('fScore').value || 0),
+                    money: Number(document.getElementById('fMoney').value || 0),
+                    days: Number(document.getElementById('fDays').value || 0)
+                };
+            }
+
+            try {
+                await api('/api/appeal/create', { method: 'POST', body: payload });
+                alert('申诉已提交');
+                closeCreate();
+                document.getElementById('fReason').value = '';
+                document.getElementById('fEvidence').value = '';
+                await loadList();
+            } catch (e) {
+                alert(e.message);
+            }
+        }
+
+        // ===== 详情 =====
+        async function openDetail(id) {
+            try {
+                var data = await api('/api/appeal/' + id);
+                currentDetail = data.data;
+                renderDetail(data.data, data.actions || []);
+                document.getElementById('detailMask').classList.add('show');
+            } catch (e) {
+                alert(e.message);
+            }
+        }
+
+        function closeDetail() {
+            document.getElementById('detailMask').classList.remove('show');
+            currentDetail = null;
+        }
+
+        function renderDetail(a, actions) {
+            var el = document.getElementById('detailBody');
+            var html = '';
+            html += '<div class="kv"><div class="k">状态</div><div class="v">' +
+                '<span class="badge ' + statusClass(a.status) + '">' + esc(a.status_label) + '</span></div></div>';
+            html += '<div class="kv"><div class="k">业务类型</div><div class="v">' + esc(a.business_line_label) + '</div></div>';
+            html += '<div class="kv"><div class="k">申诉类型</div><div class="v">' + esc(a.type_label) + '</div></div>';
+            html += '<div class="kv"><div class="k">申诉请求</div><div class="v">' + esc(a.request_label) + '</div></div>';
+            if (a.target_id) html += '<div class="kv"><div class="k">处理对象</div><div class="v">' + esc(a.target_id) + '</div></div>';
+            html += '<div class="kv"><div class="k">提交时间</div><div class="v">' + esc(a.created_at) + '</div></div>';
+            if (a.due_at) html += '<div class="kv"><div class="k">处理期限</div><div class="v">' + esc(a.due_at) +
+                (a.overdue ? ' <span style="color:#e4393c;font-weight:600">已超时</span>' : '') + '</div></div>';
+            html += '<div class="kv"><div class="k">事实与理由</div><div class="v">' + esc(a.reason) + '</div></div>';
+
+            if (a.conclusion) {
+                html += '<div class="kv"><div class="k">复核结论</div><div class="v"><b>' + esc(a.conclusion_label) + '</b>' +
+                    (a.conclusion_note ? '<br>' + esc(a.conclusion_note) : '') + '</div></div>';
+            }
+            if (a.supplementary_items && a.supplementary_items.length) {
+                html += '<div class="kv"><div class="k">需补正</div><div class="v">' + a.supplementary_items.map(esc).join('<br>') + '</div></div>';
+            }
+
+            if (a.timeline && a.timeline.length) {
+                html += '<div class="section-title">处理进度</div><div class="timeline">';
+                a.timeline.slice().reverse().forEach(function (t) {
+                    html += '<div class="tl-item"><div class="t">' + esc(t.time) + '</div>' +
+                        '<div class="a">' + esc(t.action) + '</div>' +
+                        (t.note ? '<div class="n">' + esc(t.note) + '</div>' : '') + '</div>';
+                });
+                html += '</div>';
+            }
+
+            if (actions.indexOf('withdraw') >= 0) {
+                html += '<button class="ghost" onclick="withdraw()">撤回申诉</button>';
+            }
+            if (actions.indexOf('submit_supplement') >= 0) {
+                html += '<div class="section-title">提交补正材料</div>' +
+                    '<textarea id="supInput" rows="3" placeholder="每行一条材料名称"></textarea>' +
+                    '<button class="primary" onclick="submitSupplement()">提交补正</button>';
+            }
+
+            html += '<div class="warn">对处理结果有异议可继续申诉；平台结论不影响您依法向有关部门投诉或提起诉讼。</div>';
+            el.innerHTML = html;
+        }
+
+        async function withdraw() {
+            if (!currentDetail || !confirm('确定撤回该申诉吗？')) return;
+            try {
+                await api('/api/appeal/' + currentDetail.id + '/withdraw', { method: 'POST', body: {} });
+                alert('已撤回');
+                closeDetail();
+                await loadList();
+            } catch (e) { alert(e.message); }
+        }
+
+        async function submitSupplement() {
+            var val = document.getElementById('supInput').value;
+            var materials = val.split('\n').map(function (x) { return x.trim(); }).filter(Boolean);
+            if (!materials.length) { alert('请填写补正材料'); return; }
+            try {
+                await api('/api/appeal/' + currentDetail.id + '/supplement',
+                    { method: 'POST', body: { action: 'submit', materials: materials } });
+                alert('已提交补正');
+                closeDetail();
+                await loadList();
+            } catch (e) { alert(e.message); }
+        }
+
+        // ===== 交互 =====
+        document.getElementById('tabs').addEventListener('click', function (e) {
+            var tab = e.target.closest('.tab');
+            if (!tab) return;
+            document.querySelectorAll('.tab').forEach(function (t) { t.classList.remove('active'); });
+            tab.classList.add('active');
+            currentStatus = tab.getAttribute('data-status') || '';
+            loadList();
+        });
+
+        document.getElementById('createMask').addEventListener('click', function (e) {
+            if (e.target === this) closeCreate();
+        });
+        document.getElementById('detailMask').addEventListener('click', function (e) {
+            if (e.target === this) closeDetail();
+        });
+
+        boot();
+    </script>
+</body>
+
+</html>

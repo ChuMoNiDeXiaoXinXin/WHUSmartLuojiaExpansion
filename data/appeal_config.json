@@ -1,0 +1,17 @@
+{
+  "_note": "申诉与复核配置。reviewer_ids 为空时，若 allow_any_logged_in_as_reviewer 为 true，任意已登录用户可执行复核操作（仅用于开发联调，上线前必须改为 false 并维护名册）。holidays 填法定节假日，格式 YYYY-MM-DD，用于工作日计算。",
+  "reviewer_ids": [],
+  "admin_ids": [],
+  "allow_any_logged_in_as_reviewer": true,
+  "holidays": [],
+  "timeouts": {
+    "appeal_window_days": 7,
+    "intake_workdays": 2,
+    "supplement_workdays": 3,
+    "review_workdays": 5,
+    "extension_workdays": 5,
+    "reexamine_workdays": 5,
+    "execute_workdays": 3,
+    "emergency_hours": 24
+  }
+}

@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>闲置订单管理</title>
+    <style>
+        :root {
+            --primary: #00b894;
+            --primary-dark: #00997f;
+            --orange: #ff8a00;
+            --red: #e4393c;
+            --gray-bg: #f4f6f7;
+            --text-main: #222;
+            --text-sub: #888;
+            --text-light: #bbb;
+            --card-shadow: 0 4px 16px rgba(18, 45, 38, .06);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: var(--gray-bg);
+            color: var(--text-main);
+            padding-bottom: 30px;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #00b894, #00a383);
+            color: #fff;
+            padding: 14px 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            position: sticky;
+            top: 0;
+            z-index: 20;
+        }
+
+        .header a {
+            color: #fff;
+            text-decoration: none;
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        .header .title {
+            flex: 1;
+            font-size: 17px;
+            font-weight: 700;
+        }
+
+        .header .refresh {
+            border: 1px solid rgba(255, 255, 255, .65);
+            background: rgba(255, 255, 255, .15);
+            color: #fff;
+            padding: 6px 12px;
+            border-radius: 16px;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .page {
+            padding: 12px 14px;
+        }
+
+        .tabs {
+            display: flex;
+            background: #fff;
+            border-radius: 12px;
+            padding: 4px;
+            box-shadow: var(--card-shadow);
+            margin-bottom: 12px;
+        }
+
+        .tab {
+            flex: 1;
+            border: none;
+            background: transparent;
+            padding: 9px 0;
+            border-radius: 9px;
+            font-size: 13px;
+            color: var(--text-sub);
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .tab.active {
+            background: var(--primary);
+            color: #fff;
+        }
+
+        .order-card {
+            background: #fff;
+            border-radius: 14px;
+            padding: 14px;
+            margin-bottom: 10px;
+            box-shadow: var(--card-shadow);
+        }
+
+        .order-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        .order-id {
+            font-size: 12px;
+            color: var(--text-sub);
+            font-family: Consolas, monospace;
+        }
+
+        .status {
+            font-size: 11px;
+            padding: 2px 8px;
+            border-radius: 9px;
+            font-weight: 700;
+        }
+
+        .status.paid {
+            color: var(--orange);
+            background: #fff3e6;
+        }
+
+        .status.shipped {
+            color: #4a8cff;
+            background: #eaf1ff;
+        }
+
+        .status.completed {
+            color: var(--primary);
+            background: #e8f7f2;
+        }
+
+        .status.cancelled {
+            color: var(--text-sub);
+            background: #f0f0f0;
+        }
+
+        .status.ready {
+            color: var(--orange);
+            background: #fff3e6;
+        }
+
+        .status.delivering {
+            color: #4a8cff;
+            background: #eaf1ff;
+        }
+
+        .confirm-row {
+            display: flex;
+            gap: 12px;
+            font-size: 12px;
+            color: var(--text-sub);
+            margin-bottom: 8px;
+        }
+
+        .confirm-row .ok {
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .buyer {
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .addr {
+            font-size: 12px;
+            color: var(--text-sub);
+            margin-bottom: 8px;
+        }
+
+        .items {
+            border-top: 1px dashed #eef1f1;
+            padding-top: 8px;
+            margin-bottom: 8px;
+        }
+
+        .item-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            color: #555;
+            padding: 3px 0;
+        }
+
+        .remark {
+            font-size: 12px;
+            color: var(--text-sub);
+            background: #fafbfb;
+            padding: 6px 9px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+        }
+
+        .foot {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-top: 1px solid #f5f6f6;
+            padding-top: 9px;
+        }
+
+        .total {
+            font-size: 14px;
+            color: var(--text-sub);
+        }
+
+        .total b {
+            font-size: 18px;
+            color: var(--orange);
+        }
+
+        .btns {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn {
+            border: none;
+            border-radius: 14px;
+            padding: 6px 13px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn.primary {
+            background: var(--primary);
+            color: #fff;
+        }
+
+        .btn.ghost {
+            background: #f2f4f5;
+            color: #444;
+        }
+
+        .btn.danger {
+            background: #ffecec;
+            color: var(--red);
+        }
+
+        .empty {
+            background: #fff;
+            border-radius: 14px;
+            padding: 50px 16px;
+            text-align: center;
+            color: var(--text-light);
+            font-size: 14px;
+            box-shadow: var(--card-shadow);
+        }
+
+        .toast {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, .76);
+            color: #fff;
+            padding: 10px 18px;
+            border-radius: 9px;
+            font-size: 14px;
+            z-index: 100;
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header">
+        <a href="/Merchant2">←</a>
+        <span class="title">订单管理</span>
+        <button class="refresh" onclick="loadOrders()">刷新</button>
+    </div>
+
+    <div class="page">
+        <div class="tabs">
+            <button class="tab active" data-status="all" onclick="switchTab('all', this)">全部</button>
+            <button class="tab" data-status="paid" onclick="switchTab('paid', this)">待确认</button>
+            <button class="tab" data-status="awaiting" onclick="switchTab('awaiting', this)">待配送</button>
+            <button class="tab" data-status="delivering" onclick="switchTab('delivering', this)">配送中</button>
+            <button class="tab" data-status="completed" onclick="switchTab('completed', this)">已完成交易</button>
+        </div>
+        <div id="orderList"></div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        var orders = [];
+        var currentStatus = 'all';
+
+        function showToast(msg) {
+            var t = document.getElementById('toast');
+            t.textContent = msg;
+            t.style.display = 'block';
+            clearTimeout(showToast._timer);
+            showToast._timer = setTimeout(function () { t.style.display = 'none'; }, 1600);
+        }
+
+        function esc(text) {
+            var d = document.createElement('div');
+            d.textContent = text == null ? '' : String(text);
+            return d.innerHTML;
+        }
+
+        async function loadOrders() {
+            try {
+                var res = await fetch('/api/secondhand/orders', { credentials: 'same-origin' });
+                var data = await res.json();
+                if (!data || data.code !== 200) {
+                    showToast((data && data.msg) || '订单加载失败');
+                    return;
+                }
+                orders = data.data || [];
+                render();
+            } catch (e) {
+                showToast('网络错误，订单加载失败');
+            }
+        }
+
+        function switchTab(status, el) {
+            currentStatus = status;
+            document.querySelectorAll('.tab').forEach(function (t) {
+                t.classList.remove('active');
+            });
+            if (el) el.classList.add('active');
+            render();
+        }
+
+        function render() {
+            var box = document.getElementById('orderList');
+            var list = orders.filter(function (o) {
+                if (currentStatus === 'all') return true;
+                if (currentStatus === 'paid') return o.status === 'paid';
+                if (currentStatus === 'awaiting') return o.deliveryStatus === 'awaiting_rider';
+                if (currentStatus === 'delivering') {
+                    return o.deliveryStatus === 'accepted' || o.deliveryStatus === 'delivering';
+                }
+                if (currentStatus === 'completed') return o.status === 'completed';
+                return o.status === currentStatus;
+            });
+
+            if (!list.length) {
+                box.innerHTML = '<div class="empty">暂无订单</div>';
+                return;
+            }
+
+            box.innerHTML = list.map(function (o) {
+                var items = (o.items || []).map(function (it) {
+                    return '<div class="item-row"><span>' + esc(it.name) + ' ×' + Number(it.quantity || 0) +
+                        '</span><span>¥' + (Number(it.price || 0) * Number(it.quantity || 0)).toFixed(2) + '</span></div>';
+                }).join('');
+
+                var action = '';
+                if (o.status === 'paid') {
+                    if (!o.sellerConfirmed) {
+                        action = '<button class="btn primary" onclick="confirmSeller(\'' + esc(o.orderId) + '\')">确认出售</button>' +
+                            '<button class="btn danger" onclick="setStatus(\'' + esc(o.orderId) + '\',\'cancelled\')">取消</button>';
+                    } else {
+                        action = '<button class="btn ghost" onclick="showToast(\'等待买家确认\')">等待买家确认</button>' +
+                            '<button class="btn danger" onclick="setStatus(\'' + esc(o.orderId) + '\',\'cancelled\')">取消</button>';
+                    }
+                } else if (o.status === 'completed') {
+                    action = '<button class="btn ghost" onclick="showToast(\'' + esc(o.delivery_text || '交易已完成') + '\')">' +
+                        esc(o.delivery_text || '已完成交易') + '</button>';
+                } else {
+                    action = '<button class="btn ghost" onclick="showToast(\'' + esc(o.orderId) + '\')">查看</button>';
+                }
+
+                var buyerChoice = o.buyerConfirmed
+                    ? (o.deliveryRequestedByBuyer ? '·需配送' : '·自行协商')
+                    : '';
+                var sellerChoice = o.sellerConfirmed
+                    ? (o.deliveryRequestedBySeller ? '·需配送' : '·自行协商')
+                    : '';
+                var confirmHtml = '<div class="confirm-row">' +
+                    '<span>买家：<span class="' + (o.buyerConfirmed ? 'ok' : '') + '">' +
+                    (o.buyerConfirmed ? '已确认' : '待确认') + buyerChoice + '</span></span>' +
+                    '<span>卖家：<span class="' + (o.sellerConfirmed ? 'ok' : '') + '">' +
+                    (o.sellerConfirmed ? '已确认' : '待确认') + sellerChoice + '</span></span>' +
+                    '</div>' +
+                    (o.status === 'completed'
+                        ? '<div style="font-size:12px;color:#666;margin-top:4px;">配送：' + esc(o.delivery_text || '') + '</div>'
+                        : '');
+
+                return '' +
+                    '<div class="order-card">' +
+                    '<div class="order-head">' +
+                    '<span class="order-id">' + esc(o.orderId) + '</span>' +
+                    '<span class="status ' + esc(o.status) + '">' + esc(o.status_text || o.status) + '</span>' +
+                    '</div>' +
+                    '<div class="buyer">买家：' + esc(o.buyerName || o.buyerId || '') + '</div>' +
+                    '<div class="addr">📍 ' + esc(o.address || '') + ' · ' + esc(o.phone || '') + '</div>' +
+                    confirmHtml +
+                    '<div class="items">' + items + '</div>' +
+                    (o.addons ? '<div class="remark">备注：' + esc(o.addons) + '</div>' : '') +
+                    '<div class="foot">' +
+                    '<span class="total">合计 <b>¥' + Number(o.total || 0).toFixed(2) + '</b></span>' +
+                    '<span class="btns">' + action + '</span>' +
+                    '</div>' +
+                    '<div style="font-size:11px;color:#bbb;margin-top:6px;">下单时间：' + esc(o.createTime || '') + '</div>' +
+                    '</div>';
+            }).join('');
+        }
+
+        async function confirmSeller(orderId) {
+            if (!confirm('确认出售该闲置物品吗？')) return;
+            var useDelivery = confirm('是否由配送员配送？\n\n点击【确定】：需要配送员配送\n点击【取消】：与买家自行协商配送');
+            try {
+                var res = await fetch('/api/secondhand/orders/' + encodeURIComponent(orderId) + '/confirm', {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ role: 'seller', useDelivery: useDelivery })
+                });
+                var data = await res.json();
+                if (data.code !== 200) {
+                    showToast(data.msg || '确认失败');
+                    return;
+                }
+                var result = data.data || {};
+                showToast(result.status === 'completed' ? '交易已完成' : '已确认出售');
+                loadOrders();
+            } catch (e) {
+                showToast('网络错误，确认失败');
+            }
+        }
+
+        async function setStatus(orderId, status) {
+            var label = status === 'shipped' ? '发货' : (status === 'completed' ? '完成订单' : '取消订单');
+            if (!confirm('确认' + label + '吗？')) return;
+            try {
+                var res = await fetch('/api/secondhand/orders/' + encodeURIComponent(orderId) + '/status', {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ status: status })
+                });
+                var data = await res.json();
+                if (data.code !== 200) {
+                    showToast(data.msg || '操作失败');
+                    return;
+                }
+                showToast('已更新');
+                loadOrders();
+            } catch (e) {
+                showToast('网络错误，操作失败');
+            }
+        }
+
+        loadOrders();
+    </script>
+    <script src="/static/js/auth.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,78 @@
+[
+  {
+    "merchantname": "蜜雪冰城",
+    "address": "信息学部CBD",
+    "id": "3101",
+    "tags": [
+      "新店",
+      "免配送费"
+    ],
+    "category": "甜点饮品",
+    "rate": 4.7,
+    "sales": "5213",
+    "time": "25分钟",
+    "from": "¥0起送",
+    "merchantlogo": "",
+    "merchantimage": "",
+    "loc": "信息学部CBD",
+    "isNew": false,
+    "score": 0.9616
+  },
+  {
+    "merchantname": "黄焖鸡米饭",
+    "address": "文理学部枫园食堂",
+    "id": "2001",
+    "tags": [
+      "下饭",
+      "熟食"
+    ],
+    "category": "美食",
+    "rate": 4.8,
+    "sales": "4102",
+    "time": "26分钟",
+    "from": "¥0起送",
+    "merchantlogo": "",
+    "merchantimage": "",
+    "loc": "文理学部枫园食堂",
+    "isNew": false,
+    "score": 0.8977
+  },
+  {
+    "merchantname": "罗森便利店",
+    "address": "信息学部2舍",
+    "id": "1201",
+    "tags": [
+      "24小时",
+      "零食"
+    ],
+    "category": "超市便利",
+    "rate": 4.7,
+    "sales": "3560",
+    "time": "20分钟",
+    "from": "¥0起送",
+    "merchantlogo": "",
+    "merchantimage": "",
+    "loc": "信息学部2舍",
+    "isNew": false,
+    "score": 0.8474
+  },
+  {
+    "merchantname": "百果园",
+    "address": "信息学部2舍",
+    "id": "1301",
+    "tags": [
+      "水果",
+      "新鲜"
+    ],
+    "category": "生鲜果蔬",
+    "rate": 4.8,
+    "sales": "2890",
+    "time": "30分钟",
+    "from": "¥10起送",
+    "merchantlogo": "",
+    "merchantimage": "",
+    "loc": "信息学部2舍",
+    "isNew": false,
+    "score": 0.814
+  }
+]

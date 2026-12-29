@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的消息</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+        }
+
+        body {
+            background: #f5f5f5;
+            padding-bottom: 70px;
+        }
+
+        .page-header {
+            background: #00b894;
+            color: #fff;
+            padding: 14px 16px;
+            position: sticky;
+            top: 0;
+            z-index: 5;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .page-header a {
+            color: #fff;
+            text-decoration: none;
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        .page-header .title {
+            flex: 1;
+            font-size: 17px;
+            font-weight: 600;
+        }
+
+        .page-header .read-all {
+            border: 1px solid rgba(255, 255, 255, .65);
+            background: rgba(255, 255, 255, .15);
+            color: #fff;
+            font-size: 13px;
+            padding: 6px 12px;
+            border-radius: 16px;
+            cursor: pointer;
+        }
+
+        .msg-summary {
+            background: #fff;
+            margin: 12px;
+            border-radius: 12px;
+            padding: 12px 14px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, .04);
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            color: #999;
+        }
+
+        .msg-summary b {
+            color: #e4393c;
+        }
+
+        .msg-card {
+            background: #fff;
+            margin: 10px 12px;
+            border-radius: 12px;
+            padding: 14px;
+            display: flex;
+            gap: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, .04);
+            cursor: pointer;
+        }
+
+        .msg-card.unread {
+            border-left: 3px solid #e4393c;
+        }
+
+        .msg-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #e8f7f2;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 19px;
+            flex-shrink: 0;
+        }
+
+        .msg-main {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .msg-title-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 4px;
+        }
+
+        .msg-title {
+            font-size: 15px;
+            font-weight: 700;
+            flex: 1;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .unread-dot {
+            min-width: 18px;
+            height: 18px;
+            line-height: 18px;
+            padding: 0 5px;
+            border-radius: 9px;
+            background: #e4393c;
+            color: #fff;
+            font-size: 11px;
+            font-weight: 700;
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        .msg-content {
+            font-size: 13px;
+            color: #555;
+            line-height: 1.55;
+            margin-bottom: 6px;
+            word-break: break-all;
+        }
+
+        .msg-time {
+            font-size: 12px;
+            color: #bbb;
+        }
+
+        .empty-tip {
+            text-align: center;
+            color: #bbb;
+            padding: 70px 0;
+            font-size: 14px;
+        }
+
+        .empty-tip .icon {
+            font-size: 48px;
+            margin-bottom: 10px;
+        }
+
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: #fff;
+            display: flex;
+            border-top: 1px solid #eee;
+            z-index: 10;
+            padding-bottom: env(safe-area-inset-bottom);
+        }
+
+        .nav-item {
+            flex: 1;
+            text-align: center;
+            padding: 8px 0 6px;
+            font-size: 12px;
+            color: #999;
+            cursor: pointer;
+        }
+
+        .nav-item .nicon {
+            display: block;
+            font-size: 22px;
+            margin-bottom: 2px;
+        }
+
+        .nav-item.active {
+            color: #00b894;
+        }
+
+        .toast {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, .75);
+            color: #fff;
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-size: 14px;
+            z-index: 1000;
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="page-header">
+        <a href="/Student">←</a>
+        <span class="title">我的消息</span>
+        <a class="read-all" href="/SendMessageforStudent" style="text-decoration:none;">订单消息</a>
+        <button class="read-all" onclick="markAllRead()">全部已读</button>
+    </div>
+
+    <div class="msg-summary">
+        <span>消息中心</span>
+        <span>未读 <b id="unreadCount">0</b> 条</span>
+    </div>
+
+    <div id="messageList"></div>
+
+    <div class="bottom-nav">
+        <div class="nav-item" onclick="location.href='/smartcanteenIndex'"><span class="nicon">🏠</span>首页</div>
+        <div class="nav-item" onclick="location.href='/MyMenu'"><span class="nicon">📋</span>订单</div>
+        <div class="nav-item" onclick="location.href='/ShoppingCar'"><span class="nicon">🛒</span>购物车</div>
+        <div class="nav-item active" onclick="location.href='/Student'"><span class="nicon">👤</span>我的</div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        (function () {
+            try {
+                var serverRoles = {{ canteen_roles | tojson | safe }} || [];
+                if (Array.isArray(serverRoles)) {
+                    localStorage.setItem('canteen_roles', JSON.stringify(serverRoles));
+                }
+            } catch (e) { }
+            try {
+                var uid = {{ user_id | tojson | safe }};
+                if (uid) localStorage.setItem('wuhanId', uid);
+            } catch (e) { }
+        })();
+
+        var messages = [];
+
+        function showToast(msg) {
+            var t = document.getElementById('toast');
+            t.textContent = msg;
+            t.style.display = 'block';
+            clearTimeout(showToast._timer);
+            showToast._timer = setTimeout(function () { t.style.display = 'none'; }, 1600);
+        }
+
+        function escapeHtml(text) {
+            var div = document.createElement('div');
+            div.textContent = text == null ? '' : String(text);
+            return div.innerHTML;
+        }
+
+        function render() {
+            var list = document.getElementById('messageList');
+            var unread = messages.filter(function (m) { return !m.read; }).length;
+            document.getElementById('unreadCount').textContent = unread;
+
+            if (!messages.length) {
+                list.innerHTML = '<div class="empty-tip"><div class="icon">💬</div>暂无消息</div>';
+                return;
+            }
+
+            list.innerHTML = messages.map(function (m) {
+                var isUnread = !m.read;
+                return '' +
+                    '<div class="msg-card' + (isUnread ? ' unread' : '') + '" onclick="readOne(\'' + escapeHtml(m.id) + '\')">' +
+                    '<div class="msg-icon">🔔</div>' +
+                    '<div class="msg-main">' +
+                    '<div class="msg-title-row">' +
+                    '<div class="msg-title">' + escapeHtml(m.title || '消息') + '</div>' +
+                    (isUnread ? '<span class="unread-dot">1</span>' : '') +
+                    '</div>' +
+                    '<div class="msg-content">' + escapeHtml(m.content || '') + '</div>' +
+                    '<div class="msg-time">' + escapeHtml(m.time || '') + '</div>' +
+                    '</div>' +
+                    '</div>';
+            }).join('');
+        }
+
+        function loadMessages() {
+            fetch('/api/messages?role=student', { credentials: 'same-origin' })
+                .then(function (r) { return r.json(); })
+                .then(function (res) {
+                    if (!res || res.code !== 200) {
+                        showToast((res && res.msg) || '消息加载失败');
+                        return;
+                    }
+                    messages = Array.isArray(res.data) ? res.data : [];
+                    render();
+                    // 进入消息页：清除其它页面的角标，但当前列表保留未读红点
+                    markAllRead(true);
+                })
+                .catch(function () { showToast('网络错误，消息加载失败'); });
+        }
+
+        function markAllRead(silent) {
+            fetch('/api/messages/read', {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ role: 'student' })
+            })
+                .then(function (r) { return r.json(); })
+                .then(function (res) {
+                    if (!silent && res && res.code === 200) {
+                        messages.forEach(function (m) { m.read = true; });
+                        render();
+                        showToast('已全部标记为已读');
+                    }
+                })
+                .catch(function () { });
+        }
+
+        function readOne(id) {
+            var target = messages.find(function (m) { return String(m.id) === String(id); });
+            if (!target || target.read) return;
+
+            fetch('/api/messages/' + encodeURIComponent(id) + '/read', {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ role: 'student' })
+            })
+                .then(function (r) { return r.json(); })
+                .then(function (res) {
+                    if (!res || res.code !== 200) return;
+                    target.read = true;
+                    render();
+                })
+                .catch(function () { });
+        }
+
+        loadMessages();
+    </script>
+    <script src="/static/js/auth.js"></script>
+</body>
+
+</html>

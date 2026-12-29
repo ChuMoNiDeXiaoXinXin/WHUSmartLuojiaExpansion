@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>配送天气确认</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+        }
+
+        body {
+            background: #f4f6f7;
+            color: #222;
+            padding-bottom: 30px;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #00b894, #00a383);
+            color: #fff;
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .header a {
+            color: #fff;
+            text-decoration: none;
+            font-size: 22px;
+        }
+
+        .header h1 {
+            font-size: 17px;
+        }
+
+        .page {
+            padding: 14px;
+        }
+
+        .card {
+            background: #fff;
+            border-radius: 14px;
+            padding: 14px;
+            box-shadow: 0 4px 16px rgba(18, 45, 38, .06);
+            margin-bottom: 12px;
+        }
+
+        .card h2 {
+            font-size: 15px;
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        .row {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            font-size: 13px;
+            padding: 7px 0;
+            border-bottom: 1px dashed #f1f3f3;
+        }
+
+        .row:last-child {
+            border-bottom: none;
+        }
+
+        .row span:first-child {
+            color: #888;
+        }
+
+        .row span:last-child {
+            text-align: right;
+            word-break: break-all;
+        }
+
+        .tag {
+            display: inline-block;
+            border-radius: 8px;
+            padding: 3px 8px;
+            font-size: 12px;
+            background: #e8f7f2;
+            color: #00876b;
+            font-weight: 600;
+        }
+
+        .tag.warn {
+            background: #ffecec;
+            color: #b23a3a;
+        }
+
+        .btns {
+            display: flex;
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        button {
+            flex: 1;
+            border: none;
+            border-radius: 10px;
+            padding: 11px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .primary {
+            background: #00b894;
+            color: #fff;
+        }
+
+        .ghost {
+            background: #f0f3f3;
+            color: #444;
+        }
+
+        button:disabled {
+            opacity: .5;
+        }
+
+        .empty {
+            color: #aaa;
+            font-size: 13px;
+            padding: 10px 0;
+        }
+
+        .toast {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, .76);
+            color: #fff;
+            padding: 10px 18px;
+            border-radius: 9px;
+            font-size: 14px;
+            display: none;
+            z-index: 100;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header">
+        <a href="javascript:history.back()">←</a>
+        <h1>配送天气确认</h1>
+    </div>
+
+    <div class="page">
+        <div class="card">
+            <h2>当前生效天气</h2>
+            <div id="activeBox"></div>
+        </div>
+
+        <div class="card">
+            <h2>抓取结果</h2>
+            <div id="observationBox"></div>
+        </div>
+
+        <div class="card">
+            <h2>待确认提案</h2>
+            <div id="proposalBox"></div>
+            <div class="btns">
+                <button class="ghost" id="refreshBtn" onclick="refreshWeather()">重新抓取</button>
+                <button class="primary" id="confirmBtn" onclick="confirmWeather()">确认天气</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        function $(id) {
+            return document.getElementById(id);
+        }
+
+        function showToast(msg) {
+            var t = $('toast');
+            t.textContent = msg;
+            t.style.display = 'block';
+            clearTimeout(showToast._timer);
+            showToast._timer = setTimeout(function () { t.style.display = 'none'; }, 1800);
+        }
+
+        function esc(text) {
+            return String(text == null ? '' : text)
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+
+        function row(label, value) {
+            return '<div class="row"><span>' + esc(label) + '</span><span>' +
+                esc(value == null || value === '' ? '—' : value) + '</span></div>';
+        }
+
+        function renderActive(weather) {
+            var box = $('activeBox');
+            if (!weather || !weather.confirmed) {
+                box.innerHTML = '<div class="empty">暂无已确认天气，配送算法暂不增加天气时间。</div>';
+                return;
+            }
+            var tag = weather.blockWalking
+                ? '<span class="tag warn">步行暂停接单</span>'
+                : '<span class="tag">正常</span>';
+            box.innerHTML = row('天气', weather.condition) +
+                row('降雨等级', weather.rainLevel || '无') +
+                row('冻雨', weather.freezingRain ? '是' : '否') +
+                row('体感高温（自动）', weather.heatLevel || '无') +
+                row('风力（自动）', (weather.windLevel || 0) + ' 级') +
+                row('全体加时', Number(weather.extraMinutes || 0).toFixed(0) + ' 分钟') +
+                row('天气补贴', '¥' + Number(weather.subsidy || 0).toFixed(2)) +
+                row('步行限制', tag) +
+                row('暂停下单', weather.blockOrders ? ('是（' + (weather.extremeReason || '极端天气') + '）') : '否') +
+                row('确认时间', weather.confirmedAt) +
+                row('雨停加时截止', weather.cooldownUntil) +
+                row('管理员判定冷却至', weather.adminCooldownUntil);
+        }
+
+        function renderObservation(obs) {
+            var box = $('observationBox');
+            if (!obs || !Object.keys(obs).length) {
+                box.innerHTML = '<div class="empty">还没有抓取天气。</div>';
+                return;
+            }
+            box.innerHTML = row('天气', obs.condition) +
+                row('温度', obs.temperature + ' ℃') +
+                row('体感温度（自动）', obs.apparentTemperature + ' ℃') +
+                row('降水量', obs.precipitation + ' mm') +
+                row('降雨等级', obs.rainLevel || '无') +
+                row('冻雨', obs.freezingRain ? '是' : '否') +
+                row('风力（自动）', (obs.windLevel || 0) + ' 级') +
+                row('抓取网站', (obs.sources || []).join('、')) +
+                row('观测时间', obs.observedAt);
+        }
+
+        function renderProposal(data) {
+            var box = $('proposalBox');
+            var p = data.proposal || {};
+            if (!p || !Object.keys(p).length) {
+                box.innerHTML = '<div class="empty">暂无待确认提案，请点击“重新抓取”。</div>';
+                $('confirmBtn').disabled = true;
+                return;
+            }
+            $('confirmBtn').disabled = false;
+            box.innerHTML = row('天气', p.condition) +
+                row('降雨等级', p.rainLevel || '无') +
+                row('冻雨', p.freezingRain ? '是' : '否') +
+                row('冻雨加时', p.freezingRain ? '10 分钟 / ¥4.00' : '—') +
+                row('体感温度（自动）', (p.apparentTemperature == null ? '—' : p.apparentTemperature + ' ℃')) +
+                row('大风（自动）', (p.windLevel || 0) + ' 级') +
+                row('雨天加时', Number(p.rainExtraMinutes || 0).toFixed(0) + ' 分钟') +
+                row('天气网站一致率', Math.round(Number(p.ratio || 0) * 100) + '%') +
+                row('管理员判定范围', '仅雨天 / 冻雨') +
+                row('已确认管理员', (data.confirmations || []).length + ' / ' + (data.required || 4));
+            box.innerHTML += '<div class="empty" style="margin-top:8px;">体感温度、大风与特大暴雨由系统自动判定，管理员不能修改。</div>';
+        }
+
+        function load() {
+            fetch('/api/delivery/weather/admin', { credentials: 'same-origin' })
+                .then(function (r) { return r.json(); })
+                .then(function (data) {
+                    if (!data || data.code !== 200) {
+                        showToast((data && data.msg) || '加载失败');
+                        return;
+                    }
+                    renderActive(data.weather);
+                    renderObservation(data.observation);
+                    renderProposal(data);
+                })
+                .catch(function () { showToast('网络错误，加载失败'); });
+        }
+
+        function refreshWeather() {
+            $('refreshBtn').disabled = true;
+            fetch('/api/delivery/weather/refresh', {
+                method: 'POST',
+                credentials: 'same-origin'
+            })
+                .then(function (r) { return r.json(); })
+                .then(function (data) {
+                    $('refreshBtn').disabled = false;
+                    if (!data || data.code !== 200) {
+                        showToast((data && data.msg) || '抓取失败');
+                        return;
+                    }
+                    showToast('天气已抓取，等待 4 位管理员确认');
+                    load();
+                })
+                .catch(function () {
+                    $('refreshBtn').disabled = false;
+                    showToast('网络错误，抓取失败');
+                });
+        }
+
+        function confirmWeather() {
+            $('confirmBtn').disabled = true;
+            fetch('/api/delivery/weather/confirm', {
+                method: 'POST',
+                credentials: 'same-origin'
+            })
+                .then(function (r) { return r.json(); })
+                .then(function (data) {
+                    $('confirmBtn').disabled = false;
+                    if (!data || data.code !== 200) {
+                        showToast((data && data.msg) || '确认失败');
+                        return;
+                    }
+                    showToast(data.activated ? '天气已生效' : '已确认，等待其他管理员');
+                    load();
+                })
+                .catch(function () {
+                    $('confirmBtn').disabled = false;
+                    showToast('网络错误，确认失败');
+                });
+        }
+
+        load();
+    </script>
+</body>
+
+</html>

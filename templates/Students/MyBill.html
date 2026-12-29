@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的账单 - 珞珈e卡</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+        }
+
+        body {
+            background: #f5f5f5;
+            min-height: 100vh;
+            padding-bottom: 40px;
+        }
+
+        .page-header {
+            background: #00b894;
+            color: #fff;
+            padding: 14px 16px;
+            position: sticky;
+            top: 0;
+            z-index: 5;
+            display: flex;
+            align-items: center;
+        }
+
+        .page-header a {
+            color: #fff;
+            text-decoration: none;
+            font-size: 22px;
+            margin-right: 12px;
+            font-weight: 700;
+        }
+
+        .page-header span:last-child {
+            font-size: 17px;
+            font-weight: 600;
+        }
+
+        .summary {
+            background: #fff;
+            margin: 16px;
+            padding: 16px 20px;
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-around;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, .04);
+        }
+
+        .summary .item .lb {
+            font-size: 12px;
+            color: #999;
+        }
+
+        .summary .item .val {
+            font-size: 20px;
+            font-weight: 800;
+            margin-top: 4px;
+        }
+
+        .summary .recharge .val {
+            color: #00b894;
+        }
+
+        .summary .consume .val {
+            color: #ff8800;
+        }
+
+        .tab-bar {
+            display: flex;
+            margin: 0 16px 12px;
+            background: #fff;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .tab-bar .tab {
+            flex: 1;
+            text-align: center;
+            padding: 10px 0;
+            font-size: 14px;
+            color: #666;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+        }
+
+        .tab-bar .tab.active {
+            color: #00b894;
+            font-weight: 700;
+            border-bottom-color: #00b894;
+        }
+
+        .record-list {
+            margin: 0 16px;
+        }
+
+        .record-item {
+            background: #fff;
+            padding: 14px 16px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, .03);
+        }
+
+        .record-item .icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            margin-right: 12px;
+            flex-shrink: 0;
+        }
+
+        .record-item .info {
+            flex: 1;
+        }
+
+        .record-item .info .title {
+            font-size: 15px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .record-item .info .time {
+            font-size: 12px;
+            color: #aaa;
+            margin-top: 3px;
+        }
+
+        .record-item .amount {
+            font-size: 17px;
+            font-weight: 800;
+        }
+
+        .record-item .amount.recharge {
+            color: #00b894;
+        }
+
+        .record-item .amount.consume {
+            color: #ff8800;
+        }
+
+        .empty-tip {
+            text-align: center;
+            color: #bbb;
+            padding: 60px 0;
+            font-size: 14px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="page-header">
+        <a href="/CardAccount">←</a>
+        <span>我的账单</span>
+    </div>
+
+    <div class="summary">
+        <div class="item recharge">
+            <div class="lb">累计充值</div>
+            <div class="val">¥<span id="totalRecharge">0.00</span></div>
+        </div>
+        <div class="item consume">
+            <div class="lb">累计消费</div>
+            <div class="val">¥<span id="totalConsume">0.00</span></div>
+        </div>
+    </div>
+
+    <div class="tab-bar">
+        <div class="tab active" data-filter="all" onclick="switchTab('all',this)">全部</div>
+        <div class="tab" data-filter="recharge" onclick="switchTab('recharge',this)">充值</div>
+        <div class="tab" data-filter="consume" onclick="switchTab('consume',this)">消费</div>
+    </div>
+
+    <div class="record-list" id="recordList"></div>
+
+<script>
+    // 账单数据以后端 data/BillforStudent.json 为准
+    var allRecords = [];
+
+    // ---------- 拉取当前用户账单 ----------
+    function fetchRecords() {
+        return fetch('/api/bills', { credentials: 'same-origin' })
+            .then(function (r) { return r.json(); })
+            .then(function (data) {
+                if (!data || data.code !== 200) return [];
+                return Array.isArray(data.data) ? data.data : [];
+            })
+            .catch(function () {
+                return [];
+            });
+    }
+
+    // ---------- 数据清洗：剔除坏记录，避免渲染崩溃 ----------
+    function clean(records) {
+        if (!Array.isArray(records)) return [];
+        var result = [];
+        records.forEach(function (r) {
+            if (!r || typeof r !== 'object') return;
+            if (typeof r.type !== 'string') {
+                console.warn('忽略非法账单记录：', r);
+                return;
+            }
+            var amount = Number(r.amount);
+            if (!isFinite(amount)) {
+                console.warn('忽略非法账单记录：', r);
+                return;
+            }
+            result.push({
+                type: r.type,
+                title: r.title === undefined || r.title === null ? '' : String(r.title),
+                amount: amount,
+                time: r.time === undefined || r.time === null ? '' : String(r.time)
+            });
+        });
+        return result;
+    }
+
+    // ---------- 当前筛选 ----------
+    var currentFilter = 'all';
+
+    function switchTab(f, el) {
+        currentFilter = f;
+        document.querySelectorAll('.tab').forEach(function (t) {
+            t.classList.remove('active');
+        });
+        if (el) el.classList.add('active');
+        render();
+    }
+
+    // ---------- 汇总统计 ----------
+    function renderSummary(records) {
+        var tr = 0, tc = 0;
+        records.forEach(function (r) {
+            if (r.type === 'recharge') tr += r.amount;
+            else if (r.type === 'consume') tc += r.amount;
+        });
+        document.getElementById('totalRecharge').textContent = tr.toFixed(2);
+        document.getElementById('totalConsume').textContent = tc.toFixed(2);
+    }
+
+    // ---------- 渲染列表 ----------
+    function render() {
+        var all = allRecords;
+        renderSummary(all);
+
+        var list = currentFilter === 'all' ? all : all.filter(function (r) {
+            return r.type === currentFilter;
+        });
+
+        var box = document.getElementById('recordList');
+        if (!box) { console.warn('未找到 #recordList 元素'); return; }
+        if (!list.length) {
+            box.innerHTML = '<div class="empty-tip">暂无记录</div>';
+            return;
+        }
+
+        var html = '';
+        list.forEach(function (r) {
+            var isRecharge = r.type === 'recharge';
+            var icon = isRecharge ? '➕' : '🛒';
+            var iconBg = isRecharge ? '#f0faf6' : '#fff7ed';
+            var iconColor = isRecharge ? '#00b894' : '#ff8800';
+            var amountHtml = isRecharge
+                ? '<span class="amount recharge">+¥' + Number(r.amount).toFixed(2) + '</span>'
+                : '<span class="amount consume">-¥' + Number(r.amount).toFixed(2) + '</span>';
+
+            html +=
+                '<div class="record-item">' +
+                '<div class="icon" style="background:' + iconBg + ';color:' + iconColor + '">' + icon + '</div>' +
+                '<div class="info">' +
+                '<div class="title">' + (r.title || '') + '</div>' +
+                '<div class="time">' + (r.time || '') + '</div>' +
+                '</div>' +
+                amountHtml +
+                '</div>';
+        });
+        box.innerHTML = html;
+    }
+
+    // ---------- 初始化：等页面元素就绪后从后端加载 ----------
+    function refresh() {
+        return fetchRecords().then(function (records) {
+            allRecords = clean(records);
+            render();
+        });
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', refresh);
+    } else {
+        refresh();
+    }
+</script>
+
+
+</body>
+
+</html>

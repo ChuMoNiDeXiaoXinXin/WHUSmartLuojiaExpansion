@@ -1,0 +1,128 @@
+{
+  "location": "武汉市武昌区八一路（武汉大学）",
+  "latitude": 30.5385,
+  "longitude": 114.3615,
+  "source": "Open-Meteo",
+  "fetchedAt": "2026-12-27 14:30:06",
+  "observation": {
+    "temperature": 7.9,
+    "apparentTemperature": 4.0,
+    "precipitation": 0.0,
+    "condition": "晴",
+    "rainLevel": "",
+    "freezingRain": false,
+    "windLevel": 0,
+    "observedAt": "2026-12-27 14:30:06",
+    "sources": [
+      "open-meteo",
+      "wttr.in",
+      "met.no"
+    ],
+    "errors": []
+  },
+  "proposal": {
+    "condition": "晴",
+    "rainLevel": "",
+    "freezingRain": false,
+    "rainExtraMinutes": 0,
+    "rainSubsidy": 0,
+    "windLevel": 0,
+    "apparentTemperature": 4.0,
+    "temperature": 7.9,
+    "precipitation": 0.0,
+    "ratio": 0.667,
+    "adminScope": [
+      "雨天",
+      "冻雨"
+    ],
+    "judgeable": false,
+    "observedAt": "2026-12-27 14:30:06"
+  },
+  "proposalSignature": "{\"freezingRain\": false, \"rainExtraMinutes\": 0, \"rainLevel\": \"\", \"windLevel\": 0}",
+  "confirmations": [],
+  "requiredConfirmations": 4,
+  "active": null,
+  "updatedAt": "2026-12-27 14:30:06",
+  "note": "雨天 / 冻雨需 4 位管理员确认；体感温度、大风与极端天气由系统自动判定。",
+  "sources": [
+    "open-meteo",
+    "wttr.in",
+    "met.no"
+  ],
+  "observations": [
+    {
+      "source": "open-meteo",
+      "temperature": 7.9,
+      "apparentTemperature": 3.7,
+      "precipitation": 0.0,
+      "weatherCode": 0,
+      "condition": "晴",
+      "rainLevel": "",
+      "freezingRain": false,
+      "windSpeedKmh": 9.8,
+      "windLevel": 2,
+      "observedAt": "2026-12-27T14:15"
+    },
+    {
+      "source": "wttr.in",
+      "temperature": "6",
+      "apparentTemperature": "4",
+      "precipitation": "0.0",
+      "weatherCode": "149",
+      "condition": "Smoky haze",
+      "rainLevel": "",
+      "freezingRain": false,
+      "windSpeedKmh": "8",
+      "windLevel": 2,
+      "observedAt": "04:50 AM"
+    },
+    {
+      "source": "met.no",
+      "temperature": 8.3,
+      "apparentTemperature": 8.3,
+      "precipitation": 0.0,
+      "weatherCode": "clearsky_day",
+      "condition": "晴",
+      "rainLevel": "",
+      "freezingRain": false,
+      "windSpeedKmh": 12.6,
+      "windLevel": 3,
+      "observedAt": "2026-12-27T06:00:00Z"
+    }
+  ],
+  "consensus": {
+    "adopted": true,
+    "category": "普通",
+    "ratio": 0.667,
+    "counts": {
+      "普通": 2,
+      "大风": 1
+    },
+    "condition": "晴",
+    "rainLevel": "",
+    "freezingRain": false,
+    "windLevel": 0,
+    "temperature": 7.9,
+    "apparentTemperature": 4.0,
+    "precipitation": 0.0,
+    "sampleCount": 3
+  },
+  "lastProposalNotified": "",
+  "auto": {
+    "heatLevel": "",
+    "heatExtraMinutes": 0,
+    "heatSubsidy": 0.0,
+    "windLevel": 0,
+    "windExtraMinutes": 0,
+    "windSubsidy": 0.0,
+    "extremeWind": false,
+    "extremeRain": false,
+    "blockOrders": false,
+    "autoExtraMinutes": 0,
+    "autoSubsidy": 0.0
+  },
+  "lastCrawlAt": "2026-12-27 14:30:06",
+  "nextCrawlAt": "2026-12-27 14:50:00",
+  "lastJudgedAt": "",
+  "adminCooldownUntil": ""
+}

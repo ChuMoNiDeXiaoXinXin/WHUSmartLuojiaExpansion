@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>我的</title>
+    <style>
+        :root {
+            --primary: #07c160;
+            --primary-dark: #06ad56;
+            --primary-light: #e6f8ee;
+            --orange: #ff9430;
+            --red: #fa5151;
+            --blue: #4a8cff;
+            --gray-bg: #f6f7f9;
+            --text-main: #222;
+            --text-sub: #999;
+            --text-light: #bbb;
+            --card-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            min-height: 100%;
+            font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+            background: var(--gray-bg);
+            color: var(--text-main);
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .header {
+            background: var(--primary);
+            padding: 14px 16px;
+            padding-top: calc(14px + env(safe-area-inset-top));
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .header .back {
+            color: #fff;
+            text-decoration: none;
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        .header .title {
+            font-size: 17px;
+            font-weight: 700;
+        }
+
+        .user-info {
+            background: var(--primary);
+            color: #fff;
+            padding: 10px 16px 32px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .user-info .avatar {
+            width: 68px;
+            height: 68px;
+            border-radius: 18px;
+            background: rgba(255, 255, 255, .25);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+
+        .user-info .avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .user-info .meta {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .user-info .nickname {
+            font-size: 19px;
+            font-weight: 700;
+            margin-bottom: 4px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .user-info .welcome {
+            font-size: 12px;
+            opacity: .9;
+        }
+
+        .balance-bar {
+            background: #fff;
+            margin: -20px 12px 12px;
+            border-radius: 14px;
+            padding: 14px 16px;
+            box-shadow: var(--card-shadow);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: relative;
+            z-index: 5;
+        }
+
+        .balance-bar .lb {
+            font-size: 13px;
+            color: var(--text-sub);
+        }
+
+        .balance-bar .val {
+            font-size: 22px;
+            font-weight: 800;
+            color: var(--primary);
+        }
+
+        .balance-bar .go {
+            font-size: 13px;
+            color: var(--orange);
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .menu-group {
+            background: #fff;
+            margin: 12px;
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: var(--card-shadow);
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            padding: 15px 16px;
+            border-bottom: 1px solid #f5f5f5;
+            cursor: pointer;
+        }
+
+        .menu-item:last-child {
+            border-bottom: none;
+        }
+
+        .menu-item:active {
+            background: #fafafa;
+        }
+
+        .menu-item .icon {
+            width: 34px;
+            height: 34px;
+            border-radius: 9px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            margin-right: 12px;
+            flex-shrink: 0;
+        }
+
+        .menu-item .txt {
+            flex: 1;
+            font-size: 15px;
+        }
+
+        .menu-item .txt.danger {
+            color: var(--red);
+        }
+
+        .menu-item .sub {
+            font-size: 12px;
+            color: var(--text-sub);
+            margin-right: 8px;
+        }
+
+        .menu-item .arrow {
+            color: var(--text-light);
+            font-size: 18px;
+        }
+
+        .bottom-nav {
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: #fff;
+            display: flex;
+            border-top: 1px solid #f0f0f0;
+            padding-bottom: env(safe-area-inset-bottom);
+        }
+
+        .bottom-nav .bn-item {
+            flex: 1;
+            text-align: center;
+            padding: 8px 0 6px;
+            color: var(--text-sub);
+            text-decoration: none;
+            font-size: 11px;
+        }
+
+        .bottom-nav .bn-item.active {
+            color: var(--primary);
+        }
+
+        .bottom-nav .bn-icon {
+            font-size: 22px;
+            position: relative;
+        }
+
+        .bottom-nav .badge {
+            position: absolute;
+            top: -4px;
+            right: -8px;
+            background: var(--red);
+            color: #fff;
+            font-size: 10px;
+            border-radius: 10px;
+            padding: 0 4px;
+            line-height: 16px;
+            min-width: 16px;
+            text-align: center;
+            font-weight: 700;
+        }
+
+        .page-wrap {
+            padding-bottom: 70px;
+        }
+
+        .toast {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.75);
+            color: #fff;
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-size: 14px;
+            z-index: 1000;
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="page-wrap">
+        <div class="header">
+            <a class="back" href="javascript:history.back()">←</a>
+            <span class="title">我的</span>
+        </div>
+
+        <!-- 店铺信息 -->
+        <div class="user-info">
+            <div class="avatar" id="avatarBox">
+                <span id="avatarEmoji">🏪</span>
+                <img id="avatarImg" alt="" style="display:none;" />
+            </div>
+            <div class="meta">
+                <div class="nickname" id="shopName">{{ shop_name or '我的店铺' }}</div>
+                <div class="welcome">欢迎使用智慧食堂商家端</div>
+            </div>
+        </div>
+
+        <!-- 账户余额 -->
+        <div class="balance-bar">
+            <div>
+                <div class="lb">账户余额</div>
+                <div class="val">¥<span id="balanceNum">0.00</span></div>
+            </div>
+            <div class="go" onclick="location.href='/WithdrawFundsforMerchant'">提现 ›</div>
+        </div>
+
+        <!-- 店铺经营 -->
+        <div class="menu-group">
+            <div class="menu-item" onclick="location.href='/MerchantSettings'">
+                <div class="icon" style="background:#eef2ff;">⚙️</div>
+                <div class="txt">店铺设置</div>
+                <div class="arrow">›</div>
+            </div>
+            <div class="menu-item" onclick="location.href='/TakeOrders'">
+                <div class="icon" style="background:#fff5e6;">🍽️</div>
+                <div class="txt">菜单管理</div>
+                <div class="arrow">›</div>
+            </div>
+            <div class="menu-item" onclick="location.href='/Merchantdata'">
+                <div class="icon" style="background:#e6f8ee;">📊</div>
+                <div class="txt">数据报表</div>
+                <div class="arrow">›</div>
+            </div>
+            <div class="menu-item" onclick="location.href='/Makeorders'">
+                <div class="icon" style="background:#e6f0ff;">📋</div>
+                <div class="txt">订单管理</div>
+                <div class="arrow">›</div>
+            </div>
+            <div class="menu-item" onclick="location.href='/MerchantReviews'">
+                <div class="icon" style="background:#fff8e6;">⭐</div>
+                <div class="txt">我的评价</div>
+                <div class="arrow">›</div>
+            </div>
+        </div>
+
+        <!-- 资金管理 -->
+        <div class="menu-group">
+            <div class="menu-item" onclick="location.href='/WithdrawFundsforMerchant'">
+                <div class="icon" style="background:#fff5e6;">💰</div>
+                <div class="txt">查看余额并提现</div>
+                <div class="arrow">›</div>
+            </div>
+            <div class="menu-item" onclick="location.href='/MerchantBill'">
+                <div class="icon" style="background:#efe9ff;">📄</div>
+                <div class="txt">查看账单</div>
+                <div class="arrow">›</div>
+            </div>
+        </div>
+
+        <!-- 账号 -->
+        <div class="menu-group">
+            <div class="menu-item" onclick="location.href='/MyAppeals'">
+                <div class="icon" style="background:#e8f7f2;">📮</div>
+                <div class="txt">我的申诉</div>
+                <div class="arrow">›</div>
+            </div>
+            <div class="menu-item" onclick="location.href='/ModifyPassword'">
+                <div class="icon" style="background:#ffe9ec;">🔒</div>
+                <div class="txt">修改密码</div>
+                <div class="arrow">›</div>
+            </div>
+        </div>
+
+        <!-- 其他身份入口 -->
+        {% if 'student' in (all_roles or []) or 'delivery' in (all_roles or []) or 'admin' in (all_roles or []) %}
+        <div class="menu-group">
+            {% if 'student' in (all_roles or []) %}
+            <div class="menu-item" onclick="switchRole('student', '/smartcanteenIndex')">
+                <div class="icon" style="background:#e6f8ee;">🎓</div>
+                <div class="txt">返回学生端</div>
+                <div class="arrow">›</div>
+            </div>
+            {% endif %}
+            {% if 'delivery' in (all_roles or []) %}
+            <div class="menu-item" onclick="switchRole('delivery', '/deliveryIndex')">
+                <div class="icon" style="background:#fff3e6;">🛵</div>
+                <div class="txt">进入配送端</div>
+                <div class="arrow">›</div>
+            </div>
+            {% endif %}
+            {% if 'admin' in (all_roles or []) %}
+            <div class="menu-item" onclick="switchRole('admin', '/adminIndex')">
+                <div class="icon" style="background:#efe9ff;">⚙️</div>
+                <div class="txt">进入管理员端</div>
+                <div class="arrow">›</div>
+            </div>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        <!-- 退出与返回 -->
+        <div class="menu-group">
+            <div class="menu-item" onclick="logout()">
+                <div class="icon" style="background:#ffe9ec;">🚪</div>
+                <div class="txt danger">退出登录</div>
+                <div class="arrow">›</div>
+            </div>
+        </div>
+    </div>
+
+    <nav class="bottom-nav">
+        <a class="bn-item" href="/merchantIndex">
+            <div class="bn-icon">🏠</div>
+            <div class="bn-label">首页</div>
+        </a>
+        <a class="bn-item" href="/MerchantMessage">
+            <div class="bn-icon">💬<span class="badge" id="msgBadge" style="display:none"></span></div>
+            <div class="bn-label">消息</div>
+        </a>
+        <a class="bn-item active" href="/Merchant">
+            <div class="bn-icon">👤</div>
+            <div class="bn-label">我的</div>
+        </a>
+    </nav>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        (function () {
+            try {
+                var serverRoles = {{ canteen_roles | tojson | safe }} || [];
+                if (Array.isArray(serverRoles)) {
+                    localStorage.setItem('canteen_roles', JSON.stringify(serverRoles));
+                }
+            } catch (e) { }
+            try {
+                var uid = {{ user_id | tojson | safe }};
+                if (uid) localStorage.setItem('merchant_id', uid);
+            } catch (e) { }
+        })();
+
+        function showToast(msg) {
+            var t = document.getElementById('toast');
+            t.textContent = msg;
+            t.style.display = 'block';
+            clearTimeout(showToast._timer);
+            showToast._timer = setTimeout(function () { t.style.display = 'none'; }, 1600);
+        }
+
+        function setAvatar(url) {
+            var img = document.getElementById('avatarImg');
+            var emoji = document.getElementById('avatarEmoji');
+            if (url) {
+                img.src = url;
+                img.style.display = 'block';
+                emoji.style.display = 'none';
+            } else {
+                img.removeAttribute('src');
+                img.style.display = 'none';
+                emoji.style.display = '';
+            }
+        }
+
+        function loadShop() {
+            fetch('/api/merchant/shop', { credentials: 'same-origin' })
+                .then(function (r) { return r.json(); })
+                .then(function (res) {
+                    if (!res || res.code !== 200) return;
+                    var shop = res.shop || {};
+                    if (shop.merchantname) {
+                        document.getElementById('shopName').textContent = shop.merchantname;
+                    }
+                    setAvatar(shop.merchantlogo);
+                })
+                .catch(function () { });
+        }
+
+        function loadBalance() {
+            fetch('/api/merchant/money', { credentials: 'same-origin' })
+                .then(function (r) { return r.json(); })
+                .then(function (res) {
+                    if (!res || res.code !== 200) return;
+                    document.getElementById('balanceNum').textContent = Number(res.money || 0).toFixed(2);
+                })
+                .catch(function () { });
+        }
+
+        // ===== 身份切换 =====
+        async function switchRole(role, target) {
+            try {
+                const res = await fetch('/api/switch_role', {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ role: role })
+                });
+                const data = await res.json();
+                if (!data || !data.success) {
+                    alert((data && data.message) || '切换身份失败');
+                    return;
+                }
+                localStorage.setItem('canteen_roles', JSON.stringify(data.roles || []));
+                location.href = data.redirect || target;
+            } catch (e) {
+                alert('网络错误，切换身份失败');
+            }
+        }
+
+        async function logout() {
+            if (!confirm('确定要退出登录吗？')) return;
+            try {
+                await fetch('/logout', { method: 'POST', credentials: 'same-origin' });
+            } catch (e) { }
+            localStorage.removeItem('wuhanId');
+            sessionStorage.removeItem('wuhanId');
+            localStorage.removeItem('canteen_roles');
+            location.href = '/login';
+        }
+
+        loadShop();
+        loadBalance();
+    </script>
+    <script src="/static/js/auth.js"></script>
+    <script src="/static/js/message-badge.js"></script>
+</body>
+
+</html>

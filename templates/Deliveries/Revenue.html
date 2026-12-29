@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>我的收益</title>
+    <style>
+        :root {
+            --primary: #00b894;
+            --primary-dark: #00997f;
+            --green-soft: #e8f7f2;
+            --orange: #ff8a00;
+            --orange-soft: #fff3e6;
+            --red: #e4393c;
+            --gray-bg: #f4f6f7;
+            --text-main: #222;
+            --text-sub: #888;
+            --text-light: #bbb;
+            --card-shadow: 0 4px 16px rgba(18, 45, 38, .06);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: var(--gray-bg);
+            color: var(--text-main);
+            padding-bottom: 36px;
+        }
+
+        .page-header {
+            background: linear-gradient(135deg, #00b894, #00a383);
+            color: #fff;
+            padding: 14px 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            position: sticky;
+            top: 0;
+            z-index: 20;
+        }
+
+        .page-header a {
+            color: #fff;
+            text-decoration: none;
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        .page-header .title {
+            font-size: 17px;
+            font-weight: 700;
+        }
+
+        .page {
+            padding: 14px;
+        }
+
+        /* ===== 余额卡片 ===== */
+        .balance-card {
+            background: linear-gradient(135deg, #00b894, #00a383);
+            border-radius: 18px;
+            padding: 20px 18px;
+            color: #fff;
+            box-shadow: 0 8px 22px rgba(0, 184, 148, .26);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .balance-card::after {
+            content: "💰";
+            position: absolute;
+            right: 10px;
+            bottom: -12px;
+            font-size: 78px;
+            opacity: .12;
+        }
+
+        .balance-label {
+            font-size: 13px;
+            opacity: .9;
+        }
+
+        .balance-value {
+            font-size: 38px;
+            font-weight: 800;
+            margin: 6px 0 2px;
+            letter-spacing: .5px;
+        }
+
+        .balance-value small {
+            font-size: 18px;
+            font-weight: 600;
+            margin-right: 2px;
+        }
+
+        .balance-tip {
+            font-size: 11px;
+            opacity: .82;
+        }
+
+        .withdraw-toggle {
+            position: absolute;
+            right: 16px;
+            top: 18px;
+            border: 1px solid rgba(255, 255, 255, .7);
+            background: rgba(255, 255, 255, .18);
+            color: #fff;
+            border-radius: 16px;
+            padding: 7px 15px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            z-index: 2;
+        }
+
+        /* ===== 提现面板 ===== */
+        .withdraw-card {
+            background: #fff;
+            border-radius: 16px;
+            padding: 15px;
+            margin-top: 12px;
+            box-shadow: var(--card-shadow);
+            display: none;
+        }
+
+        .withdraw-card.show {
+            display: block;
+        }
+
+        .withdraw-label {
+            font-size: 13px;
+            color: var(--text-sub);
+            margin-bottom: 8px;
+        }
+
+        .amount-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border: 1px solid #e7ebea;
+            border-radius: 12px;
+            padding: 10px 12px;
+            background: #fafbfb;
+        }
+
+        .amount-row span {
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .amount-row input {
+            flex: 1;
+            border: none;
+            outline: none;
+            background: transparent;
+            font-size: 20px;
+            font-weight: 700;
+            min-width: 0;
+            font-family: inherit;
+        }
+
+        .all-btn {
+            border: none;
+            background: var(--green-soft);
+            color: var(--primary-dark);
+            border-radius: 12px;
+            padding: 6px 10px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .withdraw-btn {
+            width: 100%;
+            margin-top: 12px;
+            border: none;
+            border-radius: 12px;
+            padding: 12px;
+            background: var(--primary);
+            color: #fff;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .withdraw-btn:active {
+            background: var(--primary-dark);
+        }
+
+        /* ===== 汇总 ===== */
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .summary-card {
+            background: #fff;
+            border-radius: 14px;
+            padding: 14px;
+            box-shadow: var(--card-shadow);
+        }
+
+        .summary-card .lb {
+            font-size: 12px;
+            color: var(--text-sub);
+            margin-bottom: 5px;
+        }
+
+        .summary-card .val {
+            font-size: 21px;
+            font-weight: 800;
+            color: var(--primary);
+        }
+
+        .summary-card .val.orange {
+            color: var(--orange);
+        }
+
+        /* ===== 订单列表 ===== */
+        .section-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin: 18px 2px 10px;
+        }
+
+        .section-head h2 {
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .section-head .sub {
+            font-size: 12px;
+            color: var(--text-sub);
+        }
+
+        .order-card {
+            background: #fff;
+            border-radius: 14px;
+            padding: 14px;
+            margin-bottom: 10px;
+            box-shadow: var(--card-shadow);
+        }
+
+        .order-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+
+        .order-id {
+            font-size: 12px;
+            color: var(--text-sub);
+            font-family: Consolas, monospace;
+        }
+
+        .order-status {
+            font-size: 11px;
+            color: var(--primary-dark);
+            background: var(--green-soft);
+            border-radius: 9px;
+            padding: 2px 8px;
+            font-weight: 700;
+        }
+
+        .order-addr {
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .order-items {
+            font-size: 12px;
+            color: var(--text-sub);
+            line-height: 1.6;
+            margin-bottom: 8px;
+        }
+
+        .order-foot {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-top: 1px dashed #f0f2f2;
+            padding-top: 9px;
+        }
+
+        .order-time {
+            font-size: 11px;
+            color: var(--text-light);
+        }
+
+        .order-income {
+            font-size: 13px;
+            color: var(--text-sub);
+        }
+
+        .order-income b {
+            font-size: 18px;
+            color: var(--orange);
+        }
+
+        .empty {
+            background: #fff;
+            border-radius: 14px;
+            padding: 46px 16px;
+            text-align: center;
+            color: var(--text-light);
+            font-size: 13px;
+            box-shadow: var(--card-shadow);
+        }
+
+        .empty .icon {
+            font-size: 44px;
+            margin-bottom: 10px;
+        }
+
+        .note {
+            font-size: 12px;
+            color: var(--text-sub);
+            text-align: center;
+            line-height: 1.7;
+            margin-top: 12px;
+        }
+
+        .toast {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, .76);
+            color: #fff;
+            padding: 10px 18px;
+            border-radius: 9px;
+            font-size: 14px;
+            z-index: 100;
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="page-header">
+        <a href="/Delivery">←</a>
+        <span class="title">我的收益</span>
+    </div>
+
+    <div class="page">
+        <section class="balance-card">
+            <div class="balance-label">可提现余额</div>
+            <div class="balance-value"><small>¥</small><span id="balanceNum">0.00</span></div>
+            <div class="balance-tip">订单送达后，配送收入会自动到账</div>
+            <button class="withdraw-toggle" onclick="toggleWithdraw()">提现</button>
+        </section>
+
+        <section class="withdraw-card" id="withdrawCard">
+            <div class="withdraw-label">提现金额</div>
+            <div class="amount-row">
+                <span>¥</span>
+                <input type="number" id="amountInput" min="0.01" step="0.01" placeholder="请输入提现金额" />
+                <button class="all-btn" onclick="fillAll()">全部提现</button>
+            </div>
+            <button class="withdraw-btn" onclick="doWithdraw()">确认提现</button>
+        </section>
+
+        <section class="summary-grid">
+            <div class="summary-card">
+                <div class="lb">累计配送收入</div>
+                <div class="val">¥<span id="totalIncome">0.00</span></div>
+            </div>
+            <div class="summary-card">
+                <div class="lb">完成配送订单</div>
+                <div class="val orange"><span id="orderCount">0</span> 单</div>
+            </div>
+        </section>
+
+        <div class="section-head">
+            <h2>配送订单</h2>
+            <span class="sub">来自 BillforDelivery.json</span>
+        </div>
+        <div id="orderList"></div>
+
+        <p class="note">配送收入按订单总价的 15% 计算，最低 ¥2，最高 ¥60，无高峰奖励</p>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        (function () {
+            try {
+                var serverRoles = {{ canteen_roles | tojson | safe }} || [];
+                if (Array.isArray(serverRoles)) {
+                    localStorage.setItem('canteen_roles', JSON.stringify(serverRoles));
+                }
+            } catch (e) { }
+        })();
+
+        var state = {
+            balance: 0,
+            totalIncome: 0,
+            count: 0
+        };
+
+        function $(id) {
+            return document.getElementById(id);
+        }
+
+        function showToast(msg) {
+            var t = $('toast');
+            t.textContent = msg;
+            t.style.display = 'block';
+            clearTimeout(showToast._timer);
+            showToast._timer = setTimeout(function () { t.style.display = 'none'; }, 1800);
+        }
+
+        function money(n) {
+            return Number(n || 0).toFixed(2);
+        }
+
+        function escapeHtml(text) {
+            var div = document.createElement('div');
+            div.textContent = text == null ? '' : String(text);
+            return div.innerHTML;
+        }
+
+        function renderSummary() {
+            $('balanceNum').textContent = money(state.balance);
+            $('totalIncome').textContent = money(state.totalIncome);
+            $('orderCount').textContent = state.count;
+        }
+
+        function renderOrders(orders) {
+            var box = $('orderList');
+            if (!orders || !orders.length) {
+                box.innerHTML = '<div class="empty"><div class="icon">📭</div>还没有配送订单<br>完成配送后会自动出现在这里</div>';
+                return;
+            }
+
+            box.innerHTML = orders.map(function (o) {
+                var items = (o.items || []).map(function (it) {
+                    return escapeHtml(it.name) + ' ×' + Number(it.quantity || 0);
+                }).join('、');
+
+                return '' +
+                    '<div class="order-card">' +
+                    '<div class="order-head">' +
+                    '<span class="order-id">' + escapeHtml(o.orderId) + '</span>' +
+                    '<span class="order-status">已送达</span>' +
+                    '</div>' +
+                    '<div class="order-addr">📍 ' + escapeHtml(o.address || '—') + '</div>' +
+                    '<div class="order-items">' + (items || '暂无明细') + '</div>' +
+                    '<div class="order-foot">' +
+                    '<span class="order-time">' + escapeHtml(o.createTime || '') + '</span>' +
+                    '<span class="order-income">配送收入 <b>+¥' + money(o.income) + '</b></span>' +
+                    '</div>' +
+                    '</div>';
+            }).join('');
+        }
+
+        function loadOrders() {
+            fetch('/api/delivery/orders', { credentials: 'same-origin' })
+                .then(function (r) { return r.json(); })
+                .then(function (res) {
+                    if (!res || res.code !== 200) {
+                        showToast((res && res.msg) || '收益加载失败');
+                        return;
+                    }
+                    var summary = res.summary || {};
+                    state.balance = Number(summary.balance || 0);
+                    state.totalIncome = Number(summary.total_income || 0);
+                    state.count = Number(summary.count || 0);
+                    renderSummary();
+                    renderOrders(res.data || []);
+                })
+                .catch(function () { showToast('网络错误，收益加载失败'); });
+        }
+
+        // ===== 提现 =====
+        function toggleWithdraw() {
+            $('withdrawCard').classList.toggle('show');
+        }
+
+        function fillAll() {
+            $('amountInput').value = state.balance > 0 ? state.balance.toFixed(2) : '';
+        }
+
+        function doWithdraw() {
+            var amount = parseFloat($('amountInput').value);
+            if (!amount || isNaN(amount) || amount <= 0) {
+                showToast('请输入有效的提现金额');
+                return;
+            }
+            if (amount > state.balance) {
+                showToast('余额不足，当前余额 ¥' + money(state.balance));
+                return;
+            }
+            if (!confirm('确认提现 ¥' + amount.toFixed(2) + ' 吗？')) return;
+
+            fetch('/api/delivery/withdraw', {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ amount: amount })
+            })
+                .then(function (r) { return r.json(); })
+                .then(function (res) {
+                    if (!res || res.code !== 200) {
+                        showToast((res && res.msg) || '提现失败');
+                        return;
+                    }
+                    state.balance = Number(res.money || 0);
+                    renderSummary();
+                    $('amountInput').value = '';
+                    showToast('提现成功，已到账 ¥' + money(res.amount));
+                })
+                .catch(function () { showToast('网络错误，提现失败'); });
+        }
+
+        loadOrders();
+    </script>
+    <script src="/static/js/auth.js"></script>
+</body>
+
+</html>

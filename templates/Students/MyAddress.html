@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>我的地址</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: #f4f6f7;
+            color: #222;
+            padding-bottom: 86px;
+        }
+
+        .page-header {
+            background: linear-gradient(135deg, #00b894, #00a383);
+            color: #fff;
+            padding: 14px 16px;
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .page-header a {
+            color: #fff;
+            text-decoration: none;
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        .page-header .title {
+            flex: 1;
+            font-size: 17px;
+            font-weight: 700;
+        }
+
+        .page-header .add-btn {
+            border: 1px solid rgba(255, 255, 255, .6);
+            background: rgba(255, 255, 255, .16);
+            color: #fff;
+            border-radius: 15px;
+            padding: 5px 11px;
+            font-size: 12px;
+        }
+
+        .page {
+            padding: 12px 14px;
+        }
+
+        .tip {
+            font-size: 11px;
+            color: #999;
+            margin-bottom: 9px;
+            line-height: 1.5;
+        }
+
+        .address-card {
+            background: #fff;
+            border-radius: 14px;
+            padding: 13px 14px;
+            margin-bottom: 10px;
+            box-shadow: 0 4px 16px rgba(18, 45, 38, .06);
+            border: 2px solid transparent;
+        }
+
+        .address-card.selected {
+            border-color: #00b894;
+        }
+
+        .address-top {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            margin-bottom: 5px;
+        }
+
+        .address-label {
+            font-size: 14px;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .badge {
+            font-size: 10px;
+            border-radius: 7px;
+            padding: 2px 6px;
+            background: #e8f7f2;
+            color: #008a6e;
+            font-weight: 600;
+        }
+
+        .badge.default {
+            background: #fff3e6;
+            color: #d97800;
+        }
+
+        .address-text {
+            font-size: 13px;
+            color: #666;
+            line-height: 1.55;
+            word-break: break-all;
+            margin-bottom: 9px;
+        }
+
+        .address-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-top: 1px solid #f3f5f5;
+            padding-top: 8px;
+        }
+
+        .address-actions .spacer {
+            flex: 1;
+        }
+
+        .mini-btn {
+            border: none;
+            border-radius: 12px;
+            padding: 6px 11px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        .mini-btn.select {
+            background: #00b894;
+            color: #fff;
+            font-weight: 700;
+        }
+
+        .mini-btn.selected {
+            background: #e8f7f2;
+            color: #008a6e;
+            font-weight: 700;
+        }
+
+        .mini-btn.edit {
+            background: #f0f3f3;
+            color: #555;
+        }
+
+        .mini-btn.delete {
+            background: #ffecec;
+            color: #c0392b;
+        }
+
+        .empty {
+            background: #fff;
+            border-radius: 14px;
+            padding: 45px 16px;
+            text-align: center;
+            color: #aaa;
+            font-size: 14px;
+            box-shadow: 0 4px 16px rgba(18, 45, 38, .06);
+        }
+
+        .mask {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, .38);
+            z-index: 50;
+            display: none;
+            align-items: flex-end;
+        }
+
+        .mask.show {
+            display: flex;
+        }
+
+        .sheet {
+            width: 100%;
+            background: #fff;
+            border-radius: 18px 18px 0 0;
+            padding: 18px 16px calc(20px + env(safe-area-inset-bottom));
+            animation: up .2s ease;
+        }
+
+        @keyframes up {
+            from { transform: translateY(100%); }
+            to { transform: translateY(0); }
+        }
+
+        .sheet h2 {
+            font-size: 16px;
+            margin-bottom: 14px;
+        }
+
+        .field {
+            margin-bottom: 12px;
+        }
+
+        .field label {
+            display: block;
+            font-size: 12px;
+            color: #888;
+            margin-bottom: 5px;
+        }
+
+        .field input {
+            width: 100%;
+            border: 1px solid #e3e6e6;
+            border-radius: 10px;
+            padding: 11px 12px;
+            font-size: 14px;
+            outline: none;
+            background: #fafafa;
+        }
+
+        .field input:focus {
+            border-color: #00b894;
+            background: #fff;
+        }
+
+        .sheet-btns {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .sheet-btns button {
+            flex: 1;
+            border: none;
+            border-radius: 12px;
+            padding: 12px;
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .cancel-btn {
+            background: #f0f3f3;
+            color: #555;
+        }
+
+        .save-btn {
+            background: #00b894;
+            color: #fff;
+        }
+
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 60px;
+            background: #fff;
+            border-top: 1px solid #eee;
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            box-shadow: 0 -2px 10px rgba(0, 0, 0, .05);
+            z-index: 40;
+            padding-bottom: env(safe-area-inset-bottom);
+        }
+
+        .nav-item {
+            text-align: center;
+            font-size: 11px;
+            color: #999;
+            cursor: pointer;
+        }
+
+        .nav-item .nicon {
+            font-size: 22px;
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        .nav-item.active {
+            color: #00b894;
+            font-weight: 600;
+        }
+
+        .toast {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, .76);
+            color: #fff;
+            padding: 10px 18px;
+            border-radius: 9px;
+            font-size: 14px;
+            z-index: 100;
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="page-header">
+        <a href="/Student">←</a>
+        <span class="title">我的地址</span>
+        <button class="add-btn" onclick="openAdd()">＋ 新增</button>
+    </div>
+
+    <div class="page">
+        <div class="tip">首页和下单将使用已选中的地址。默认地址、姓名和联系方式来自账户资料，不可修改或删除。</div>
+        <div id="addressList"><div class="empty">正在加载…</div></div>
+    </div>
+
+    <div class="mask" id="mask" onclick="closeSheet(event)">
+        <div class="sheet" onclick="event.stopPropagation()">
+            <h2 id="sheetTitle">新增地址</h2>
+            <div class="field">
+                <label>地址名称</label>
+                <input id="labelInput" maxlength="20" placeholder="如：宿舍、教学楼、家里">
+            </div>
+            <div class="field">
+                <label>详细地址</label>
+                <input id="addressInput" maxlength="100" placeholder="如：文理学部3舍">
+            </div>
+            <div class="field">
+                <label>收货人姓名</label>
+                <input id="nameInput" maxlength="20" placeholder="如：王茜">
+            </div>
+            <div class="field">
+                <label>联系方式</label>
+                <input id="phoneInput" maxlength="20" inputmode="tel" placeholder="如：13512344673">
+            </div>
+            <div class="sheet-btns">
+                <button class="cancel-btn" onclick="closeSheet()">取消</button>
+                <button class="save-btn" id="saveBtn" onclick="saveAddress()">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <nav class="bottom-nav">
+        <div class="nav-item" onclick="location.href='/smartcanteenIndex'"><span class="nicon">🏠</span>首页</div>
+        <div class="nav-item" onclick="location.href='/allmerchants'"><span class="nicon">🏪</span>商家</div>
+        <div class="nav-item" onclick="location.href='/MyMenu'"><span class="nicon">📋</span>订单</div>
+        <div class="nav-item" onclick="location.href='/ShoppingCar'"><span class="nicon">🛒</span>购物车</div>
+        <div class="nav-item active" onclick="location.href='/Student'"><span class="nicon">👤</span>我的</div>
+    </nav>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        var addresses = [];
+        var selectedId = '';
+        var defaultId = '';
+        var editingId = '';
+
+        function $(id) { return document.getElementById(id); }
+
+        function showToast(msg) {
+            var t = $('toast');
+            t.textContent = msg;
+            t.style.display = 'block';
+            clearTimeout(showToast._timer);
+            showToast._timer = setTimeout(function () { t.style.display = 'none'; }, 1600);
+        }
+
+        function esc(text) {
+            return String(text == null ? '' : text)
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function render() {
+            var box = $('addressList');
+            if (!addresses.length) {
+                box.innerHTML = '<div class="empty">还没有地址，点击右上角新增</div>';
+                return;
+            }
+            box.innerHTML = addresses.map(function (a) {
+                var selected = String(a.id) === String(selectedId);
+                var isDefault = !!a.isDefault;
+                return '<div class="address-card' + (selected ? ' selected' : '') + '">' +
+                    '<div class="address-top">' +
+                    '<span class="address-label">' + esc(a.label || '地址') + '</span>' +
+                    (isDefault ? '<span class="badge default">默认</span>' : '') +
+                    (selected ? '<span class="badge">当前使用</span>' : '') +
+                    '</div>' +
+                    '<div class="address-text">' + esc(a.address) + '</div>' +
+                    '<div class="address-text" style="margin-top:-4px;">收货人：' +
+                    esc(a.name || '未填写') + ' · ' + esc(a.phone || '未填写') + '</div>' +
+                    '<div class="address-actions">' +
+                    (selected
+                        ? '<button class="mini-btn selected">已选中</button>'
+                        : '<button class="mini-btn select" onclick="selectAddress(\'' + esc(a.id) + '\')">使用此地址</button>') +
+                    '<span class="spacer"></span>' +
+                    (isDefault ? '' : '<button class="mini-btn edit" onclick="openEdit(\'' + esc(a.id) + '\')">编辑</button>') +
+                    (isDefault ? '' : '<button class="mini-btn delete" onclick="deleteAddress(\'' + esc(a.id) + '\')">删除</button>') +
+                    '</div></div>';
+            }).join('');
+        }
+
+        function applyData(res) {
+            addresses = Array.isArray(res.addresses) ? res.addresses : [];
+            selectedId = res.selectedId || '';
+            defaultId = res.defaultId || '';
+            render();
+        }
+
+        function loadAddresses() {
+            fetch('/api/addresses', { credentials: 'same-origin' })
+                .then(function (r) { return r.json(); })
+                .then(function (res) {
+                    if (!res || res.code !== 200) {
+                        showToast((res && res.msg) || '地址加载失败');
+                        return;
+                    }
+                    applyData(res);
+                })
+                .catch(function () { showToast('网络错误，地址加载失败'); });
+        }
+
+        function openAdd() {
+            editingId = '';
+            $('sheetTitle').textContent = '新增地址';
+            $('labelInput').value = '';
+            $('addressInput').value = '';
+            $('nameInput').value = '';
+            $('phoneInput').value = '';
+            $('mask').classList.add('show');
+        }
+
+        function openEdit(id) {
+            var a = addresses.find(function (x) { return String(x.id) === String(id); });
+            if (!a) return;
+            editingId = id;
+            $('sheetTitle').textContent = '编辑地址';
+            $('labelInput').value = a.label || '';
+            $('addressInput').value = a.address || '';
+            $('nameInput').value = a.name || '';
+            $('phoneInput').value = a.phone || '';
+            $('mask').classList.add('show');
+        }
+
+        function closeSheet(event) {
+            if (event && event.target !== $('mask')) return;
+            $('mask').classList.remove('show');
+        }
+
+        function saveAddress() {
+            var label = $('labelInput').value.trim();
+            var address = $('addressInput').value.trim();
+            var name = $('nameInput').value.trim();
+            var phone = $('phoneInput').value.trim();
+            if (!address) { showToast('请输入详细地址'); return; }
+            if (!name) { showToast('请输入收货人姓名'); return; }
+            if (!phone) { showToast('请输入联系方式'); return; }
+            var url = editingId ? '/api/addresses/' + encodeURIComponent(editingId) : '/api/addresses';
+            var method = editingId ? 'PUT' : 'POST';
+            $('saveBtn').disabled = true;
+            fetch(url, {
+                method: method,
+                credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ label: label, address: address, name: name, phone: phone })
+            })
+                .then(function (r) { return r.json(); })
+                .then(function (res) {
+                    $('saveBtn').disabled = false;
+                    if (!res || res.code !== 200) {
+                        showToast((res && res.msg) || '保存失败');
+                        return;
+                    }
+                    applyData(res);
+                    closeSheet();
+                    showToast(res.msg || '已保存');
+                })
+                .catch(function () { $('saveBtn').disabled = false; showToast('网络错误，保存失败'); });
+        }
+
+        function selectAddress(id) {
+            fetch('/api/addresses/' + encodeURIComponent(id) + '/select', {
+                method: 'POST',
+                credentials: 'same-origin'
+            })
+                .then(function (r) { return r.json(); })
+                .then(function (res) {
+                    if (!res || res.code !== 200) {
+                        showToast((res && res.msg) || '设置失败');
+                        return;
+                    }
+                    applyData(res);
+                    showToast('已设为当前地址');
+                })
+                .catch(function () { showToast('网络错误，设置失败'); });
+        }
+
+        function deleteAddress(id) {
+            if (!confirm('确定删除这个地址吗？')) return;
+            fetch('/api/addresses/' + encodeURIComponent(id), {
+                method: 'DELETE',
+                credentials: 'same-origin'
+            })
+                .then(function (r) { return r.json(); })
+                .then(function (res) {
+                    if (!res || res.code !== 200) {
+                        showToast((res && res.msg) || '删除失败');
+                        return;
+                    }
+                    applyData(res);
+                    showToast('地址已删除');
+                })
+                .catch(function () { showToast('网络错误，删除失败'); });
+        }
+
+        loadAddresses();
+    </script>
+</body>
+
+</html>

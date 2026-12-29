@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>加入配送员</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+        }
+
+        body {
+            background: #f5f5f5;
+            min-height: 100vh;
+            padding-bottom: 30px;
+        }
+
+        .page-header {
+            background: #00b894;
+            color: #fff;
+            padding: 14px 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .page-header a {
+            color: #fff;
+            text-decoration: none;
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        .page-header .title {
+            font-size: 17px;
+            font-weight: 700;
+        }
+
+        .container {
+            max-width: 560px;
+            margin: 16px auto;
+            background: #fff;
+            border-radius: 14px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, .06);
+            padding: 20px 18px;
+        }
+
+        h2 {
+            font-size: 18px;
+            color: #333;
+            text-align: center;
+            margin-bottom: 14px;
+        }
+
+        .protocol-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .protocol-tab {
+            flex: 1;
+            padding: 9px 0;
+            border: 1px solid #e3e3e3;
+            background: #fafafa;
+            border-radius: 20px;
+            font-size: 14px;
+            color: #555;
+            cursor: pointer;
+        }
+
+        .protocol-tab.active {
+            background: #00b894;
+            border-color: #00b894;
+            color: #fff;
+            font-weight: 600;
+        }
+
+        .protocol-tab:disabled {
+            opacity: .45;
+            cursor: not-allowed;
+        }
+
+        .agreement-content {
+            height: 300px;
+            overflow-y: auto;
+            border: 1px solid #eee;
+            border-radius: 10px;
+            background: #fbfbfb;
+            padding: 14px;
+            font-size: 13px;
+            line-height: 1.9;
+            color: #555;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .pagination {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin: 12px 0;
+        }
+
+        .page-btn {
+            padding: 6px 16px;
+            border: 1px solid #ddd;
+            background: #fff;
+            border-radius: 8px;
+            font-size: 13px;
+            color: #555;
+            cursor: pointer;
+        }
+
+        .page-btn:disabled {
+            opacity: .4;
+            cursor: not-allowed;
+        }
+
+        #pageInfo {
+            font-size: 13px;
+            color: #888;
+        }
+
+        .flow-actions {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 14px;
+        }
+
+        .btn-primary,
+        .btn-dl {
+            padding: 11px 24px;
+            border-radius: 24px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            border: none;
+            background: #00b894;
+            color: #fff;
+        }
+
+        .btn-primary:active {
+            background: #00997f;
+        }
+
+        .btn-dl {
+            border: 1.5px solid #00b894;
+            background: #fff;
+            color: #00b894;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .field {
+            margin-bottom: 16px;
+        }
+
+        .field label {
+            display: block;
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 6px;
+            font-weight: 600;
+        }
+
+        .field select {
+            width: 100%;
+            padding: 11px 12px;
+            border: 1px solid #ddd;
+            border-radius: 9px;
+            font-size: 15px;
+            outline: none;
+            background: #fafafa;
+        }
+
+        .field select:focus {
+            border-color: #00b894;
+            background: #fff;
+        }
+
+        .captcha-row {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .captcha-row input {
+            flex: 1;
+            padding: 11px 12px;
+            border: 1px solid #ddd;
+            border-radius: 9px;
+            font-size: 15px;
+            outline: none;
+            background: #fafafa;
+        }
+
+        .captcha-box {
+            font-weight: bold;
+            font-size: 18px;
+            letter-spacing: 3px;
+            background: #f0f0f0;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            color: #555;
+            user-select: none;
+            white-space: nowrap;
+        }
+
+        .submit-btn {
+            width: 100%;
+            margin-top: 8px;
+            padding: 13px;
+            border: none;
+            border-radius: 24px;
+            background: #00b894;
+            color: #fff;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .success-box {
+            text-align: center;
+            padding: 26px 10px;
+        }
+
+        .success-box .icon {
+            font-size: 56px;
+            margin-bottom: 10px;
+        }
+
+        .success-box h2 {
+            color: #00b894;
+        }
+
+        .success-box p {
+            color: #666;
+            font-size: 14px;
+            line-height: 1.8;
+            margin-bottom: 18px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="page-header">
+        <a href="/Student">←</a>
+        <span class="title">加入配送员</span>
+    </div>
+
+    <div class="container">
+        <!-- 协议 -->
+        <section id="stepAgreement">
+            <h2 id="docTitle">《配送员用户协议》</h2>
+
+            <div class="protocol-tabs">
+                <button type="button" class="protocol-tab active" id="tabUser" onclick="switchDoc('user')">配送员协议</button>
+                <button type="button" class="protocol-tab" id="tabPrivacy" onclick="switchDoc('privacy')" disabled>隐私政策</button>
+            </div>
+
+            <div class="agreement-content" id="agreementContent">正在加载协议内容…</div>
+
+            <div class="pagination">
+                <button type="button" class="page-btn" id="btnPrev" onclick="changePage(-1)" disabled>上一页</button>
+                <span id="pageInfo">1 / 1</span>
+                <button type="button" class="page-btn" id="btnNext" onclick="changePage(1)">下一页</button>
+            </div>
+
+            <div class="flow-actions hidden" id="userDone">
+                <button type="button" class="btn-dl" onclick="downloadCurrent()">⬇ 下载本协议</button>
+                <button type="button" class="btn-primary" onclick="gotoPrivacy()">阅读隐私政策</button>
+            </div>
+
+            <div class="flow-actions hidden" id="privacyDone">
+                <button type="button" class="btn-dl" onclick="downloadCurrent()">⬇ 下载本协议</button>
+                <button type="button" class="btn-primary" onclick="showForm()">我已同意，填写信息</button>
+            </div>
+        </section>
+
+        <!-- 配送信息 -->
+        <section id="stepForm" class="hidden">
+            <h2>配送信息</h2>
+            <div class="field">
+                <label>配送区域 <span style="color:#e74c3c;">*</span></label>
+                <select id="deliveryArea">
+                    <option value="文理学部">文理学部</option>
+                    <option value="工学部">工学部</option>
+                    <option value="信息学部">信息学部</option>
+                    <option value="医学部">医学部</option>
+                    <option value="口腔医学院">口腔医学院</option>
+                </select>
+            </div>
+            <div class="field">
+                <label>配送交通方式 <span style="color:#e74c3c;">*</span></label>
+                <select id="deliveryVehicle">
+                    <option value="步行">步行</option>
+                    <option value="自行车">自行车</option>
+                    <option value="电动车">电动车</option>
+                    <option value="摩托车">摩托车</option>
+                </select>
+            </div>
+            <div class="field">
+                <label>验证码 <span style="color:#e74c3c;">*</span></label>
+                <div class="captcha-row">
+                    <input type="text" id="captchaInput" maxlength="4" placeholder="请输入验证码" />
+                    <span class="captcha-box" id="captchaBox"></span>
+                </div>
+            </div>
+            <button class="submit-btn" id="submitJoinBtn" onclick="submitJoin()">注册</button>
+        </section>
+
+        <!-- 成功 -->
+        <section id="stepSuccess" class="hidden">
+            <div class="success-box">
+                <div class="icon">🎉</div>
+                <h2>注册成功！</h2>
+                <p>已为当前账号开通配送员身份。<br>请重新登录后进入配送端。</p>
+                <button class="btn-primary" onclick="location.href='/login'">重新登录</button>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        const ROLE = 'delivery';
+        const DOC_META = {
+            user: { title: '《配送员用户协议》', tab: '配送员协议' },
+            privacy: { title: '《智慧珞珈食堂服务平台配送员个人信息保护政策》', tab: '隐私政策' }
+        };
+        const PAGE_SIZE = 800;
+
+        let agreements = { user: '', privacy: '' };
+        let agreementFiles = { user: '', privacy: '' };
+        let currentDoc = 'user';
+        let pages = [];
+        let page = 0;
+        let privacyUnlocked = false;
+        let captchaCode = '';
+        const DWELL_SECONDS = 20;
+        const unlockedPages = new Set();
+        let dwellTimer = null;
+        let dwellLabelTimer = null;
+
+        const $ = id => document.getElementById(id);
+
+        async function loadAgreements() {
+            try {
+                const res = await fetch('/get-join-agreements/' + ROLE);
+                const data = await res.json();
+                if (data.success) {
+                    agreements.user = data.agreements.user || '【协议内容加载失败】';
+                    agreements.privacy = data.agreements.privacy || '【协议内容加载失败】';
+                    agreementFiles.user = (data.files && data.files.user) || '';
+                    agreementFiles.privacy = (data.files && data.files.privacy) || '';
+                }
+            } catch (e) {
+                agreements.user = agreements.user || '【协议内容加载失败，请检查网络】';
+                agreements.privacy = agreements.privacy || '【协议内容加载失败，请检查网络】';
+            }
+            renderDoc('user');
+        }
+
+        function renderDoc(doc) {
+            currentDoc = doc;
+            $('docTitle').textContent = DOC_META[doc].title;
+            $('tabUser').classList.toggle('active', doc === 'user');
+            $('tabPrivacy').classList.toggle('active', doc === 'privacy');
+            buildPages(agreements[doc] || '');
+        }
+
+        function switchDoc(doc) {
+            if (doc === 'privacy' && !privacyUnlocked) {
+                alert('请先读完《配送员用户协议》');
+                return;
+            }
+            renderDoc(doc);
+        }
+
+        function gotoPrivacy() {
+            privacyUnlocked = true;
+            $('tabPrivacy').disabled = false;
+            renderDoc('privacy');
+        }
+
+        function buildPages(text) {
+            const blocks = text.split(/\n\s*\n/);
+            pages = [];
+            let buf = '';
+            for (const blk of blocks) {
+                buf = buf ? buf + '\n\n' + blk : blk;
+                if (buf.length >= PAGE_SIZE) {
+                    pages.push(buf);
+                    buf = '';
+                }
+            }
+            if (buf.trim()) pages.push(buf);
+            if (!pages.length) pages.push(text || '暂无内容');
+            page = 0;
+            paint();
+        }
+
+        function pageKey() {
+            return currentDoc + ':' + page;
+        }
+
+        function setFlowEnabled(enabled, remain) {
+            const last = page === pages.length - 1;
+            $('userDone').classList.toggle('hidden', !(currentDoc === 'user' && last));
+            $('privacyDone').classList.toggle('hidden', !(currentDoc === 'privacy' && last));
+            $('btnNext').disabled = !enabled || last;
+            if (!last) {
+                $('btnNext').textContent = enabled ? '下一页' : ('请阅读 ' + remain + ' 秒');
+                return;
+            }
+            $('btnNext').textContent = '下一页';
+            $('btnNext').disabled = true;
+            const buttons = $('userDone').querySelectorAll('button, a');
+            const privButtons = $('privacyDone').querySelectorAll('button, a');
+            buttons.forEach(function (b) {
+                if (b.tagName === 'BUTTON') {
+                    b.disabled = !enabled;
+                    if (!enabled) b.dataset.originalText = b.textContent;
+                    if (!enabled && b.id !== 'btnDownload') b.textContent = '请阅读 ' + remain + ' 秒';
+                    else if (enabled && b.dataset.originalText) b.textContent = b.dataset.originalText;
+                }
+            });
+            privButtons.forEach(function (b) {
+                if (b.tagName === 'BUTTON') {
+                    b.disabled = !enabled;
+                    if (!enabled) b.dataset.originalText = b.textContent;
+                    if (!enabled && b.id !== 'btnDownload') b.textContent = '请阅读 ' + remain + ' 秒';
+                    else if (enabled && b.dataset.originalText) b.textContent = b.dataset.originalText;
+                }
+            });
+        }
+
+        function gatePage() {
+            clearInterval(dwellTimer);
+            clearInterval(dwellLabelTimer);
+            const key = pageKey();
+            if (unlockedPages.has(key)) {
+                setFlowEnabled(true, 0);
+                return;
+            }
+            let remain = DWELL_SECONDS;
+            setFlowEnabled(false, remain);
+            dwellLabelTimer = setInterval(function () {
+                remain -= 1;
+                if (remain <= 0) {
+                    clearInterval(dwellLabelTimer);
+                    unlockedPages.add(key);
+                    setFlowEnabled(true, 0);
+                    return;
+                }
+                setFlowEnabled(false, remain);
+            }, 1000);
+        }
+
+        function paint() {
+            $('agreementContent').textContent = pages[page] || '';
+            $('pageInfo').textContent = (page + 1) + ' / ' + pages.length;
+            $('btnPrev').disabled = page === 0;
+            gatePage();
+        }
+
+        function changePage(dir) {
+            if (dir > 0 && !unlockedPages.has(pageKey())) {
+                return;
+            }
+            if (dir < 0) {
+                // 点击上一页：临时记录最后阅读页，再次读到时重新计算 20 秒
+                unlockedPages.delete(pageKey());
+            }
+            page = Math.max(0, Math.min(pages.length - 1, page + dir));
+            paint();
+        }
+
+        async function downloadCurrent() {
+            const filename = agreementFiles[currentDoc] || '';
+            try {
+                const res = await fetch('/get-join-agreement/' + ROLE + '/' + currentDoc);
+                const data = await res.json();
+                if (!data.success) {
+                    alert('协议下载失败');
+                    return;
+                }
+                const blob = new Blob([data.text], { type: 'text/plain;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = data.filename || filename || (currentDoc + '.md');
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+            } catch (e) {
+                alert('网络错误，协议下载失败');
+            }
+        }
+
+        function showForm() {
+            if (!unlockedPages.has(pageKey())) {
+                alert('请先完成本页 20 秒阅读');
+                return;
+            }
+            $('stepAgreement').classList.add('hidden');
+            $('stepForm').classList.remove('hidden');
+            generateCaptcha();
+            gateRegisterButton();
+        }
+
+        function gateRegisterButton() {
+            const btn = $('submitJoinBtn');
+            if (!btn) return;
+            let remain = DWELL_SECONDS;
+            btn.disabled = true;
+            btn.textContent = '请阅读 ' + remain + ' 秒';
+            const timer = setInterval(function () {
+                remain -= 1;
+                if (remain <= 0) {
+                    clearInterval(timer);
+                    btn.disabled = false;
+                    btn.textContent = '注册';
+                    return;
+                }
+                btn.textContent = '请阅读 ' + remain + ' 秒';
+            }, 1000);
+        }
+
+        function generateCaptcha() {
+            const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+            let code = '';
+            for (let i = 0; i < 4; i++) {
+                code += chars[Math.floor(Math.random() * chars.length)];
+            }
+            captchaCode = code;
+            $('captchaBox').textContent = code;
+        }
+
+        $('captchaBox').addEventListener('click', generateCaptcha);
+
+        async function submitJoin() {
+            const area = $('deliveryArea').value;
+            const vehicle = $('deliveryVehicle').value;
+            const captcha = $('captchaInput').value.trim().toUpperCase();
+
+            if (!area) { alert('请选择配送区域'); return; }
+            if (!vehicle) { alert('请选择配送交通方式'); return; }
+            if (captcha !== captchaCode) { alert('验证码错误'); return; }
+
+            try {
+                const res = await fetch('/api/join_delivery', {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ area: area, vehicle: vehicle })
+                });
+                const data = await res.json();
+                if (!data.success) {
+                    alert(data.message || '注册失败');
+                    return;
+                }
+                $('stepForm').classList.add('hidden');
+                $('stepSuccess').classList.remove('hidden');
+            } catch (e) {
+                alert('网络错误，注册失败');
+            }
+        }
+
+        loadAgreements();
+    </script>
+    <script src="/static/js/auth.js"></script>
+</body>
+
+</html>
