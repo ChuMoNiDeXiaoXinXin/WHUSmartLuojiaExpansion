@@ -365,5 +365,132 @@
     "from": "¥0起送",
     "merchantlogo": "",
     "merchantimage": ""
+  },
+  {
+    "merchantname": "回味湘菜馆",
+    "address": "信息学部2舍",
+    "id": "3003",
+    "tags": [
+      "湘菜",
+      "现炒"
+    ],
+    "category": "美食",
+    "rate": 4.6,
+    "sales": "860",
+    "time": "30分钟",
+    "from": "¥0起送",
+    "merchantlogo": "static/Images/fnsf.png",
+    "merchantimage": "static/Images/湘菜馆2.png"
+  },
+  {
+    "merchantname": "鲍汁肥牛鸡",
+    "address": "信息学部三食堂4号档口",
+    "id": "3004",
+    "tags": [
+      "肥牛",
+      "砂锅"
+    ],
+    "category": "美食",
+    "rate": 4.5,
+    "sales": "420",
+    "time": "28分钟",
+    "from": "¥0起送",
+    "merchantlogo": "static/Images/bz1.png",
+    "merchantimage": "static/Images/bz2.png"
+  },
+  {
+    "merchantname": "寻味川菜",
+    "address": "信息学部三食堂8号档口",
+    "id": "3005",
+    "tags": [
+      "川菜",
+      "麻辣"
+    ],
+    "category": "美食",
+    "rate": 4.4,
+    "sales": "360",
+    "time": "30分钟",
+    "from": "¥0起送",
+    "merchantlogo": "",
+    "merchantimage": ""
+  },
+  {
+    "merchantname": "鲍师傅热干面",
+    "address": "信息学部三食堂5号档口",
+    "id": "3007",
+    "tags": [
+      "热干面",
+      "早餐"
+    ],
+    "category": "美食",
+    "rate": 4.7,
+    "sales": "1280",
+    "time": "20分钟",
+    "from": "¥0起送",
+    "merchantlogo": "",
+    "merchantimage": ""
+  },
+  {
+    "merchantname": "美味面食",
+    "address": "信息学部三食堂9号档口",
+    "id": "3008",
+    "tags": [
+      "面食",
+      "实惠"
+    ],
+    "category": "美食",
+    "rate": 4.5,
+    "sales": "540",
+    "time": "25分钟",
+    "from": "¥0起送",
+    "merchantlogo": "",
+    "merchantimage": ""
+  },
+  {
+    "merchantname": "山西风味面馆",
+    "address": "信息学部三食堂12号档口",
+    "id": "3009",
+    "tags": [
+      "刀削面",
+      "山西风味"
+    ],
+    "category": "美食",
+    "rate": 4.6,
+    "sales": "600",
+    "time": "28分钟",
+    "from": "¥0起送",
+    "merchantlogo": "",
+    "merchantimage": ""
+  },
+  {
+    "merchantname": "土耳其烤肉饭",
+    "address": "信息学部三食堂15号档口",
+    "id": "3010",
+    "tags": [
+      "烤肉饭",
+      "异国风味"
+    ],
+    "category": "美食",
+    "rate": 4.5,
+    "sales": "480",
+    "time": "32分钟",
+    "from": "¥0起送",
+    "merchantlogo": "",
+    "merchantimage": ""
+  },
+  {
+    "merchantname": "闲置物品出售",
+    "address": "工学部3舍",
+    "id": "2025301631525",
+    "tags": [
+      "闲置物品"
+    ],
+    "category": "闲置物品",
+    "rate": 0,
+    "sales": "0",
+    "time": "30分钟",
+    "from": "¥0起送",
+    "merchantlogo": "",
+    "merchantimage": ""
   }
 ]
