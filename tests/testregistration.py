@@ -99,6 +99,19 @@ class RegistrationTestCase(unittest.TestCase):
         self.assertEqual(users[0]['roles'], ['merchant'])
         self.assertEqual(users[1]['roles'], ['delivery'])
 
+        # 上传的图片必须落在 static/Images 下，且路径分隔符跨平台一致（Linux 上反斜杠不是分隔符）
+        logo_path = users[0]['merchantlogo']
+        self.assertTrue(logo_path.startswith('static/Images/'), logo_path)
+        self.assertNotIn('\\', logo_path)
+        self.created_images.append(Path(logo_path))
+        self.assertTrue(Path(logo_path).is_file(), logo_path)
+
+        image_path = users[0]['merchantimage']
+        self.assertTrue(image_path.startswith('static/Images/'), image_path)
+        self.assertNotIn('\\', image_path)
+        self.created_images.append(Path(image_path))
+        self.assertTrue(Path(image_path).is_file(), image_path)
+
     def test_join_merchant_and_delivery_adds_roles_without_new_id(self):
         users = [{
             'id': '2020312119038', 'username': '测试学生',

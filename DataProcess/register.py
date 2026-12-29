@@ -81,7 +81,8 @@ def _save_join_image(file_storage, prefix):
     image_dir.mkdir(parents=True, exist_ok=True)
     filename = f'{prefix}_{int(time.time() * 1000)}{ext}'
     file_storage.save(image_dir / filename)
-    return 'static\\Images\\' + filename
+    # 统一使用正斜杠：反斜杠在 Linux 上不是路径分隔符，会导致图片无法访问
+    return 'static/Images/' + filename
 
 @register_bp.route('/get-agreement/<role>/<doc_type>', methods=['GET'])
 def get_agreement(role, doc_type):
@@ -385,11 +386,9 @@ def register():
             merchantlogo_path = ''
             merchantimage_path = ''
             if merchantlogo:
-                merchantlogo_path = os.path.join('static\\Images', merchantlogo.filename)
-                merchantlogo.save(merchantlogo_path)
+                merchantlogo_path = _save_join_image(merchantlogo, 'merchantlogo_' + user_id)
             if merchantimage:
-                merchantimage_path = os.path.join('static\\Images', merchantimage.filename)
-                merchantimage.save(merchantimage_path)
+                merchantimage_path = _save_join_image(merchantimage, 'merchantimage_' + user_id)
 
             # 组装商家数据
             user_data = {
@@ -433,8 +432,7 @@ def register():
 
             # 情况一：有图片文件
             if avatar_file:
-                avatar_path = os.path.join('static\\Images', avatar_file.filename)
-                avatar_file.save(avatar_path)
+                avatar_path = _save_join_image(avatar_file, 'delivery_avatar_' + user_id)
 
             # 情况二：没图片文件，但有 Emoji
             elif avatar_emoji:
