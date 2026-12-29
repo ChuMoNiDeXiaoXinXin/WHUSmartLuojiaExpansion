@@ -9,12 +9,21 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      # 注意：这里不能使用 actions/checkout。
+      # 本仓库是 SHA-256 对象格式，而 actions/checkout 内部执行的是普通的
+      # `git init`（SHA-1），拉取时会直接失败：
+      #   fatal: mismatched algorithms: client sha1; server sha256
+      # 所以改为手动以 sha256 初始化，再按 ref 拉取。
       - name: Checkout
-        uses: actions/checkout@v5
-        with:
-          # 仓库是 SHA-256 对象格式，按提交号单取（fetch-depth: 1）会被服务端拒绝，
-          # 必须按分支完整拉取，fetch-depth: 0 才能正常检出。
-          fetch-depth: 0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git init -q --object-format=sha256 .
+          git remote add origin "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git fetch -q --no-tags origin \
+            '+refs/heads/*:refs/remotes/origin/*' \
+            '+refs/pull/*:refs/pull/*'
+          git checkout -q --force "${GITHUB_SHA}"
 
       - name: Set up Python
         uses: actions/setup-python@v5
