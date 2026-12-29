@@ -330,8 +330,8 @@
     "status": "on_sale"
   },
   {
-    "foodId": "1001031",
-    "id": "1001",
+    "foodId": "1025031",
+    "id": "1025",
     "foodname": "牛肉拉面",
     "price": 16.0,
     "stock": 50,
@@ -341,8 +341,8 @@
     "status": "on_sale"
   },
   {
-    "foodId": "1001032",
-    "id": "1001",
+    "foodId": "1025032",
+    "id": "1025",
     "foodname": "杂酱面",
     "price": 14.0,
     "stock": 50,
@@ -352,8 +352,8 @@
     "status": "on_sale"
   },
   {
-    "foodId": "1001033",
-    "id": "1001",
+    "foodId": "1025033",
+    "id": "1025",
     "foodname": "羊肉泡馍",
     "price": 22.0,
     "stock": 50,
@@ -363,8 +363,8 @@
     "status": "on_sale"
   },
   {
-    "foodId": "1001034",
-    "id": "1001",
+    "foodId": "1025034",
+    "id": "1025",
     "foodname": "大盘鸡",
     "price": 32.0,
     "stock": 50,
@@ -374,8 +374,8 @@
     "status": "on_sale"
   },
   {
-    "foodId": "1001035",
-    "id": "1001",
+    "foodId": "1025035",
+    "id": "1025",
     "foodname": "凉皮",
     "price": 10.0,
     "stock": 50,

@@ -582,5 +582,17 @@
         "phone": "13000002007",
         "merchantlogo": "",
         "merchantimage": ""
+    },
+    {
+        "id": "1025",
+        "merchantname": "兰州拉面",
+        "password": "123456",
+        "roles": [
+            "merchant"
+        ],
+        "address": "文理学部桂园一食堂",
+        "phone": "13000001025",
+        "merchantlogo": "",
+        "merchantimage": ""
     }
 ]

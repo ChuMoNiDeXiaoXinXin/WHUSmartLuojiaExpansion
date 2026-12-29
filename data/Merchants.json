@@ -34,7 +34,7 @@
   {
     "merchantname": "兰州拉面",
     "address": "文理学部桂园一食堂",
-    "id": "1001",
+    "id": "1025",
     "tags": [
       "面食",
       "人气高"
@@ -492,5 +492,21 @@
     "from": "¥0起送",
     "merchantlogo": "",
     "merchantimage": ""
+  },
+  {
+    "merchantname": "隆江猪脚饭",
+    "address": "桂园食堂",
+    "id": "1001",
+    "tags": [
+      "猪脚饭",
+      "快餐"
+    ],
+    "category": "美食",
+    "rate": 4.6,
+    "sales": "760",
+    "time": "25分钟",
+    "from": "¥0起送",
+    "merchantlogo": "static/Images/图片1.png",
+    "merchantimage": "static/Images/图片2.png"
   }
 ]
