@@ -130,7 +130,7 @@
             "student"
         ],
         "address": "医学部23舍",
-        "phone": "12345675910",
+        "phone": "13000000001",
         "image": ""
     },
     {
@@ -205,7 +205,7 @@
             "merchant"
         ],
         "address": "信息学部三食堂8号档口",
-        "phone": "13559548954",
+        "phone": "13000000002",
         "merchantlogo": "",
         "merchantimage": ""
     },
@@ -229,7 +229,7 @@
             "merchant"
         ],
         "address": "信息学部三食堂5号档口",
-        "phone": "13252655298",
+        "phone": "13000000003",
         "merchantlogo": "",
         "merchantimage": ""
     },
@@ -241,7 +241,7 @@
             "merchant"
         ],
         "address": "信息学部三食堂9号档口",
-        "phone": "13252655298",
+        "phone": "13000000004",
         "merchantlogo": "",
         "merchantimage": ""
     },
@@ -253,7 +253,7 @@
             "merchant"
         ],
         "address": "信息学部三食堂12号档口",
-        "phone": "13252655298",
+        "phone": "13000000005",
         "merchantlogo": "",
         "merchantimage": ""
     },
@@ -316,7 +316,7 @@
             "admin"
         ],
         "address": "信息学部3舍",
-        "phone": "12345675910",
+        "phone": "13000000006",
         "image": "🦁"
     },
     {
