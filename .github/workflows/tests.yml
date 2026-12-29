@@ -10,7 +10,11 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
+        with:
+          # 仓库是 SHA-256 对象格式，按提交号单取（fetch-depth: 1）会被服务端拒绝，
+          # 必须按分支完整拉取，fetch-depth: 0 才能正常检出。
+          fetch-depth: 0
 
       - name: Set up Python
         uses: actions/setup-python@v5
