@@ -22,6 +22,8 @@ from DataProcess import ChoosetheMenu, ChoosetheMerchant, SecondHandMerchant, se
 FOOD_STORE = '3001'
 IDLE_STORE_EMPTY = '2019602112506'
 IDLE_STORE_WITH_PRODUCT = '2025301631525'
+ADMIN_ID = '2020312119038'
+STUDENT_ID = '2020315119038'
 
 
 def _merchants_from_page(html):
@@ -167,6 +169,48 @@ class IdleStoreVisibilityTestCase(unittest.TestCase):
         self.assertEqual(self.client.get(f'/menu/{IDLE_STORE_WITH_PRODUCT}').status_code, 404)
         self._write(self.products_file, [self._product('P1', IDLE_STORE_WITH_PRODUCT)])
         self.assertEqual(self.client.get(f'/menu/{IDLE_STORE_WITH_PRODUCT}').status_code, 200)
+
+    # ---------- 店主 / 管理员白名单 ----------
+    def test_owner_can_preview_own_hidden_store(self):
+        with self.client.session_transaction() as sess:
+            sess['id'] = IDLE_STORE_EMPTY
+            sess['roles'] = ['merchant']
+        self.assertEqual(self.client.get(f'/menu/{IDLE_STORE_EMPTY}').status_code, 200)
+
+    def test_admin_can_preview_hidden_store(self):
+        with self.client.session_transaction() as sess:
+            sess['id'] = ADMIN_ID
+            sess['roles'] = ['student', 'admin']
+        self.assertEqual(self.client.get(f'/menu/{IDLE_STORE_EMPTY}').status_code, 200)
+
+    def test_active_identity_governs_whitelist(self):
+        """与项目其它权限判断一致：只看当前生效身份，all_roles 里挂着 admin 但当前是学生时仍拦截"""
+        with self.client.session_transaction() as sess:
+            sess['id'] = ADMIN_ID
+            sess['roles'] = ['student']
+            sess['all_roles'] = ['student', 'admin']
+        self.assertEqual(self.client.get(f'/menu/{IDLE_STORE_EMPTY}').status_code, 404)
+
+    def test_student_still_blocked(self):
+        with self.client.session_transaction() as sess:
+            sess['id'] = STUDENT_ID
+            sess['roles'] = ['student']
+        self.assertEqual(self.client.get(f'/menu/{IDLE_STORE_EMPTY}').status_code, 404)
+
+    def test_other_store_owner_still_blocked(self):
+        with self.client.session_transaction() as sess:
+            sess['id'] = FOOD_STORE
+            sess['roles'] = ['merchant']
+        self.assertEqual(self.client.get(f'/menu/{IDLE_STORE_EMPTY}').status_code, 404)
+
+    def test_owner_whitelist_does_not_expose_store_in_lists(self):
+        """白名单只作用于菜单页，列表/搜索里依然是隐藏的"""
+        with self.client.session_transaction() as sess:
+            sess['id'] = IDLE_STORE_EMPTY
+            sess['roles'] = ['merchant']
+        html = self.client.get('/allmerchants').get_data(as_text=True)
+        ids = [m['id'] for m in _merchants_from_page(html)]
+        self.assertNotIn(IDLE_STORE_EMPTY, ids)
 
 
 if __name__ == '__main__':

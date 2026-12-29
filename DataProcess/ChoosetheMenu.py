@@ -15,6 +15,22 @@ def _load_json(path):
     with open(path, 'r', encoding='utf-8') as f:
         return json.load(f)
 
+
+def _is_owner_or_admin(merchant):
+    """当前会话是否是该店铺店主，或拥有 admin 身份。
+
+    用于空店铺（闲置物品分类且没有可购买商品）的菜单页预览：
+    店主和管理员照常打开，其它人按顾客处理。
+    """
+    uid = str(session.get('id') or '')
+    if not uid:
+        return False
+    if uid == str(merchant.get('id') or ''):
+        return True
+    # 与项目其它权限判断一致：只看当前生效身份 session['roles'] 里的 admin
+    roles = session.get('roles') or []
+    return isinstance(roles, list) and 'admin' in roles
+
 @choose_menu_bp.route('/menu/<merchant_id>')
 def show_menu(merchant_id):
     """根据商家 id（Merchants.json 的 id == foods.json 的 id）渲染对应菜单"""
@@ -31,7 +47,8 @@ def show_menu(merchant_id):
         abort(404, description='商家不存在')
 
     # 「闲置物品」店铺没有可购买商品时，顾客直接访问菜单页也打不开
-    if is_store_hidden(merchant):
+    # 店主本人和管理员不受限制，方便补货前预览自己的店铺
+    if is_store_hidden(merchant) and not _is_owner_or_admin(merchant):
         abort(404, description='店铺暂无在售商品')
 
     # 2. 用同一 id 匹配该商家的菜品
