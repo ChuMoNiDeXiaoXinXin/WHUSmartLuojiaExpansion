@@ -115,33 +115,39 @@ def available_products():
 
 
 def merchants_with_products():
-    """有在售闲置商品（已上架且库存 > 0）的商家 id 集合"""
+    """有「可购买」闲置商品的商家 id 集合。
+
+    可购买 = 已上架 + 库存 > 0 + 没有被未完成订单占用，与 available_products 一致。
+    """
     ids = set()
-    for product in load_products():
-        if product.get('status') != STATUS_ON_SALE:
-            continue
-        if int(product.get('stock', 0) or 0) <= 0:
-            continue
+    for product in available_products():
         mid = str(product.get('merchantId') or '')
         if mid:
             ids.add(mid)
     return ids
 
 
+def _visible_with(merchant, with_products):
+    """按「是否有可购买商品」判断单个店铺是否对外可见"""
+    if not isinstance(merchant, dict):
+        return False
+    if str(merchant.get('category') or '') != CATEGORY:
+        return True
+    return str(merchant.get('id') or '') in with_products
+
+
+def is_store_hidden(merchant):
+    """「闲置物品」店铺是否应当对外隐藏（无任何可购买商品）"""
+    return not _visible_with(merchant, merchants_with_products())
+
+
 def filter_visible_stores(merchants):
-    """「闲置物品」分类的店铺：没有任何在售商品时不对外展示。
+    """「闲置物品」分类的店铺：没有任何可购买商品时不对外展示。
 
     其它分类的店铺不受影响；店铺本身仍可登录后台补商品，补齐后自动恢复展示。
     """
     with_products = merchants_with_products()
-    visible = []
-    for merchant in merchants or []:
-        if not isinstance(merchant, dict):
-            continue
-        is_idle = str(merchant.get('category') or '') == CATEGORY
-        if not is_idle or str(merchant.get('id') or '') in with_products:
-            visible.append(merchant)
-    return visible
+    return [m for m in merchants or [] if _visible_with(m, with_products)]
 
 
 def save_orders(orders):

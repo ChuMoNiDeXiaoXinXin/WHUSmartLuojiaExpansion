@@ -2,6 +2,8 @@ import json
 from pathlib import Path
 from flask import Blueprint, render_template, abort, request, session, jsonify
 
+from DataProcess.SecondHandMerchant import is_store_hidden
+
 choose_menu_bp = Blueprint('choose_menu', __name__)
 
 BASE_DIR = Path(__file__).resolve().parent.parent  # 项目根目录
@@ -27,6 +29,10 @@ def show_menu(merchant_id):
     )
     if not merchant:
         abort(404, description='商家不存在')
+
+    # 「闲置物品」店铺没有可购买商品时，顾客直接访问菜单页也打不开
+    if is_store_hidden(merchant):
+        abort(404, description='店铺暂无在售商品')
 
     # 2. 用同一 id 匹配该商家的菜品
     merchant_foods = [f for f in foods if str(f.get('id')) == str(merchant['id'])]
