@@ -378,5 +378,209 @@
         "address": "工学部7舍",
         "phone": "19945675910",
         "image": "🦁"
+    },
+    {
+        "id": "3001",
+        "merchantname": "老王川味馆",
+        "password": "123456",
+        "roles": [
+            "merchant"
+        ],
+        "address": "信息学部三食堂",
+        "phone": "13000003001",
+        "merchantlogo": "",
+        "merchantimage": ""
+    },
+    {
+        "id": "3002",
+        "merchantname": "沙县小吃",
+        "password": "123456",
+        "roles": [
+            "merchant"
+        ],
+        "address": "信息学部星湖园",
+        "phone": "13000003002",
+        "merchantlogo": "",
+        "merchantimage": ""
+    },
+    {
+        "id": "2001",
+        "merchantname": "黄焖鸡米饭",
+        "password": "123456",
+        "roles": [
+            "merchant"
+        ],
+        "address": "文理学部枫园食堂",
+        "phone": "13000002001",
+        "merchantlogo": "",
+        "merchantimage": ""
+    },
+    {
+        "id": "1002",
+        "merchantname": "桂林米粉",
+        "password": "123456",
+        "roles": [
+            "merchant"
+        ],
+        "address": "信息学部二食堂",
+        "phone": "13000001002",
+        "merchantlogo": "",
+        "merchantimage": ""
+    },
+    {
+        "id": "4001",
+        "merchantname": "卤肉饭大王",
+        "password": "123456",
+        "roles": [
+            "merchant"
+        ],
+        "address": "信息学部4舍",
+        "phone": "13000004001",
+        "merchantlogo": "",
+        "merchantimage": ""
+    },
+    {
+        "id": "4002",
+        "merchantname": "永和大王",
+        "password": "123456",
+        "roles": [
+            "merchant"
+        ],
+        "address": "医学部21舍",
+        "phone": "13000004002",
+        "merchantlogo": "",
+        "merchantimage": ""
+    },
+    {
+        "id": "3101",
+        "merchantname": "蜜雪冰城",
+        "password": "123456",
+        "roles": [
+            "merchant"
+        ],
+        "address": "信息学部CBD",
+        "phone": "13000003101",
+        "merchantlogo": "",
+        "merchantimage": ""
+    },
+    {
+        "id": "3102",
+        "merchantname": "瑞幸咖啡",
+        "password": "123456",
+        "roles": [
+            "merchant"
+        ],
+        "address": "信息学部2舍",
+        "phone": "13000003102",
+        "merchantlogo": "",
+        "merchantimage": ""
+    },
+    {
+        "id": "1101",
+        "merchantname": "喜茶",
+        "password": "123456",
+        "roles": [
+            "merchant"
+        ],
+        "address": "信息学部CBD",
+        "phone": "13000001101",
+        "merchantlogo": "",
+        "merchantimage": ""
+    },
+    {
+        "id": "1102",
+        "merchantname": "沪上阿姨",
+        "password": "123456",
+        "roles": [
+            "merchant"
+        ],
+        "address": "信息学部星湖园",
+        "phone": "13000001102",
+        "merchantlogo": "",
+        "merchantimage": ""
+    },
+    {
+        "id": "2101",
+        "merchantname": "快乐柠檬",
+        "password": "123456",
+        "roles": [
+            "merchant"
+        ],
+        "address": "信息学部6舍",
+        "phone": "13000002101",
+        "merchantlogo": "",
+        "merchantimage": ""
+    },
+    {
+        "id": "2102",
+        "merchantname": "麦当劳甜品站",
+        "password": "123456",
+        "roles": [
+            "merchant"
+        ],
+        "address": "医学部CBD",
+        "phone": "13000002102",
+        "merchantlogo": "",
+        "merchantimage": ""
+    },
+    {
+        "id": "3301",
+        "merchantname": "鲜丰水果",
+        "password": "123456",
+        "roles": [
+            "merchant"
+        ],
+        "address": "信息学部星湖园",
+        "phone": "13000003301",
+        "merchantlogo": "",
+        "merchantimage": ""
+    },
+    {
+        "id": "1301",
+        "merchantname": "百果园",
+        "password": "123456",
+        "roles": [
+            "merchant"
+        ],
+        "address": "信息学部2舍",
+        "phone": "13000001301",
+        "merchantlogo": "",
+        "merchantimage": ""
+    },
+    {
+        "id": "2301",
+        "merchantname": "每日优鲜",
+        "password": "123456",
+        "roles": [
+            "merchant"
+        ],
+        "address": "信息学部2舍",
+        "phone": "13000002301",
+        "merchantlogo": "",
+        "merchantimage": ""
+    },
+    {
+        "id": "1005",
+        "merchantname": "海底捞",
+        "password": "123456",
+        "roles": [
+            "merchant"
+        ],
+        "address": "文理学部枫园",
+        "phone": "13000001005",
+        "merchantlogo": "",
+        "merchantimage": ""
+    },
+    {
+        "id": "2007",
+        "merchantname": "幸福食堂大厨",
+        "password": "123456",
+        "roles": [
+            "merchant"
+        ],
+        "address": "工学部田园食堂",
+        "phone": "13000002007",
+        "merchantlogo": "",
+        "merchantimage": ""
     }
 ]
