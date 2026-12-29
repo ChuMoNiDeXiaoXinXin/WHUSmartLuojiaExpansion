@@ -2,6 +2,8 @@ import json
 import os
 from flask import Blueprint, render_template, request
 
+from DataProcess.SecondHandMerchant import filter_visible_stores
+
 choosethemerchant_blueprint = Blueprint('choosethemerchant', __name__)
 
 # data/Merchants.json 的绝对路径（以项目根目录为基准）
@@ -21,8 +23,10 @@ def choose_the_merchant():
     # 从 URL 获取分类，默认"美食"
     cat = request.args.get('cat', '美食')
 
-    # 按分类过滤商家
-    merchants = [m for m in _load_merchants() if m.get('category') == cat]
+    # 按分类过滤商家（「闲置物品」分类中没有在售商品的店铺会被隐藏）
+    merchants = filter_visible_stores(
+        [m for m in _load_merchants() if m.get('category') == cat]
+    )
 
     return render_template(
         'Students/ChoosetheMerchant.html',
@@ -36,7 +40,7 @@ def choose_the_merchant():
 @choosethemerchant_blueprint.route('/allMerchants')
 def all_merchants():
     """全部商家：按左侧分类筛选展示"""
-    merchants = [m for m in _load_merchants() if m.get('id')]
+    merchants = filter_visible_stores([m for m in _load_merchants() if m.get('id')])
     return render_template(
         'Students/allMerchants.html',
         merchants=merchants,

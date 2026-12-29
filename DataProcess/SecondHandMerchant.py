@@ -114,6 +114,36 @@ def available_products():
     ]
 
 
+def merchants_with_products():
+    """有在售闲置商品（已上架且库存 > 0）的商家 id 集合"""
+    ids = set()
+    for product in load_products():
+        if product.get('status') != STATUS_ON_SALE:
+            continue
+        if int(product.get('stock', 0) or 0) <= 0:
+            continue
+        mid = str(product.get('merchantId') or '')
+        if mid:
+            ids.add(mid)
+    return ids
+
+
+def filter_visible_stores(merchants):
+    """「闲置物品」分类的店铺：没有任何在售商品时不对外展示。
+
+    其它分类的店铺不受影响；店铺本身仍可登录后台补商品，补齐后自动恢复展示。
+    """
+    with_products = merchants_with_products()
+    visible = []
+    for merchant in merchants or []:
+        if not isinstance(merchant, dict):
+            continue
+        is_idle = str(merchant.get('category') or '') == CATEGORY
+        if not is_idle or str(merchant.get('id') or '') in with_products:
+            visible.append(merchant)
+    return visible
+
+
 def save_orders(orders):
     _save_json(ORDERS_FILE, orders)
 

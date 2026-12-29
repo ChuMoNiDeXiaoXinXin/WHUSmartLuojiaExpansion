@@ -6,7 +6,7 @@ import json
 import os
 from flask import Blueprint, render_template, request
 
-from DataProcess.SecondHandMerchant import available_products
+from DataProcess.SecondHandMerchant import available_products, filter_visible_stores
 
 # 创建蓝图，路由前缀设为 /search
 search_bp = Blueprint('search', __name__, url_prefix='/search')
@@ -42,10 +42,10 @@ def _get_merchants():
     data = _load_json(MERCHANTS_FILE, [])
     if isinstance(data, dict):
         data = data.get('merchants', [])
+    # 「闲置物品」分类里没有在售商品的店铺不进入搜索结果（按原始字段判断，先过滤再取字段）
+    data = filter_visible_stores([m for m in (data or []) if isinstance(m, dict)])
     merchants = []
-    for m in data or []:
-        if not m:
-            continue
+    for m in data:
         name = m.get('merchantname', '')
         logo = m.get('merchantlogo', '')
         merchants.append({
