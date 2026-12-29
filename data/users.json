@@ -64,8 +64,8 @@
         "address": "工学部3舍",
         "phone": "12367678910",
         "image": "⚡",
-        "merchantlogo": "static/Images/063.png",
-        "merchantimage": "static/Images/0au3.png",
+        "merchantlogo": "",
+        "merchantimage": "",
         "deliveryInfo": {
             "vehicle": "步行",
             "area": "工学部"
@@ -80,8 +80,8 @@
         ],
         "address": "信息学部6舍",
         "phone": "13367678910",
-        "merchantlogo": "static/Images/03.png",
-        "merchantimage": "static/Images/0545.jpg"
+        "merchantlogo": "",
+        "merchantimage": ""
     },
     {
         "id": "2201",
@@ -93,8 +93,8 @@
         "address": "工学部5舍",
         "phone": "13367288910",
         "image": "🥰",
-        "merchantlogo": "static/Images/403.png",
-        "merchantimage": "static/Images/703.png"
+        "merchantlogo": "",
+        "merchantimage": ""
     },
     {
         "id": "1201",
@@ -105,8 +105,8 @@
         ],
         "address": "文理学部枫园",
         "phone": "13587678910",
-        "merchantlogo": "static/Images/0593.png",
-        "merchantimage": "static/Images/0aesuye3.jpg"
+        "merchantlogo": "",
+        "merchantimage": ""
     },
     {
         "id": "001263",
@@ -131,7 +131,7 @@
         ],
         "address": "医学部23舍",
         "phone": "12345675910",
-        "image": "static/Images/2020312119038.jpg"
+        "image": ""
     },
     {
         "id": "000001",
