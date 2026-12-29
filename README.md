@@ -535,9 +535,9 @@ data/appeal_effects.json
 
 回归测试：
 
-```python
-python -m unittest tests.test_appeals -q
-python -m unittest tests.test_reviews -q
+```bash
+python tests/run.py tests.test_appeals -q
+python tests/run.py tests.test_reviews -q
 ```
 
 ---
@@ -581,26 +581,30 @@ python -m unittest tests.test_reviews -q
 运行全部回归测试：
 
 ```bash
-python -m unittest discover -s tests -q
+python tests/run.py
 ```
+
+> `tests/run.py` 会把项目复制到系统临时目录再跑测试，仓库里的 `data/`、
+> `static/Images` 不会被改动。若直接用 `python -m unittest discover -s tests -q`，
+> 测试会写进仓库数据文件，跑完用 `git checkout -- data/` 还原。
 
 也可以单独运行：
 
 ```bash
-python -m unittest tests.test_appeals -q
-python -m unittest tests.test_reviews -q
-python -m unittest tests.test_recommendation -q
-python -m unittest tests.testweather -q
-python -m unittest tests.testdeliveryrules -q
-python -m unittest tests.testdispatchpeak -q
-python -m unittest tests.testtimeoutsimulation -q
-python -m unittest tests.testbusinesshours -q
-python -m unittest tests.testaddress -q
-python -m unittest tests.testorderstatus -q
-python -m unittest tests.testfeerules -q
-python -m unittest tests.testpagejumps -q
-python -m unittest tests.testregistration -q
-python -m unittest tests.testrolescenarios -q
+python tests/run.py tests.test_appeals -q
+python tests/run.py tests.test_reviews -q
+python tests/run.py tests.test_recommendation -q
+python tests/run.py tests.testweather -q
+python tests/run.py tests.testdeliveryrules -q
+python tests/run.py tests.testdispatchpeak -q
+python tests/run.py tests.testtimeoutsimulation -q
+python tests/run.py tests.testbusinesshours -q
+python tests/run.py tests.testaddress -q
+python tests/run.py tests.testorderstatus -q
+python tests/run.py tests.testfeerules -q
+python tests/run.py tests.testpagejumps -q
+python tests/run.py tests.testregistration -q
+python tests/run.py tests.testrolescenarios -q
 ```
 
 新增的回归测试覆盖：

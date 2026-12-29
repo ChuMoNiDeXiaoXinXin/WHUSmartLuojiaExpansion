@@ -32,45 +32,37 @@
 
 ## 运行方式
 
+推荐用沙箱运行器（在系统临时目录里跑，**不会改动仓库里的 `data/` 和 `static/Images`**）：
+
+```bash
+python tests/run.py
+```
+
+跑单个模块或加详细输出时，把参数原样透传给 unittest：
+
+```bash
+python tests/run.py tests.testregistration -v
+python tests/run.py discover -s tests -v
+```
+
+运行器会把 `app.py / DataProcess / data / static / templates / tests` 复制到临时目录，
+在副本里执行 `python -m unittest discover -s tests -q`：
+
+- 全部通过 → 临时目录自动删除；
+- 有失败 → 保留临时目录并打印路径，可以进去查看测试残留的数据。
+
+也可以直接对单个模块执行（速度最快，但**会改动仓库里的数据文件**，不推荐）：
+
 ```bash
 python -m unittest tests.test_appeals -q
-python -m unittest tests.test_reviews -q
-python -m unittest tests.test_recommendation -q
-python -m unittest tests.testweather -q
-python -m unittest tests.testdeliveryrules -q
-python -m unittest tests.testdispatchpeak -q
-python -m unittest tests.testtimeoutsimulation -q
-python -m unittest tests.testbusinesshours -q
-python -m unittest tests.testaddress -q
-python -m unittest tests.testorderstatus -q
-python -m unittest tests.testfeerules -q
-python -m unittest tests.testpagejumps -q
-python -m unittest tests.testregistration -q
-python -m unittest tests.testrolescenarios -q
+python -m unittest tests.test_registration -v
 ```
-
-或：
-
-```bash
-python -m unittest tests.test_appeals -v
-```
-
-测试会临时修改：
-
-- `data/appeals.json`
-- `data/appeal_effects.json`
-- `data/appeal_config.json`
-- `data/reviews.json`
-- `data/Menus.json`
-- `data/SecondHandOrders.json`
-- `data/Merchants.json`
-- `data/merchantrecommand.json`
-- `data/Delivery.json`
-
-测试结束后会自动恢复原数据。
-
-如果测试中途被强行终止，可能需要手动把上述文件恢复为 `[]` 或原配置。
 
 ## 注意
 
 测试不依赖数据库，使用 Flask test client 和临时 JSON 数据。
+
+测试内部仍会按需覆盖 `data/` 下的文件并尝试恢复，但恢复并不完整
+（例如 `DeliveryWeather.json`、`newmerchantlist.json` 会被留下改动）。
+因此请优先使用 `tests/run.py`；若直接跑 unittest 后 `git status` 有 `data/` 改动，
+执行 `git checkout -- data/` 还原即可。
