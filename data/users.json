@@ -64,8 +64,8 @@
         "address": "工学部3舍",
         "phone": "12367678910",
         "image": "⚡",
-        "merchantlogo": "Images\\063.png",
-        "merchantimage": "Images\\0au3.png",
+        "merchantlogo": "static/Images/063.png",
+        "merchantimage": "static/Images/0au3.png",
         "deliveryInfo": {
             "vehicle": "步行",
             "area": "工学部"
@@ -80,8 +80,8 @@
         ],
         "address": "信息学部6舍",
         "phone": "13367678910",
-        "merchantlogo": "Images\\03.png",
-        "merchantimage": "Images\\0545.jpg"
+        "merchantlogo": "static/Images/03.png",
+        "merchantimage": "static/Images/0545.jpg"
     },
     {
         "id": "2201",
@@ -93,8 +93,8 @@
         "address": "工学部5舍",
         "phone": "13367288910",
         "image": "🥰",
-        "merchantlogo": "Images\\403.png",
-        "merchantimage": "Images\\703.png"
+        "merchantlogo": "static/Images/403.png",
+        "merchantimage": "static/Images/703.png"
     },
     {
         "id": "1201",
@@ -105,8 +105,8 @@
         ],
         "address": "文理学部枫园",
         "phone": "13587678910",
-        "merchantlogo": "Images\\0593.png",
-        "merchantimage": "Images\\0aesuye3.jpg"
+        "merchantlogo": "static/Images/0593.png",
+        "merchantimage": "static/Images/0aesuye3.jpg"
     },
     {
         "id": "001263",
@@ -131,7 +131,7 @@
         ],
         "address": "医学部23舍",
         "phone": "12345675910",
-        "image": "Images\\2020312119038.jpg"
+        "image": "static/Images/2020312119038.jpg"
     },
     {
         "id": "000001",
@@ -170,8 +170,8 @@
         ],
         "address": "桂园食堂",
         "phone": "13568968956",
-        "merchantlogo": "static\\Images\\图片1.png",
-        "merchantimage": "static\\Images\\图片2.png"
+        "merchantlogo": "static/Images/图片1.png",
+        "merchantimage": "static/Images/图片2.png"
     },
     {
         "id": "3003",
@@ -182,8 +182,8 @@
         ],
         "address": "信息学部2舍",
         "phone": "13296754968",
-        "merchantlogo": "static\\Images\\fnsf.png",
-        "merchantimage": "static\\Images\\湘菜馆2.png"
+        "merchantlogo": "static/Images/fnsf.png",
+        "merchantimage": "static/Images/湘菜馆2.png"
     },
     {
         "id": "3004",
@@ -194,8 +194,8 @@
         ],
         "address": "信息学部三食堂4号档口",
         "phone": "13559548954",
-        "merchantlogo": "static\\Images\\bz1.png",
-        "merchantimage": "static\\Images\\bz2.png"
+        "merchantlogo": "static/Images/bz1.png",
+        "merchantimage": "static/Images/bz2.png"
     },
     {
         "id": "3005",
